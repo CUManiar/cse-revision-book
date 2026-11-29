@@ -7,19 +7,6 @@ import Cover from "./Cover";
 import EdgeNav from "./EdgeNav";
 import IndexSheet from "./IndexSheet";
 
-type PageTheme = "ivory" | "sepia" | "night";
-const THEME_KEY = "prelims_notebook_theme";
-
-function loadTheme(): PageTheme {
-  try {
-    const val = window.localStorage.getItem(THEME_KEY);
-    if (val === "ivory" || val === "sepia" || val === "night") return val;
-  } catch {
-    // ignore
-  }
-  return "ivory";
-}
-
 /**
  * Main application shell:
  * - Sticky responsive top bar (Brand, Subject/Chapter quick-jump, Reveal/Recall toggle, Print)
@@ -30,7 +17,6 @@ function loadTheme(): PageTheme {
 export default function Notebook() {
   const rawPath = useRoutePath();
   const [mode, setMode] = useState<"reveal" | "recall">("reveal");
-  const [theme, setTheme] = useState<PageTheme>(() => loadTheme());
   const [bulkAction, setBulkAction] = useState({ seq: 0, revealAll: false });
   const [stats, setStats] = useState<RecallStats>({ revealed: 0, total: 0 });
 
@@ -51,15 +37,6 @@ export default function Notebook() {
   useEffect(() => {
     prevPosRef.current = position;
   }, [position]);
-
-  const updateTheme = (next: PageTheme) => {
-    setTheme(next);
-    try {
-      window.localStorage.setItem(THEME_KEY, next);
-    } catch {
-      // ignore
-    }
-  };
 
   const prevPath = position > 0 ? sequence[position - 1] : null;
   const nextPath = position < last ? sequence[position + 1] : null;
@@ -91,10 +68,7 @@ export default function Notebook() {
   }, [path]);
 
   return (
-    <div
-      data-theme={theme}
-      className="desk min-h-dvh px-2.5 py-3 font-hand sm:px-5 sm:py-4"
-    >
+    <div className="desk min-h-dvh px-2.5 py-3 font-hand text-stone-800 sm:px-5 sm:py-4">
       {/* Independent left & right edge-hover navigation */}
       <EdgeNav prevPath={prevPath} nextPath={nextPath} onNavigate={(p) => navigate(p)} />
 
@@ -159,31 +133,8 @@ export default function Notebook() {
             </select>
           </div>
 
-          {/* Right: Theme Switcher + Reveal/Recall Toggle (on chapter pages) + Print Button */}
+          {/* Right: Reveal/Recall Toggle (on chapter pages) + Print Button */}
           <div className="flex shrink-0 items-center gap-1.5 sm:gap-2">
-            <div
-              role="group"
-              aria-label="Page theme"
-              className="inline-flex items-center overflow-hidden rounded-full border border-stone-400/80 bg-white/90 text-[11px] font-bold sm:text-xs"
-            >
-              {(["ivory", "sepia", "night"] as const).map((t) => (
-                <button
-                  key={t}
-                  type="button"
-                  onClick={() => updateTheme(t)}
-                  aria-pressed={theme === t}
-                  title={`Switch to ${t} theme`}
-                  className={`px-1.5 py-1 capitalize transition sm:px-2.5 ${
-                    theme === t
-                      ? "bg-slate-800 text-white"
-                      : "text-stone-700 hover:bg-orange-100"
-                  }`}
-                >
-                  {t}
-                </button>
-              ))}
-            </div>
-
             {found && (
               <div
                 role="group"
