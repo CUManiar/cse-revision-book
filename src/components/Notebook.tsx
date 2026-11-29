@@ -7,6 +7,24 @@ import Cover from "./Cover";
 import EdgeNav from "./EdgeNav";
 import IndexSheet from "./IndexSheet";
 
+const PRACTICE_SESSIONS = [
+  {
+    path: "practice/ancient-india-map-practice",
+    title: "Ancient India Map Practice",
+    src: "/practice/ancient-india-map-practice.html",
+  },
+  {
+    path: "practice/ancient-india-notebook",
+    title: "Ancient India Midnight Notebook",
+    src: "/practice/ancient-india-notebook.html",
+  },
+  {
+    path: "practice/constitution-midnight-notebook",
+    title: "Constitution Midnight Notebook",
+    src: "/practice/constitution-midnight-notebook.html",
+  },
+] as const;
+
 /**
  * Main application shell:
  * - Sticky responsive top bar (Brand, Subject/Chapter quick-jump, Reveal/Recall toggle, Print)
@@ -43,7 +61,8 @@ export default function Notebook() {
 
   // Unknown paths fall back cleanly to the Cover page
   const found = findChapter(rawPath);
-  const path = found || rawPath === "index" ? rawPath : "";
+  const practice = PRACTICE_SESSIONS.find((p) => p.path === rawPath) ?? null;
+  const path = found || practice || rawPath === "index" ? rawPath : "";
   const position = sequence.indexOf(path);
   const last = sequence.length - 1;
 
@@ -94,12 +113,14 @@ export default function Notebook() {
     window.scrollTo({ top: 0, behavior: "instant" as ScrollBehavior });
     if (found) {
       document.title = `${found.chapter.title} · CSE Revision Book`;
+    } else if (practice) {
+      document.title = `${practice.title} · CSE Revision Book`;
     } else if (path === "index") {
       document.title = "Index · CSE Revision Book";
     } else {
       document.title = "CSE Revision Book · UPSC Handwritten Notebook";
     }
-  }, [found, path]);
+  }, [found, practice, path]);
 
   return (
     <div className="desk min-h-dvh px-2.5 py-3 font-hand text-stone-800 sm:px-5 sm:py-4">
@@ -163,9 +184,11 @@ export default function Notebook() {
               <span className="truncate">
                 {found
                   ? `${found.chapter.partTitle ? `${found.chapter.partTitle} · ` : ""}${found.chapter.number !== null ? `${found.chapter.number}. ` : ""}${found.chapter.title}`
-                  : path === "index"
-                    ? "Subject Index"
-                    : "Cover Page"}
+                  : practice
+                    ? practice.title
+                    : path === "index"
+                      ? "Subject Index"
+                      : "Cover Page"}
               </span>
               <svg
                 viewBox="0 0 20 20"
@@ -219,6 +242,39 @@ export default function Notebook() {
                 >
                   <span>Subject Index</span>
                 </button>
+
+                <div className="mt-1">
+                  <div className="sticky top-0 border-y border-stone-200 bg-amber-50 px-3 py-1 font-hand text-xs font-bold uppercase tracking-wider text-amber-900">
+                    Practice Sessions
+                  </div>
+                  {PRACTICE_SESSIONS.map((item) => {
+                    const active = path === item.path;
+                    return (
+                      <button
+                        key={item.path}
+                        type="button"
+                        role="option"
+                        aria-selected={active}
+                        onClick={() => {
+                          navigate(item.path);
+                          setJumpOpen(false);
+                        }}
+                        className={`flex w-full items-center justify-between gap-2 px-3 py-1.5 text-left font-hand text-sm transition ${
+                          active
+                            ? "bg-blue-700 font-bold text-white"
+                            : "text-slate-800 hover:bg-orange-100/80"
+                        }`}
+                      >
+                        <span className="truncate">{item.title}</span>
+                        {active && (
+                          <span className="shrink-0 text-xs" aria-hidden="true">
+                            ✓
+                          </span>
+                        )}
+                      </button>
+                    );
+                  })}
+                </div>
 
                 {subjects.map((subject) => (
                   <div key={subject.id} className="mt-1">
@@ -361,6 +417,28 @@ export default function Notebook() {
               bulkAction={bulkAction}
               onStatsChange={setStats}
             />
+          ) : practice ? (
+            <section className="rounded-2xl border border-stone-300 bg-[#fffdf7] p-2 shadow-md sm:p-3">
+              <div className="mb-2 flex flex-wrap items-center justify-between gap-2 px-1">
+                <h1 className="font-marker text-xl font-bold text-slate-900 sm:text-2xl">
+                  {practice.title}
+                </h1>
+                <a
+                  href={practice.src}
+                  target="_blank"
+                  rel="noreferrer"
+                  className="rounded-lg border border-stone-300 bg-white px-2.5 py-1 font-hand text-xs font-bold text-blue-800 transition hover:bg-orange-100 sm:text-sm"
+                >
+                  Open full tab ↗
+                </a>
+              </div>
+              <iframe
+                key={practice.src}
+                src={practice.src}
+                title={practice.title}
+                className="h-[calc(100dvh-10rem)] min-h-[620px] w-full rounded-xl border border-stone-200 bg-white"
+              />
+            </section>
           ) : path === "index" ? (
             <IndexSheet />
           ) : (

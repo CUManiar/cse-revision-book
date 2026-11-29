@@ -1,0 +1,867 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Constitution Midnight Notebook</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Caveat:wght@500;700&family=Kalam:wght@300;400;700&display=swap" rel="stylesheet">
+<style>
+/* Plan: a blue-ruled exam notebook. Ink-blue pen for facts, red pen for article numbers,
+   highlighters for traps, sticky notes for hooks. "Midnight test" flips to a chalkboard and tapes over answers.
+   Layout: sticky tab strip -> house infographic -> one notebook page per topic -> web of links -> drill. */
+:root{
+  --paper:#f7f9fc; --rule:#dbe5f1; --margin:#eaa9a9; --ink:#1c3584; --red:#c4302b; --lead:#4c5566;
+  --card:#ffffff; --line:#9fb0c9;
+  --hy:rgba(255,230,70,.62); --hg:rgba(120,225,150,.55); --hp:rgba(255,150,195,.55); --hb:rgba(130,195,255,.55);
+  --sy:#fff2a1; --sg:#d5f4cf; --sp:#ffdce8; --sb:#d9ebff; --so:#ffe3c4;
+  --tape:#d8c79a; --tape2:#cbb985;
+  --f-display:'Caveat','Segoe Print','Bradley Hand',cursive;
+  --f-body:'Kalam','Segoe Print','Bradley Hand',cursive;
+  color-scheme:light;
+}
+body.midnight{
+  --paper:#161e29; --rule:#212c3b; --margin:#5b2c36; --ink:#eef2f8; --red:#ff9a8f; --lead:#aab5c7;
+  --card:#1d2734; --line:#3e4d63;
+  --hy:rgba(240,210,60,.35); --hg:rgba(90,200,120,.32); --hp:rgba(255,120,175,.32); --hb:rgba(100,170,255,.32);
+  --sy:#3a3519; --sg:#1f3a25; --sp:#3d2230; --sb:#1d3048; --so:#3d2c1a;
+  --tape:#8d7f58; --tape2:#7d7049;
+  color-scheme:dark;
+}
+*{box-sizing:border-box}
+html{scroll-behavior:smooth}
+@media (prefers-reduced-motion:reduce){html{scroll-behavior:auto}*{transition:none!important}}
+body{
+  margin:0; background:var(--paper); color:var(--ink); font-family:var(--f-body); font-size:17px; line-height:1.55;
+  background-image:repeating-linear-gradient(to bottom, transparent 0 31px, var(--rule) 31px 32px);
+}
+a{color:var(--ink)}
+:focus-visible{outline:3px dashed var(--red); outline-offset:3px}
+
+/* nav */
+.tabs{position:sticky; top:0; z-index:20; background:var(--paper); border-bottom:2px solid var(--line);
+  display:flex; gap:6px; align-items:center; padding:8px 16px; overflow-x:auto; white-space:nowrap}
+.tabs a{font-family:var(--f-display); font-size:19px; text-decoration:none; padding:0 10px; border-radius:14px 10px 16px 9px; border:1.5px solid transparent}
+.tabs a:hover{border-color:var(--line)}
+.tabs .sp{flex:1 0 12px}
+.btn{font-family:var(--f-display); font-size:20px; color:var(--ink); background:var(--card); border:2px solid var(--ink);
+  border-radius:16px 11px 15px 10px; padding:2px 14px; cursor:pointer}
+.btn:hover{background:var(--sy)}
+.btn.on{background:var(--red); color:var(--paper); border-color:var(--red)}
+
+/* page frame */
+main{max-width:1180px; margin:0 auto; padding:0 16px 80px 16px; position:relative}
+main::before{content:""; position:absolute; top:0; bottom:0; left:34px; width:2px; background:var(--margin); opacity:.8}
+section{padding:34px 0 10px 52px; scroll-margin-top:60px}
+@media (max-width:640px){section{padding-left:30px} main::before{left:18px}}
+h1,h2,h3{font-family:var(--f-display); font-weight:700; line-height:1.1; text-wrap:balance; margin:0}
+h1{font-size:clamp(44px,7vw,74px)}
+h2{font-size:clamp(36px,5vw,50px); display:flex; align-items:baseline; gap:12px; flex-wrap:wrap}
+h2 .no{font-size:.7em; color:var(--red); border:2.5px solid var(--red); border-radius:52% 46% 55% 44%; padding:0 .32em}
+h3{font-size:28px; margin-bottom:4px}
+.spine{font-family:var(--f-display); font-size:27px; color:var(--red); margin:4px 0 16px}
+.spine::before{content:"→ "}
+p{margin:6px 0}
+.small{font-size:15px; color:var(--lead)}
+
+/* pens & highlighters */
+.hy,.hg,.hp,.hb{padding:0 .18em; border-radius:3px; -webkit-box-decoration-break:clone; box-decoration-break:clone}
+.hy{background:linear-gradient(100deg,transparent 1%,var(--hy) 3% 97%,transparent 99%)}
+.hg{background:linear-gradient(100deg,transparent 1%,var(--hg) 3% 97%,transparent 99%)}
+.hp{background:linear-gradient(100deg,transparent 1%,var(--hp) 3% 97%,transparent 99%)}
+.hb{background:linear-gradient(100deg,transparent 1%,var(--hb) 3% 97%,transparent 99%)}
+.a{color:var(--red); font-weight:700; white-space:nowrap}
+.ring{color:var(--red); font-weight:700; border:2px solid var(--red); border-radius:50% 44% 53% 47%; padding:0 .3em; white-space:nowrap}
+.wavy{text-decoration:underline wavy var(--red); text-underline-offset:4px}
+.trap{color:var(--red)} .trap::before{content:"⚠ trap: "; font-weight:700}
+.new{font-family:var(--f-display); font-size:19px; background:var(--red); color:var(--paper); padding:0 8px; border-radius:9px 6px 10px 5px; margin-left:4px; white-space:nowrap}
+
+/* layout pieces */
+.grid{display:grid; gap:16px}
+.g2{grid-template-columns:repeat(auto-fit,minmax(320px,1fr))}
+.g3{grid-template-columns:repeat(auto-fit,minmax(260px,1fr))}
+.g4{grid-template-columns:repeat(auto-fit,minmax(220px,1fr))}
+.sticky{background:var(--sy); padding:12px 14px 12px 16px; border-radius:2px 2px 14px 2px;
+  box-shadow:0 1px 0 rgba(0,0,0,.05),0 8px 14px -10px rgba(0,0,0,.45); transform:rotate(-.6deg)}
+.sticky:nth-child(2n){transform:rotate(.7deg)}
+.sticky:nth-child(3n){transform:rotate(-.25deg)}
+.sticky.g{background:var(--sg)} .sticky.p{background:var(--sp)} .sticky.b{background:var(--sb)} .sticky.o{background:var(--so)}
+.sticky h3{font-size:27px}
+.sticky ul,.box ul{margin:4px 0 0; padding-left:20px}
+.sticky li,.box li{margin:2px 0}
+.box{border:2px solid var(--line); border-radius:18px 12px 20px 10px; padding:12px 16px; background:var(--card)}
+.box.dash{border-style:dashed}
+.cols{columns:2 300px; column-gap:28px}
+.cols li{break-inside:avoid}
+
+/* schedules */
+.mnemo{font-family:var(--f-display); font-size:clamp(34px,5.4vw,58px); letter-spacing:2px; margin:4px 0 14px; line-height:1}
+.mnemo b{color:var(--red)}
+.sch{position:relative; padding-top:6px}
+.sch .num{position:absolute; top:-12px; right:10px; font-family:var(--f-display); font-size:40px; color:var(--red); line-height:1}
+.sch .let{font-family:var(--f-display); font-size:22px; color:var(--red)}
+.sch h3{padding-right:46px}
+.sticky .a,.box .a{white-space:normal}
+
+/* parts table */
+.tbl{width:100%; border-collapse:collapse; font-size:16px}
+.tbl th{font-family:var(--f-display); font-size:22px; text-align:left; border-bottom:2.5px solid var(--ink); padding:4px 8px}
+.tbl td{border-bottom:1.5px dashed var(--line); padding:4px 8px; vertical-align:top}
+.tbl td:first-child{font-family:var(--f-display); font-size:22px; color:var(--red); white-space:nowrap}
+.tbl tr.dead td{opacity:.55; text-decoration:line-through}
+.scroll{overflow-x:auto}
+.cmp td:first-child{font-family:var(--f-body); font-size:16px; color:var(--ink); font-weight:700}
+
+/* timeline */
+.tl{list-style:none; margin:0; padding:0 0 0 26px; border-left:3px solid var(--ink)}
+.tl li{position:relative; margin:0 0 14px}
+.tl li::before{content:""; position:absolute; left:-35px; top:7px; width:14px; height:14px; border-radius:50%; background:var(--paper); border:3px solid var(--red)}
+.tl .yr{font-family:var(--f-display); font-size:25px; color:var(--red); margin-right:6px}
+.chip{display:inline-block; font-size:13px; font-family:var(--f-body); font-weight:700; padding:0 7px; border-radius:9px; margin:0 2px; border:1.5px solid var(--ink); vertical-align:2px}
+.c-fr{background:var(--sb)} .c-dp{background:var(--sg)} .c-fd{background:var(--sp)} .c-em{background:#f6b7b2} .c-cs{background:var(--so)}
+.c-ex{background:#e3d6ff} .c-sc{background:var(--sy)} .c-ci{background:#c9f0ec}
+body.midnight .c-em{background:#4a2423} body.midnight .c-ex{background:#2f2a48} body.midnight .c-ci{background:#1c3a38}
+
+/* flow arrows */
+.flow{display:flex; flex-wrap:wrap; gap:8px; align-items:stretch}
+.flow .step{flex:1 1 170px; border:2px solid var(--ink); border-radius:16px 10px 18px 9px; padding:8px 12px; background:var(--card)}
+.flow .arr{align-self:center; font-family:var(--f-display); font-size:34px; color:var(--red)}
+.flow .step b{font-family:var(--f-display); font-size:23px; display:block; color:var(--red)}
+
+svg text{font-family:var(--f-body)}
+.svgwrap{overflow-x:auto; border:2px solid var(--line); border-radius:20px 12px 22px 12px; background:var(--card); padding:6px}
+.svgwrap svg{display:block; width:100%; min-width:760px; height:auto}
+
+/* midnight tape */
+body.midnight .k:not(.peeled){color:transparent!important; background:repeating-linear-gradient(45deg,var(--tape) 0 7px,var(--tape2) 7px 14px)!important;
+  border-radius:3px; cursor:pointer; text-decoration:none; border-color:transparent}
+body.midnight .k:not(.peeled) *{visibility:hidden}
+body.midnight .k{cursor:pointer}
+.mbar{display:none; margin:10px 0 0 52px; font-size:16px}
+body.midnight .mbar{display:flex; gap:10px; flex-wrap:wrap; align-items:center}
+
+/* drill */
+.drill{border:3px solid var(--ink); border-radius:24px 14px 26px 12px; background:var(--card); padding:18px 20px; max-width:760px}
+.drill .q{font-family:var(--f-display); font-size:34px; line-height:1.15; min-height:80px}
+.drill .ans{font-size:21px; color:var(--red); min-height:34px; margin:6px 0 12px}
+.drill .meta{font-size:15px; color:var(--lead)}
+.filters{display:flex; flex-wrap:wrap; gap:6px; margin:10px 0}
+.filters button{font-family:var(--f-body); font-size:14px; font-weight:700; cursor:pointer; border:1.5px solid var(--ink); border-radius:10px; padding:1px 9px; background:var(--card); color:var(--ink)}
+.filters button[aria-pressed="true"]{background:var(--ink); color:var(--paper)}
+footer{padding:20px 0 0 52px; font-size:15px; color:var(--lead)}
+footer a{color:var(--lead)}
+.hero-tiles{display:grid; grid-template-columns:repeat(auto-fit,minmax(150px,1fr)); gap:12px; margin:14px 0}
+.tile{border:2px solid var(--ink); border-radius:18px 10px 20px 12px; padding:6px 12px; background:var(--card)}
+.tile .big{font-family:var(--f-display); font-size:44px; line-height:1; color:var(--red)}
+</style>
+</head>
+<body>
+<svg width="0" height="0" style="position:absolute" aria-hidden="true">
+  <filter id="rough"><feTurbulence type="fractalNoise" baseFrequency="0.025" numOctaves="2" seed="3"/><feDisplacementMap in="SourceGraphic" scale="3.2"/></filter>
+</svg>
+
+<nav class="tabs" aria-label="Sections">
+  <a href="#house">House</a><a href="#schedules">Schedules</a><a href="#parts">Parts</a><a href="#fr">FR</a><a href="#dpsp">DPSP</a><a href="#fd">FD</a><a href="#citizenship">Citizenship</a><a href="#emergency">Emergency</a><a href="#centre-state">Centre–State</a><a href="#inter-state">Inter-State</a><a href="#executive">Executive</a><a href="#amendments">Amendments</a><a href="#web">Web</a><a href="#drill">Drill</a>
+  <span class="sp"></span>
+  <button class="btn" id="mid" aria-pressed="false" type="button">Midnight test: off</button>
+</nav>
+<div class="mbar"><span>Taped = hidden answer. Tap tape to peel.</span><button class="btn" id="peelAll" type="button">Peel all</button><button class="btn" id="tapeAll" type="button">Re-tape all</button></div>
+
+<main>
+
+<!-- ============ HOUSE ============ -->
+<section id="house">
+  <h1>Constitution Midnight Notebook</h1>
+  <p class="spine">One house. Every article has a room.</p>
+  <div class="hero-tiles">
+    <div class="tile"><div class="big">395 → ~470</div>Articles (1950 → now)</div>
+    <div class="tile"><div class="big">22 → 25</div>Parts (VII repealed)</div>
+    <div class="tile"><div class="big">8 → 12</div>Schedules (9–12 added)</div>
+    <div class="tile"><div class="big">106th</div>latest Amendment Act (2023)</div>
+  </div>
+  <div class="svgwrap">
+  <svg viewBox="0 0 1000 610" role="img" aria-label="The Constitution drawn as a house: Preamble and Basic Structure as foundation, Fundamental Rights, DPSP and Duties as pillars, Citizenship as the door, three floors for Union, States and Local bodies, Article 368 as roof, Emergency as lightning, Schedules as a cabinet and Inter-State as a bridge.">
+    <g filter="url(#rough)" stroke="currentColor" stroke-width="2.6" fill="none" style="color:var(--ink)">
+      <!-- roof -->
+      <polygon points="140,185 500,38 860,185" style="fill:var(--sp)"/>
+      <!-- floors -->
+      <rect x="165" y="185" width="670" height="62" style="fill:var(--sb)"/>
+      <rect x="165" y="247" width="670" height="62" style="fill:var(--sg)"/>
+      <rect x="165" y="309" width="670" height="50" style="fill:var(--sy)"/>
+      <!-- pillars -->
+      <rect x="185" y="359" width="140" height="150" style="fill:var(--card)"/>
+      <rect x="345" y="359" width="140" height="150" style="fill:var(--card)"/>
+      <rect x="505" y="359" width="140" height="150" style="fill:var(--card)"/>
+      <!-- door -->
+      <path d="M680 509 V400 Q740 352 800 400 V509" style="fill:var(--so)"/>
+      <!-- foundation -->
+      <rect x="120" y="509" width="760" height="66" style="fill:var(--sy)"/>
+      <!-- cabinet -->
+      <rect x="884" y="225" width="104" height="350" style="fill:var(--card)"/>
+      <!-- bridge -->
+      <path d="M8 440 Q75 395 140 440" />
+      <line x1="8" y1="440" x2="8" y2="500"/><line x1="140" y1="440" x2="140" y2="500"/>
+      <!-- wiring -->
+      <path d="M152 200 V350" stroke-dasharray="6 6" style="stroke:var(--red)"/>
+      <!-- lightning -->
+      <path d="M905 20 L870 95 L900 95 L860 175" style="stroke:var(--red)" stroke-width="4"/>
+    </g>
+    <g style="fill:var(--ink)" font-size="17">
+      <text x="500" y="112" text-anchor="middle" font-size="25" font-weight="700" style="font-family:var(--f-display)">ROOF · Art 368</text>
+      <text x="500" y="138" text-anchor="middle">Renovate yes; demolish never.</text>
+      <text x="500" y="162" text-anchor="middle" font-size="15">Kesavananda 1973 = guard rail</text>
+      <text x="790" y="56" text-anchor="end" font-size="15" style="fill:var(--red)">Emergency 352 · 356 · 360:</text>
+      <text x="790" y="76" text-anchor="end" font-size="15" style="fill:var(--red)">federal flips unitary overnight</text>
+      <text x="180" y="212" font-size="22" font-weight="700" style="font-family:var(--f-display)">UNION floor · Part V · Art 52–151</text>
+      <text x="180" y="236" font-size="15">President · VP · PM-CoM · AG · Parliament · SC · CAG</text>
+      <text x="180" y="274" font-size="22" font-weight="700" style="font-family:var(--f-display)">STATES floor · Part VI · Art 152–237</text>
+      <text x="180" y="298" font-size="15">Governor · CM-CoM · AdvGen · Legislature · HC · subordinate courts</text>
+      <text x="180" y="340" font-size="20" font-weight="700" style="font-family:var(--f-display)">LOCAL floor · IX (243–243O) · IXA (243P–243ZG) · 73rd / 74th</text>
+      <text x="255" y="392" text-anchor="middle" font-size="24" font-weight="700" style="font-family:var(--f-display)">FR</text>
+      <text x="255" y="416" text-anchor="middle" font-size="15">Part III · 12–35</text>
+      <text x="255" y="440" text-anchor="middle" font-size="15">enforceable shield</text>
+      <text x="255" y="462" text-anchor="middle" font-size="15">courts guard it</text>
+      <text x="415" y="392" text-anchor="middle" font-size="24" font-weight="700" style="font-family:var(--f-display)">DPSP</text>
+      <text x="415" y="416" text-anchor="middle" font-size="15">Part IV · 36–51</text>
+      <text x="415" y="440" text-anchor="middle" font-size="15">State's moral compass</text>
+      <text x="415" y="462" text-anchor="middle" font-size="15">non-justiciable (37)</text>
+      <text x="575" y="392" text-anchor="middle" font-size="24" font-weight="700" style="font-family:var(--f-display)">FD</text>
+      <text x="575" y="416" text-anchor="middle" font-size="15">Part IVA · 51A</text>
+      <text x="575" y="440" text-anchor="middle" font-size="15">citizen's 11 duties</text>
+      <text x="575" y="462" text-anchor="middle" font-size="15">42nd + 86th</text>
+      <text x="740" y="430" text-anchor="middle" font-size="21" font-weight="700" style="font-family:var(--f-display)">DOOR</text>
+      <text x="740" y="452" text-anchor="middle" font-size="15">Citizenship</text>
+      <text x="740" y="472" text-anchor="middle" font-size="15">Part II · 5–11</text>
+      <text x="500" y="540" text-anchor="middle" font-size="23" font-weight="700" style="font-family:var(--f-display)">FOUNDATION · Preamble + Basic Structure</text>
+      <text x="500" y="563" text-anchor="middle" font-size="15">Sovereign Socialist Secular Democratic Republic · justice, liberty, equality, fraternity</text>
+      <text x="936" y="250" text-anchor="middle" font-size="18" font-weight="700" style="font-family:var(--f-display)">CABINET</text>
+      <text x="936" y="270" text-anchor="middle" font-size="14">12 Schedules</text>
+      <text x="936" y="300" text-anchor="middle" font-size="16" style="fill:var(--red)">T E A R S</text>
+      <text x="936" y="324" text-anchor="middle" font-size="16" style="fill:var(--red)">O F</text>
+      <text x="936" y="348" text-anchor="middle" font-size="16" style="fill:var(--red)">O L D</text>
+      <text x="936" y="372" text-anchor="middle" font-size="16" style="fill:var(--red)">P M</text>
+      <text x="936" y="420" text-anchor="middle" font-size="13">7th Sch =</text>
+      <text x="936" y="438" text-anchor="middle" font-size="13">the power</text>
+      <text x="936" y="456" text-anchor="middle" font-size="13">blueprint</text>
+      <text x="74" y="470" text-anchor="middle" font-size="16" font-weight="700" style="font-family:var(--f-display)">BRIDGE</text>
+      <text x="74" y="490" text-anchor="middle" font-size="13">Inter-State</text>
+      <text x="74" y="506" text-anchor="middle" font-size="13">261–263 · 301–307</text>
+      <text x="142" y="372" text-anchor="end" font-size="13" style="fill:var(--red)">wiring:</text>
+      <text x="142" y="388" text-anchor="end" font-size="13" style="fill:var(--red)">Part XI–XII</text>
+      <text x="142" y="404" text-anchor="end" font-size="13" style="fill:var(--red)">Centre–State</text>
+    </g>
+  </svg>
+  </div>
+  <p class="small">Read it bottom-up at midnight: foundation → pillars → door → floors → wiring → roof → lightning → cabinet → bridge.</p>
+</section>
+
+<!-- ============ SCHEDULES ============ -->
+<section id="schedules">
+  <h2><span class="no">1</span>12 Schedules</h2>
+  <p class="spine">One mnemonic unlocks all twelve drawers.</p>
+  <div class="mnemo"><b>T</b>E<b>A</b>R<b>S</b> &nbsp;<b>O</b>F &nbsp;<b>O</b>L<b>D</b> &nbsp;<b>P</b>M</div>
+  <div class="grid g3">
+    <div class="sticky b sch"><span class="num">1</span><span class="let">T</span><h3 class="k">Territory</h3><ul class="k"><li>States &amp; UTs: names, boundaries.</li><li>Links <span class="a">Art 1, 4</span>.</li><li>Changed: 7th (1956), 100th (2015 LBA).</li></ul></div>
+    <div class="sticky sch"><span class="num">2</span><span class="let">E</span><h3 class="k">Emoluments</h3><ul class="k"><li>President, Governors, Speakers, judges, CAG.</li><li>Links <span class="a">59, 65, 75, 97, 125, 148, 158, 164, 186, 221</span>.</li><li class="trap">UPSC, ECI pay: not here.</li></ul></div>
+    <div class="sticky p sch"><span class="num">3</span><span class="let">A</span><h3 class="k">Affirmations (Oaths)</h3><ul class="k"><li>Ministers, MPs, MLAs, judges, CAG.</li><li>Links <span class="a">75, 84, 99, 124, 146, 173, 188, 219</span>.</li><li class="trap">President <span class="a">60</span>, VP <span class="a">69</span>: own articles.</li></ul></div>
+    <div class="sticky g sch"><span class="num">4</span><span class="let">R</span><h3 class="k">Rajya Sabha seats</h3><ul class="k"><li>Seats per State/UT by population.</li><li>Links <span class="a">4(1), 80(2)</span>.</li><li>UP highest: 31. Max 250.</li></ul></div>
+    <div class="sticky o sch"><span class="num">5</span><span class="let">S</span><h3 class="k">Scheduled Areas &amp; STs</h3><ul class="k"><li>All states except AMTM four.</li><li>Link <span class="a">244(1)</span>; Tribes Advisory Council.</li><li>PESA 1996 extends panchayats here.</li></ul></div>
+    <div class="sticky b sch"><span class="num">6</span><span class="let">O</span><h3 class="k">Other tribal areas (AMTM)</h3><ul class="k"><li>Assam, Meghalaya, Tripura, Mizoram.</li><li>Links <span class="a">244(2), 275(1)</span>.</li><li>Autonomous District Councils legislate.</li><li>Ladakh: live Sixth Schedule demand.</li></ul></div>
+    <div class="sticky sch"><span class="num">7</span><span class="let">F</span><h3 class="k">Federal lists</h3><ul class="k"><li>Union 98 · State 59 · Concurrent 52.</li><li>Originally 97 · 66 · 47.</li><li>Link <span class="a">246</span>; residuary <span class="a">248</span> → Union.</li><li>42nd moved 5 subjects to Concurrent.</li></ul></div>
+    <div class="sticky p sch"><span class="num">8</span><span class="let">O</span><h3 class="k">Official languages</h3><ul class="k"><li>22 languages (originally 14).</li><li>Links <span class="a">344(1), 351</span>.</li><li>Sindhi 21st · Konkani, Manipuri, Nepali 71st · Bodo, Dogri, Maithili, Santhali 92nd.</li><li class="trap">Classical status is executive, not Schedule.</li></ul></div>
+    <div class="sticky g sch"><span class="num">9</span><span class="let">L</span><h3 class="k">Land reforms shield</h3><ul class="k"><li>Added by 1st Amendment 1951.</li><li>Link <span class="a">31B</span>: laws escape FR challenge.</li><li class="trap">After 24 Apr 1973: reviewable (Coelho 2007).</li><li>TN 69% quota sits here (76th).</li></ul></div>
+    <div class="sticky o sch"><span class="num">10</span><span class="let">D</span><h3 class="k">Defection</h3><ul class="k"><li>52nd 1985; links <span class="a">102(2), 191(2)</span>.</li><li>Merger needs 2/3; split deleted (91st).</li><li>Speaker decides; reviewable (Kihoto 1992).</li></ul></div>
+    <div class="sticky b sch"><span class="num">11</span><span class="let">P</span><h3 class="k">Panchayats</h3><ul class="k"><li>29 subjects; 73rd 1992.</li><li>Link <span class="a">243G</span>; root DPSP <span class="a">40</span>.</li></ul></div>
+    <div class="sticky sch"><span class="num">12</span><span class="let">M</span><h3 class="k">Municipalities</h3><ul class="k"><li>18 subjects; 74th 1992.</li><li>Link <span class="a">243W</span>.</li><li>Hook: Panchayat 29 &gt; Municipal 18.</li></ul></div>
+  </div>
+</section>
+
+<!-- ============ PARTS ============ -->
+<section id="parts">
+  <h2><span class="no">2</span>25 Parts · the article map</h2>
+  <p class="spine">Part number tells you article neighbourhood.</p>
+  <div class="scroll box">
+  <table class="tbl">
+    <thead><tr><th>Part</th><th>Subject</th><th>Articles</th><th>Hot articles to own</th></tr></thead>
+    <tbody>
+      <tr><td>I</td><td>Union &amp; its territory</td><td class="k">1–4</td><td class="k"><span class="a">1</span> Union of States · <span class="a">3</span> new states, simple majority</td></tr>
+      <tr><td>II</td><td>Citizenship</td><td class="k">5–11</td><td class="k"><span class="a">9</span> foreign citizenship ends Indian · <span class="a">11</span> Parliament regulates</td></tr>
+      <tr><td>III</td><td>Fundamental Rights</td><td class="k">12–35</td><td class="k"><span class="a">14 · 19 · 21 · 32</span></td></tr>
+      <tr><td>IV</td><td>DPSP</td><td class="k">36–51</td><td class="k"><span class="a">39 · 40 · 44 · 48A · 50</span></td></tr>
+      <tr><td>IVA</td><td>Fundamental Duties</td><td class="k">51A</td><td class="k">42nd (1976); (k) by 86th</td></tr>
+      <tr><td>V</td><td>The Union</td><td class="k">52–151</td><td class="k"><span class="a">72</span> pardon · <span class="a">74</span> CoM · <span class="a">110</span> money bill · <span class="a">123</span> ordinance · <span class="a">124</span> SC · <span class="a">148</span> CAG</td></tr>
+      <tr><td>VI</td><td>The States</td><td class="k">152–237</td><td class="k"><span class="a">153</span> Governor · <span class="a">163</span> discretion · <span class="a">200</span> assent · <span class="a">213</span> ordinance · <span class="a">226</span> HC writs</td></tr>
+      <tr class="dead"><td>VII</td><td>Part B States</td><td>238</td><td>repealed by 7th Am 1956</td></tr>
+      <tr><td>VIII</td><td>Union Territories</td><td class="k">239–242</td><td class="k"><span class="a">239AA</span> Delhi (69th)</td></tr>
+      <tr><td>IX</td><td>Panchayats</td><td class="k">243–243O</td><td class="k"><span class="a">243G</span> powers · <span class="a">243I</span> SFC · <span class="a">243K</span> SEC</td></tr>
+      <tr><td>IXA</td><td>Municipalities</td><td class="k">243P–243ZG</td><td class="k"><span class="a">243W</span> · <span class="a">243ZD</span> DPC · <span class="a">243ZE</span> MPC</td></tr>
+      <tr><td>IXB</td><td>Co-operative societies</td><td class="k">243ZH–243ZT</td><td class="k">97th (2011); Rajendra Shah 2021 trimmed</td></tr>
+      <tr><td>X</td><td>Scheduled &amp; Tribal areas</td><td class="k">244–244A</td><td class="k">5th &amp; 6th Schedule gateway</td></tr>
+      <tr><td>XI</td><td>Union–State relations</td><td class="k">245–263</td><td class="k"><span class="a">246 · 248 · 249 · 256 · 262 · 263</span></td></tr>
+      <tr><td>XII</td><td>Finance, property, contracts, suits</td><td class="k">264–300A</td><td class="k"><span class="a">266</span> CFI · <span class="a">267</span> Contingency · <span class="a">279A</span> GST Council · <span class="a">280</span> FC · <span class="a">300A</span> property</td></tr>
+      <tr><td>XIII</td><td>Trade &amp; commerce within India</td><td class="k">301–307</td><td class="k"><span class="a">301</span> freedom · <span class="a">304</span> state limits</td></tr>
+      <tr><td>XIV</td><td>Services under Union &amp; States</td><td class="k">308–323</td><td class="k"><span class="a">310 · 311 · 312 · 315 · 320</span></td></tr>
+      <tr><td>XIVA</td><td>Tribunals</td><td class="k">323A–323B</td><td class="k">42nd; 323A admin, 323B others</td></tr>
+      <tr><td>XV</td><td>Elections</td><td class="k">324–329A</td><td class="k"><span class="a">324</span> ECI · <span class="a">326</span> adult suffrage</td></tr>
+      <tr><td>XVI</td><td>Special provisions: SC, ST, OBC, Anglo-Indians</td><td class="k">330–342A</td><td class="k"><span class="a">330 · 332 · 338 · 338A · 338B · 340 · 342A</span></td></tr>
+      <tr><td>XVII</td><td>Official language</td><td class="k">343–351</td><td class="k"><span class="a">343</span> Hindi in Devanagari · <span class="a">350A · 351</span></td></tr>
+      <tr><td>XVIII</td><td>Emergency</td><td class="k">352–360</td><td class="k"><span class="a">352 · 356 · 358 · 359 · 360</span></td></tr>
+      <tr><td>XIX</td><td>Miscellaneous</td><td class="k">361–367</td><td class="k"><span class="a">361</span> President/Governor immunity</td></tr>
+      <tr><td>XX</td><td>Amendment</td><td class="k">368</td><td class="k">three methods; basic structure limit</td></tr>
+      <tr><td>XXI</td><td>Temporary, transitional, special</td><td class="k">369–392</td><td class="k"><span class="a">370</span> (abrogated 2019) · <span class="a">371–371J</span></td></tr>
+      <tr><td>XXII</td><td>Short title, commencement, Hindi text, repeals</td><td class="k">393–395</td><td class="k"><span class="a">394</span> commencement · <span class="a">395</span> repeals 1935 Act</td></tr>
+    </tbody>
+  </table>
+  </div>
+  <p class="small">Count trick: 22 numbered + IVA, IXA, IXB, XIVA = 26 − VII = <b>25</b>.</p>
+</section>
+
+<!-- ============ FR ============ -->
+<section id="fr">
+  <h2><span class="no">3</span>Fundamental Rights · Part III · Art 12–35</h2>
+  <p class="spine">Six rights; Article 32 enforces all.</p>
+  <div class="grid g3">
+    <div class="sticky b"><h3>Equality <span class="a">14–18</span></h3><ul class="k">
+      <li><span class="a">14</span> equal before law + equal protection.</li>
+      <li><span class="a">15</span> no bias: religion, race, caste, sex, birthplace.</li>
+      <li><span class="a">16</span> equal chance in public jobs.</li>
+      <li><span class="a">17</span> untouchability abolished; only absolute right.</li>
+      <li><span class="a">18</span> titles abolished; Bharat Ratna allowed.</li></ul></div>
+    <div class="sticky"><h3>Freedom <span class="a">19–22</span></h3><ul class="k">
+      <li><span class="a">19</span> six freedoms: speech, assembly, association, movement, residence, profession.</li>
+      <li><span class="a">20</span> no ex-post-facto, double jeopardy, self-incrimination.</li>
+      <li><span class="a">21</span> life &amp; liberty; Maneka widened it.</li>
+      <li><span class="a">21A</span> free education 6–14 (86th).</li>
+      <li><span class="a">22</span> arrest &amp; preventive detention safeguards.</li></ul></div>
+    <div class="sticky p"><h3>Against exploitation <span class="a">23–24</span></h3><ul class="k">
+      <li><span class="a">23</span> no trafficking, begar, forced labour.</li>
+      <li><span class="a">24</span> no child under 14 in hazards.</li></ul>
+      <h3 style="margin-top:8px">Religion <span class="a">25–28</span></h3><ul class="k">
+      <li><span class="a">25</span> conscience, profess, practise, propagate.</li>
+      <li><span class="a">26</span> denominations manage own affairs.</li>
+      <li><span class="a">27</span> no tax promoting a religion.</li>
+      <li><span class="a">28</span> no religious instruction in State schools.</li></ul></div>
+    <div class="sticky g"><h3>Culture &amp; Education <span class="a">29–30</span></h3><ul class="k">
+      <li><span class="a">29</span> any section protects language, script, culture.</li>
+      <li><span class="a">30</span> minorities run own educational institutions.</li></ul>
+      <h3 style="margin-top:8px">Remedies <span class="a">32</span></h3><ul class="k">
+      <li>Ambedkar: "heart and soul".</li><li>Itself basic structure.</li><li><span class="a">226</span> HC: wider, any legal right.</li></ul></div>
+    <div class="sticky o"><h3>Frame articles</h3><ul class="k">
+      <li><span class="a">12</span> "State" includes authorities, PSUs.</li>
+      <li><span class="a">13</span> contrary laws void → judicial review.</li>
+      <li><span class="a">31A·31B·31C</span> saving clauses shield laws.</li>
+      <li><span class="a">33</span> forces' rights restricted · <span class="a">34</span> martial law.</li>
+      <li><span class="a">35</span> only Parliament legislates on these.</li></ul></div>
+    <div class="box dash"><h3>Writs · 5 Latin hooks</h3><ul class="k">
+      <li><b>Habeas corpus</b> "have the body": even private.</li>
+      <li><b>Mandamus</b> "we command": not President, Governor, private.</li>
+      <li><b>Prohibition</b>: stops lower court beforehand.</li>
+      <li><b>Certiorari</b>: quashes order afterwards.</li>
+      <li><b>Quo warranto</b>: "by what authority?" public office.</li></ul></div>
+  </div>
+  <div class="grid g3" style="margin-top:16px">
+    <div class="box"><h3>Citizens-only rights</h3><p class="k" style="font-size:30px;font-family:var(--f-display);color:var(--red)">15 · 16 · 19 · 29 · 30</p><p>Rest protect foreigners too (except enemy aliens).</p></div>
+    <div class="box"><h3>Emergency link</h3><ul class="k"><li><span class="a">358</span>: Art 19 auto-suspends (war/external only).</li><li><span class="a">359</span>: President suspends enforcement of others.</li><li><span class="hy">20 &amp; 21 never suspended</span> (44th).</li></ul></div>
+    <div class="box"><h3>Reservation ladder</h3><ul class="k"><li><span class="a">15(4)</span> 1st Am · <span class="a">15(5)</span> 93rd · <span class="a">15(6)</span> 103rd EWS.</li><li><span class="a">16(4A)</span> promotion 77th · <span class="a">16(4B)</span> carry-forward 81st.</li><li>Indra Sawhney 1992: 50% cap, creamy layer.</li><li>Davinder Singh 2024: SC/ST sub-classification allowed.</li></ul></div>
+  </div>
+  <div class="box" style="margin-top:16px"><h3>Cases to drop in answers</h3><ul class="cols k">
+    <li>A.K. Gopalan 1950: narrow "procedure by law".</li><li>Maneka Gandhi 1978: fair, just, reasonable.</li>
+    <li>Golaknath 1967: FR unamendable (reversed).</li><li>Kesavananda 1973: basic structure doctrine.</li>
+    <li>Puttaswamy 2017: privacy inside Art 21.</li><li>Shreya Singhal 2015: Sec 66A struck.</li>
+    <li>Navtej Johar 2018: Sec 377 read down.</li><li>ADR (Electoral Bonds) 2024: voters' right to know.</li>
+    <li>Janhit Abhiyan 2022: EWS quota upheld.</li><li>Property right moved to <span class="a">300A</span> (44th).</li></ul></div>
+</section>
+
+<!-- ============ DPSP ============ -->
+<section id="dpsp">
+  <h2><span class="no">4</span>DPSP · Part IV · Art 36–51</h2>
+  <p class="spine">Not enforceable, yet fundamental in governance.</p>
+  <div class="grid g3">
+    <div class="sticky g"><h3>Socialist</h3><ul class="k">
+      <li><span class="a">38</span> welfare order; cut inequality (44th).</li>
+      <li><span class="a">39</span> resources, equal pay, child health.</li>
+      <li><span class="a">39A</span> free legal aid (42nd).</li>
+      <li><span class="a">41</span> work, education, public assistance.</li>
+      <li><span class="a">42</span> humane work, maternity relief.</li>
+      <li><span class="a">43</span> living wage, decent life.</li>
+      <li><span class="a">43A</span> workers in management (42nd).</li>
+      <li><span class="a">47</span> nutrition, public health.</li></ul></div>
+    <div class="sticky o"><h3>Gandhian</h3><ul class="k">
+      <li><span class="a">40</span> village panchayats → 73rd.</li>
+      <li><span class="a">43</span> cottage industries in villages.</li>
+      <li><span class="a">43B</span> co-operative societies (97th).</li>
+      <li><span class="a">46</span> SC/ST, weaker sections uplift.</li>
+      <li><span class="a">47</span> prohibit intoxicating drinks, drugs.</li>
+      <li><span class="a">48</span> ban cow slaughter, improve breeds.</li></ul></div>
+    <div class="sticky b"><h3>Liberal-intellectual</h3><ul class="k">
+      <li><span class="a">44</span> Uniform Civil Code.</li>
+      <li><span class="a">45</span> early childcare below 6 (86th).</li>
+      <li><span class="a">48</span> modern agriculture, animal husbandry.</li>
+      <li><span class="a">48A</span> environment, forests, wildlife (42nd).</li>
+      <li><span class="a">49</span> protect national monuments.</li>
+      <li><span class="a">50</span> separate judiciary from executive.</li>
+      <li><span class="a">51</span> international peace, treaty respect.</li></ul></div>
+  </div>
+  <div class="grid g2" style="margin-top:16px">
+    <div class="box"><h3>Added later (amendment stamp)</h3><ul class="k">
+      <li><b>42nd:</b> 39(f), 39A, 43A, 48A.</li>
+      <li><b>44th:</b> 38(2) income inequality.</li>
+      <li><b>86th:</b> 45 rewritten (below 6).</li>
+      <li><b>97th:</b> 43B co-operatives.</li></ul>
+      <p class="trap">DPSP outside Part IV: 335, 350A, 351.</p></div>
+    <div class="box"><h3>DPSP → law it produced</h3><ul class="k">
+      <li>39A → Legal Services Authorities Act 1987.</li>
+      <li>40 → 73rd Amendment 1992.</li>
+      <li>41 → MGNREGA 2005.</li>
+      <li>44 → Uttarakhand UCC (in force 2025).</li>
+      <li>48A → Wildlife Act 1972, Forest Act 1980.</li>
+      <li>50 → CrPC 1973 separation.</li></ul></div>
+  </div>
+  <h3 style="margin-top:18px">FR vs DPSP · the tug-of-war</h3>
+  <div class="flow">
+    <div class="step"><b>1951 Champakam</b><span class="k">FR override DPSP → 1st Am.</span></div><div class="arr">→</div>
+    <div class="step"><b>1967 Golaknath</b><span class="k">Parliament can't amend FR.</span></div><div class="arr">→</div>
+    <div class="step"><b>1971 24th + 25th</b><span class="k">Amend FR; 31C shields 39(b),(c).</span></div><div class="arr">→</div>
+    <div class="step"><b>1973 Kesavananda</b><span class="k">Amend yes; basic structure no.</span></div><div class="arr">→</div>
+    <div class="step"><b>1980 Minerva Mills</b><span class="k">FR–DPSP balance is basic structure.</span></div>
+  </div>
+  <p class="small">Sources: Irish Constitution · Granville Austin: FR + DPSP = "conscience of the Constitution".</p>
+</section>
+
+<!-- ============ FD ============ -->
+<section id="fd">
+  <h2><span class="no">5</span>Fundamental Duties · Part IVA · Art 51A</h2>
+  <p class="spine">Rights' mirror: eleven duties, citizens only.</p>
+  <div class="grid g2">
+    <div class="box"><ol type="a" class="k" style="margin:0;padding-left:24px">
+      <li>Respect Constitution, flag, anthem.</li>
+      <li>Cherish freedom-struggle ideals.</li>
+      <li>Uphold sovereignty, unity, integrity.</li>
+      <li>Defend nation; render national service.</li>
+      <li>Promote harmony; respect women's dignity.</li>
+      <li>Preserve composite culture heritage.</li>
+      <li><span class="hg">Protect environment; compassion for creatures.</span></li>
+      <li>Scientific temper, humanism, inquiry.</li>
+      <li>Safeguard public property; abjure violence.</li>
+      <li>Strive for excellence everywhere.</li>
+      <li><span class="hy">Parent educates child 6–14 (86th).</span></li></ol></div>
+    <div class="grid" style="gap:12px">
+      <div class="sticky p"><h3>Birth certificate</h3><ul class="k"><li>Swaran Singh Committee, 1976.</li><li>Recommended 8; 42nd added 10.</li><li>11th added by 86th, 2002.</li><li>Borrowed from USSR.</li><li>Verma Committee 1999: enforcement laws.</li></ul></div>
+      <div class="sticky g"><h3>Two golden triads</h3><ul class="k"><li><b>Education:</b> 21A (FR)  +  45 (DPSP)  +  51A(k) (FD) — all 86th.</li><li><b>Environment:</b> 21 (FR)  +  48A (DPSP)  +  51A(g) (FD).</li></ul></div>
+    </div>
+  </div>
+  <p class="trap">Duties are non-justiciable; courts use them interpreting laws.</p>
+</section>
+
+<!-- ============ CITIZENSHIP ============ -->
+<section id="citizenship">
+  <h2><span class="no">6</span>Citizenship · Part II · Art 5–11</h2>
+  <p class="spine">Constitution opens door; Parliament keeps keys.</p>
+  <div class="grid g4">
+    <div class="sticky b"><h3>Articles</h3><ul class="k"><li><span class="a">5</span> domicile at commencement.</li><li><span class="a">6</span> migrants from Pakistan.</li><li><span class="a">7</span> migrants to Pakistan.</li><li><span class="a">8</span> Indian origin abroad.</li><li><span class="a">9</span> foreign citizenship = loss.</li><li><span class="a">10</span> continuance · <span class="a">11</span> Parliament regulates.</li></ul></div>
+    <div class="sticky g"><h3>Acquire: BDRNI</h3><ul class="k"><li><b>B</b>irth</li><li><b>D</b>escent</li><li><b>R</b>egistration</li><li><b>N</b>aturalisation</li><li><b>I</b>ncorporation of territory</li></ul><p class="small">Citizenship Act 1955</p></div>
+    <div class="sticky p"><h3>Lose: RTD</h3><ul class="k"><li><b>R</b>enunciation: voluntary declaration.</li><li><b>T</b>ermination: takes foreign citizenship.</li><li><b>D</b>eprivation: Govt order, fraud/disloyalty.</li></ul></div>
+    <div class="sticky o"><h3>Birth timeline</h3><ul class="k"><li>1950–1 Jul 1987: born here = citizen.</li><li>1987–3 Dec 2004: one parent citizen.</li><li>After 2004: both, or one + other not illegal migrant.</li></ul></div>
+  </div>
+  <div class="grid g3" style="margin-top:16px">
+    <div class="box"><h3>CAA 2019</h3><ul class="k"><li>Six communities; Afghanistan, Bangladesh, Pakistan.</li><li>Entered on/before 31 Dec 2014.</li><li>Naturalisation wait: 11 → 5 years.</li><li>Rules notified March 2024.</li><li>Exempt: Sixth Schedule, Inner Line areas.</li></ul></div>
+    <div class="box"><h3>Assam · Section 6A</h3><ul class="k"><li>Assam Accord 1985 provision.</li><li>Cut-off: 25 March 1971.</li><li>Upheld 4:1, October 2024.</li></ul></div>
+    <div class="box"><h3>Single citizenship</h3><ul class="k"><li>Borrowed from Britain (like Canada).</li><li>USA, Australia: dual citizenship.</li><li>OCI (2005): no vote, no constitutional office.</li></ul></div>
+  </div>
+</section>
+
+<!-- ============ EMERGENCY ============ -->
+<section id="emergency">
+  <h2><span class="no">7</span>Emergency · Part XVIII · Art 352–360</h2>
+  <p class="spine">Three switches; 44th rewired after 1975.</p>
+  <div class="scroll box">
+  <table class="tbl cmp">
+    <thead><tr><th></th><th>352 National</th><th>356 President's Rule</th><th>360 Financial</th></tr></thead>
+    <tbody>
+      <tr><td>Ground</td><td class="k">War, external aggression, <span class="hy">armed rebellion</span></td><td class="k">State machinery fails (also via <span class="a">365</span>)</td><td class="k">Financial stability or credit threatened</td></tr>
+      <tr><td>Trigger</td><td class="k">Cabinet's <b>written</b> advice (44th)</td><td class="k">Governor's report or otherwise</td><td class="k">President's satisfaction</td></tr>
+      <tr><td>Approval</td><td class="k">1 month · special majority</td><td class="k">2 months · simple majority</td><td class="k">2 months · simple majority</td></tr>
+      <tr><td>Life</td><td class="k">6 months, renew indefinitely</td><td class="k">6 months each; max 3 years</td><td class="k">Indefinite till revoked</td></tr>
+      <tr><td>Beyond 1 yr</td><td class="k">—</td><td class="k">National emergency + ECI certificate</td><td class="k">—</td></tr>
+      <tr><td>Ending</td><td class="k">LS simple-majority resolution; 1/10 members seek sitting (14 days)</td><td class="k">President anytime</td><td class="k">President anytime</td></tr>
+      <tr><td>FR effect</td><td class="k"><span class="a">358</span> 19 suspended · <span class="a">359</span> others · 20–21 safe</td><td class="k">None</td><td class="k">None</td></tr>
+      <tr><td>Federal effect</td><td class="k">Parliament on State List (<span class="a">250</span>); Centre directs (<span class="a">353</span>); revenue re-split (<span class="a">354</span>)</td><td class="k">Parliament/President legislate (<span class="a">357</span>)</td><td class="k">Salary cuts incl. judges; money bills reserved</td></tr>
+      <tr><td>Used</td><td class="k">1962, 1971, 1975</td><td class="k">100+ times; first Punjab 1951</td><td class="k">Never</td></tr>
+    </tbody>
+  </table>
+  </div>
+  <div class="grid g3" style="margin-top:16px">
+    <div class="sticky p"><h3>44th repaired 1975</h3><ul class="k"><li>"Internal disturbance" → "armed rebellion".</li><li>Cabinet advice must be written.</li><li>20, 21 non-suspendable.</li><li>358 limited to war/external.</li><li>Judicial review restored (38th undone).</li></ul></div>
+    <div class="sticky b"><h3>S.R. Bommai 1994</h3><ul class="k"><li>356 proclamation is judicially reviewable.</li><li>Majority tested on floor only.</li><li>Secularism, federalism = basic structure.</li><li>Assembly dissolved only after approval.</li></ul></div>
+    <div class="sticky g"><h3>Duty hooks</h3><ul class="k"><li><span class="a">355</span> Union protects states.</li><li><span class="a">365</span> ignoring Union directions → 356.</li><li>Sarkaria: 356 as last resort.</li></ul></div>
+  </div>
+</section>
+
+<!-- ============ CENTRE-STATE ============ -->
+<section id="centre-state">
+  <h2><span class="no">8</span>Centre–State · Part XI–XII · Art 245–293</h2>
+  <p class="spine">Three wires: law, administration, money.</p>
+  <div class="grid g3">
+    <div class="sticky o"><h3>Legislative <span class="a">245–255</span></h3><ul class="k">
+      <li><span class="a">245</span> territorial extent; Parliament extra-territorial.</li>
+      <li><span class="a">246</span> three lists (7th Sch).</li>
+      <li><span class="a">246A</span> GST: both tax (101st).</li>
+      <li><span class="a">248</span> residuary → Union (Canada).</li>
+      <li><span class="a">254</span> repugnancy: Union prevails.</li>
+      <li>Exception: reserved state law with assent.</li></ul></div>
+    <div class="sticky b"><h3>Administrative <span class="a">256–263</span></h3><ul class="k">
+      <li><span class="a">256</span> states obey Union laws.</li>
+      <li><span class="a">257</span> Union directions (railways, communications).</li>
+      <li><span class="a">258</span> Union entrusts states · <span class="a">258A</span> reverse.</li>
+      <li><span class="a">312</span> AIS · <span class="a">355</span> protection duty.</li></ul></div>
+    <div class="sticky g"><h3>Financial <span class="a">264–293</span></h3><ul class="k">
+      <li><span class="a">265</span> no tax without law.</li>
+      <li><span class="a">266</span> CFI · <span class="a">267</span> Contingency Fund.</li>
+      <li><span class="a">270</span> central taxes shared (80th).</li>
+      <li><span class="a">275</span> statutory grants · <span class="a">282</span> discretionary.</li>
+      <li><span class="a">279A</span> GST Council · <span class="a">280</span> FC.</li>
+      <li><span class="a">293</span> state borrowing limits.</li></ul></div>
+  </div>
+  <div class="grid g3" style="margin-top:16px">
+    <div class="box"><h3>Parliament on State List: R-E-S-T + P</h3><ul class="k">
+      <li><b>R</b>S resolution, 2/3 present-voting (<span class="a">249</span>), 1 yr.</li>
+      <li><b>E</b>mergency on (<span class="a">250</span>).</li>
+      <li><b>S</b>tates (2+) request (<span class="a">252</span>).</li>
+      <li><b>T</b>reaty implementation (<span class="a">253</span>).</li>
+      <li><b>P</b>resident's Rule (<span class="a">356/357</span>).</li></ul></div>
+    <div class="box"><h3>GST Council <span class="a">279A</span></h3><ul class="k"><li>Union FM chairs.</li><li>Union vote 1/3; states 2/3.</li><li>Decision needs 3/4 weighted votes.</li><li>Mohit Minerals 2022: recommendations persuasive, not binding.</li></ul></div>
+    <div class="box"><h3>Finance Commission <span class="a">280</span></h3><ul class="k"><li>Every 5 years; chair + 4.</li><li>16th FC: Arvind Panagariya, 2026–31.</li><li><span class="hy">States' share retained 41%.</span></li><li>New criterion: GDP contribution.</li><li>Tabled 1 Feb 2026.</li></ul></div>
+  </div>
+  <div class="box dash" style="margin-top:16px"><h3>Commissions ladder</h3>
+    <p class="k">ARC 1966 → Rajamannar (TN) 1969 → <span class="hy">Sarkaria 1983–88</span> (ISC set up 1990) → <span class="hy">Punchhi 2007–10</span>.</p>
+    <p class="k">Governor flashpoint: TN Governor case (Apr 2025) → 16th Presidential Reference → <span class="hp">20 Nov 2025: no court timelines, no deemed assent</span>.</p></div>
+</section>
+
+<!-- ============ INTER-STATE ============ -->
+<section id="inter-state">
+  <h2><span class="no">9</span>Inter-State relations</h2>
+  <p class="spine">States share rivers, records, roads, councils.</p>
+  <div class="grid g4">
+    <div class="sticky b"><h3><span class="a">262</span> Water</h3><ul class="k"><li>Inter-State River Water Disputes Act 1956.</li><li>Parliament may bar SC jurisdiction.</li><li>Tribunals: Cauvery, Krishna, Mahadayi.</li><li>River Boards Act 1956.</li></ul></div>
+    <div class="sticky g"><h3><span class="a">263</span> Inter-State Council</h3><ul class="k"><li>Set up 1990 (Sarkaria).</li><li>PM chairs; all CMs.</li><li>Advisory body only.</li></ul></div>
+    <div class="sticky"><h3><span class="a">261</span> Full faith &amp; credit</h3><ul class="k"><li>Public acts, records honoured everywhere.</li><li>Civil decrees executable nationwide.</li></ul></div>
+    <div class="sticky p"><h3><span class="a">301–307</span> Trade</h3><ul class="k"><li><span class="a">301</span> free trade throughout India.</li><li><span class="a">304(b)</span> state limits need President's sanction.</li></ul></div>
+  </div>
+  <div class="box" style="margin-top:16px"><h3>Zonal Councils (statutory, not constitutional)</h3>
+    <p class="k">States Reorganisation Act 1956 · five councils · Union Home Minister chairs. North Eastern Council: NEC Act 1971; Home Minister chairs since 2018.</p>
+    <p class="trap">Zonal Councils ≠ constitutional bodies.</p></div>
+</section>
+
+<!-- ============ EXECUTIVE ============ -->
+<section id="executive">
+  <h2><span class="no">10</span>Executive · President, PM, Governor, AIS</h2>
+  <p class="spine">Union mirrors State; articles mirror too.</p>
+  <div class="scroll box">
+  <table class="tbl cmp">
+    <thead><tr><th></th><th>Union</th><th>State</th></tr></thead>
+    <tbody>
+      <tr><td>Head</td><td class="k">President <span class="a">52</span></td><td class="k">Governor <span class="a">153</span> (one for 2+ states: 7th Am)</td></tr>
+      <tr><td>Chosen</td><td class="k">Electoral college <span class="a">54</span>: elected MPs + MLAs (Delhi, Puducherry: 70th)</td><td class="k">Appointed by President <span class="a">155</span></td></tr>
+      <tr><td>Method</td><td class="k">PR-STV, secret ballot <span class="a">55</span></td><td class="k">Warrant under hand and seal</td></tr>
+      <tr><td>Tenure</td><td class="k">5 years <span class="a">56</span>; re-election allowed <span class="a">57</span></td><td class="k">President's pleasure <span class="a">156</span> (B.P. Singhal 2010: not arbitrary)</td></tr>
+      <tr><td>Age</td><td class="k">35 <span class="a">58</span></td><td class="k">35 <span class="a">157</span></td></tr>
+      <tr><td>Oath by</td><td class="k">CJI <span class="a">60</span></td><td class="k">HC Chief Justice <span class="a">159</span></td></tr>
+      <tr><td>Removal</td><td class="k">Impeachment <span class="a">61</span>: 1/4 sign, 14 days notice, 2/3 total each House</td><td class="k">No procedure; President withdraws pleasure</td></tr>
+      <tr><td>Pardon</td><td class="k"><span class="a">72</span> incl. court-martial &amp; death</td><td class="k"><span class="a">161</span> state-law offences; never court-martial</td></tr>
+      <tr><td>Council</td><td class="k"><span class="a">74</span> binding (42nd); send back once (44th)</td><td class="k"><span class="a">163</span> + discretion</td></tr>
+      <tr><td>Head of govt</td><td class="k">PM <span class="a">75</span>; duty to inform <span class="a">78</span></td><td class="k">CM <span class="a">164</span>; duty <span class="a">167</span></td></tr>
+      <tr><td>Ministers cap</td><td class="k">15% of LS (91st)</td><td class="k">15% of Assembly; minimum 12</td></tr>
+      <tr><td>Law officer</td><td class="k">Attorney General <span class="a">76</span></td><td class="k">Advocate General <span class="a">165</span></td></tr>
+      <tr><td>Ordinance</td><td class="k"><span class="a">123</span></td><td class="k"><span class="a">213</span></td></tr>
+      <tr><td>Bills</td><td class="k"><span class="a">111</span>: absolute, suspensive, pocket veto</td><td class="k"><span class="a">200</span>: assent, withhold, return, reserve → <span class="a">201</span></td></tr>
+      <tr><td>Immunity</td><td class="k" colspan="2"><span class="a">361</span>: no court answerability for official acts</td></tr>
+    </tbody>
+  </table>
+  </div>
+  <div class="grid g3" style="margin-top:16px">
+    <div class="sticky b"><h3>Vice-President <span class="a">63–71</span></h3><ul class="k"><li><span class="a">64</span> ex-officio RS Chairman.</li><li><span class="a">66</span> all MPs elect, incl. nominated.</li><li><span class="a">67</span> RS effective majority + LS agrees.</li><li><span class="a">71</span> election disputes → SC.</li></ul></div>
+    <div class="sticky g"><h3>PM &amp; CoM</h3><ul class="k"><li><span class="a">75(3)</span> collectively responsible to LS.</li><li><span class="a">75(2)</span> ministers hold at pleasure.</li><li><span class="a">77</span> business rules · <span class="a">78</span> inform President.</li><li>Non-member minister: 6 months max.</li></ul></div>
+    <div class="sticky p"><h3>Ordinance cases</h3><ul class="k"><li>Cooper 1970: reviewable satisfaction.</li><li>D.C. Wadhwa 1987: repromulgation is fraud.</li><li>Krishna Kumar Singh 2017: not routine.</li></ul></div>
+  </div>
+  <h3 style="margin-top:18px">All India Services &amp; UPSC · Part XIV · Art 308–323</h3>
+  <div class="grid g3">
+    <div class="sticky o"><h3>AIS core</h3><ul class="k">
+      <li><span class="a">310</span> doctrine of pleasure.</li>
+      <li><span class="a">311</span> no dismissal by subordinate; hearing first.</li>
+      <li><span class="a">312</span> new AIS: RS 2/3 present-voting.</li>
+      <li>IAS, IPS deemed created by Constitution.</li>
+      <li>IFoS created 1966. AIS Act 1951.</li></ul></div>
+    <div class="sticky"><h3>UPSC <span class="a">315–323</span></h3><ul class="k">
+      <li><span class="a">316</span> President appoints; 6 yrs or 65.</li>
+      <li>SPSC: Governor appoints; 6 yrs or 62.</li>
+      <li><span class="a">317</span> removal by President; misbehaviour → SC inquiry.</li>
+      <li><span class="a">320</span> functions · <span class="a">323</span> annual report.</li>
+      <li><span class="a">319</span> chairman: no further govt job.</li></ul></div>
+    <div class="box dash"><h3>Number lock: bodies</h3><ul class="k" style="columns:2 120px">
+      <li>76 AG</li><li>148 CAG</li><li>165 AdvGen</li><li>243I SFC</li><li>243K SEC</li><li>263 ISC</li><li>279A GST</li><li>280 FC</li><li>315 UPSC</li><li>324 ECI</li><li>338 NCSC</li><li>338A NCST</li><li>338B NCBC</li><li>350B Ling. Min.</li></ul></div>
+  </div>
+  <p class="trap">"Steel frame" was Lloyd George's phrase; Patel fathered AIS.</p>
+</section>
+
+<!-- ============ AMENDMENTS ============ -->
+<section id="amendments">
+  <h2><span class="no">11</span>Amendments that rewired sections</h2>
+  <p class="spine">Each amendment plugs into one chapter.</p>
+  <div class="grid g2">
+    <div>
+      <div class="box" style="margin-bottom:14px"><h3>Art 368 · three routes</h3><ul class="k">
+        <li><b>Simple majority</b> (outside 368): Art 2, 3, 4, 169, 239A, citizenship.</li>
+        <li><b>Special majority</b>: majority of total + 2/3 present-voting; most FR, DPSP.</li>
+        <li><b>Special + half states</b>: federal parts, 54–55, SC/HC, 7th Sch, 279A, 368.</li>
+        <li>No joint sitting; President must assent (24th).</li></ul></div>
+      <p class="small">Chips: <span class="chip c-fr">FR</span><span class="chip c-dp">DPSP</span><span class="chip c-fd">FD</span><span class="chip c-ci">CIT</span><span class="chip c-em">EMG</span><span class="chip c-cs">C-S</span><span class="chip c-ex">EXEC</span><span class="chip c-sc">SCH</span></p>
+      <ul class="tl">
+        <li><span class="yr">1st · 1951</span><span class="chip c-fr">FR</span><span class="chip c-sc">SCH</span><br><span class="k">15(4), 19(2) restrictions, 31A, 31B, 9th Sch.</span></li>
+        <li><span class="yr">7th · 1956</span><span class="chip c-cs">C-S</span><span class="chip c-ex">EXEC</span><br><span class="k">Linguistic states; Part VII gone; shared Governor, HC.</span></li>
+        <li><span class="yr">24th · 1971</span><span class="chip c-fr">FR</span><br><span class="k">Parliament amends FR; assent mandatory. Undid Golaknath.</span></li>
+        <li><span class="yr">25th · 1971</span><span class="chip c-fr">FR</span><span class="chip c-dp">DPSP</span><br><span class="k">31C protects 39(b),(c) laws; "amount" not compensation.</span></li>
+        <li><span class="yr">42nd · 1976</span><span class="chip c-fr">FR</span><span class="chip c-dp">DPSP</span><span class="chip c-fd">FD</span><span class="chip c-cs">C-S</span><span class="chip c-ex">EXEC</span><br><span class="k">"Mini-Constitution": socialist, secular, integrity; FD; 39A, 43A, 48A; 5 subjects to Concurrent; 74 binding; tribunals.</span></li>
+        <li><span class="yr">44th · 1978</span><span class="chip c-fr">FR</span><span class="chip c-em">EMG</span><span class="chip c-ex">EXEC</span><br><span class="k">Property → 300A; armed rebellion; written advice; 20–21 safe; 74 send-back.</span></li>
+        <li><span class="yr">52nd · 1985</span><span class="chip c-sc">SCH</span><br><span class="k">Tenth Schedule: anti-defection.</span></li>
+        <li><span class="yr">61st · 1989</span><span class="chip c-ex">EXEC</span><br><span class="k">Voting age 21 → 18 (Art 326).</span></li>
+        <li><span class="yr">69th · 1991</span><span class="chip c-cs">C-S</span><br><span class="k">Delhi NCT: 239AA, 239AB.</span></li>
+        <li><span class="yr">73rd / 74th · 1992</span><span class="chip c-dp">DPSP</span><span class="chip c-sc">SCH</span><br><span class="k">Panchayats, Municipalities; 11th, 12th Schedules.</span></li>
+        <li><span class="yr">86th · 2002</span><span class="chip c-fr">FR</span><span class="chip c-dp">DPSP</span><span class="chip c-fd">FD</span><br><span class="k">21A, new 45, 51A(k): education triad.</span></li>
+        <li><span class="yr">91st · 2003</span><span class="chip c-ex">EXEC</span><span class="chip c-sc">SCH</span><br><span class="k">Ministers ≤15%; split exception deleted.</span></li>
+      </ul>
+    </div>
+    <div>
+      <ul class="tl">
+        <li><span class="yr">97th · 2011</span><span class="chip c-fr">FR</span><span class="chip c-dp">DPSP</span><br><span class="k">Co-ops: 19(1)(c), 43B, Part IXB.</span></li>
+        <li><span class="yr">99th · 2014</span><span class="chip c-ex">EXEC</span><br><span class="k">NJAC; struck down 2015 (4th Judges case).</span></li>
+        <li><span class="yr">100th · 2015</span><span class="chip c-sc">SCH</span><br><span class="k">India–Bangladesh land boundary; 1st Schedule.</span></li>
+        <li><span class="yr">101st · 2016</span><span class="chip c-cs">C-S</span><br><span class="k">GST: 246A, 269A, 279A.</span></li>
+        <li><span class="yr">102nd · 2018</span><span class="chip c-ex">EXEC</span><br><span class="k">NCBC constitutional: 338B, 342A.</span></li>
+        <li><span class="yr">103rd · 2019</span><span class="chip c-fr">FR</span><br><span class="k">EWS 10%: 15(6), 16(6).</span></li>
+        <li><span class="yr">104th · 2020</span><span class="chip c-ex">EXEC</span><br><span class="k">SC/ST seats till 2030; Anglo-Indian nomination ends.</span></li>
+        <li><span class="yr">105th · 2021</span><span class="chip c-cs">C-S</span><br><span class="k">States regain power to list SEBCs.</span></li>
+        <li><span class="yr">106th · 2023</span><span class="chip c-ex">EXEC</span><br><span class="k">Women 1/3 seats: 330A, 332A, 239AA; after census delimitation.</span></li>
+        <li><span class="yr">2026</span><span class="new">current</span><br><span class="k">131st Amendment <b>Bill</b> defeated in LS, 17 Apr: 298 votes vs 352 needed.</span></li>
+      </ul>
+      <p class="trap">Bill number ≠ Act number. Latest Act: still 106th.</p>
+      <div class="box" style="margin-top:12px"><h3>Basic structure, quick list</h3><p class="k">Supremacy of Constitution · republic, democracy · secularism · federalism · separation of powers · judicial review · free &amp; fair elections · rule of law · FR–DPSP balance · limited amending power · Art 32 &amp; 226.</p></div>
+    </div>
+  </div>
+</section>
+
+<!-- ============ WEB ============ -->
+<section id="web">
+  <h2><span class="no">12</span>The web · how chapters talk</h2>
+  <p class="spine">Pull one thread; whole Constitution moves.</p>
+  <div class="svgwrap">
+  <svg viewBox="0 0 1000 640" role="img" aria-label="Network linking Fundamental Rights, DPSP, Duties, Citizenship, Article 368, Emergency, Executive, Centre-State, Inter-State and Schedules, each link labelled with articles or cases.">
+    <g filter="url(#rough)" stroke-width="2.4" fill="none" style="stroke:var(--line)">
+      <line x1="480" y1="70" x2="780" y2="120"/>
+      <line x1="480" y1="70" x2="170" y2="140"/>
+      <line x1="480" y1="70" x2="480" y2="300"/>
+      <line x1="480" y1="70" x2="120" y2="330"/>
+      <line x1="780" y1="120" x2="900" y2="300"/>
+      <line x1="480" y1="300" x2="780" y2="470"/>
+      <line x1="480" y1="300" x2="230" y2="500"/>
+      <line x1="780" y1="470" x2="880" y2="590"/>
+      <line x1="780" y1="470" x2="560" y2="580"/>
+      <line x1="230" y1="500" x2="780" y2="470"/>
+      <line x1="780" y1="120" x2="560" y2="580"/>
+      <line x1="120" y1="330" x2="230" y2="500"/>
+      <line x1="170" y1="140" x2="120" y2="330"/>
+    </g>
+    <g font-size="14" style="fill:var(--red)" text-anchor="middle">
+      <text x="630" y="84">31C · Minerva 1980</text>
+      <text x="318" y="92">15·16·19·29·30 citizens only</text>
+      <text x="548" y="190">358 · 359</text><text x="548" y="207">20–21 never</text>
+      <text x="268" y="212">24th · Kesavananda</text>
+      <text x="905" y="198">45 + 51A(k)</text><text x="905" y="215">48A + 51A(g)</text>
+      <text x="665" y="372">250 · 353 · 356 · 360</text>
+      <text x="318" y="392">written Cabinet</text><text x="318" y="408">advice (44th)</text>
+      <text x="870" y="520">262 · 263</text>
+      <text x="705" y="545">7th Sch · 246</text>
+      <text x="500" y="474">Governor 155–156, 200–201</text>
+      <text x="740" y="268">Art 40 → 11th Sch</text>
+      <text x="125" y="432">President must</text><text x="125" y="448">assent (24th)</text>
+      <text x="92" y="240">Art 11 → Act</text><text x="92" y="256">by simple majority</text>
+    </g>
+    <g filter="url(#rough)" stroke-width="2.6" style="stroke:var(--ink)">
+      <rect x="410" y="45" width="140" height="50" rx="16" style="fill:var(--sb)"/>
+      <rect x="710" y="95" width="140" height="50" rx="16" style="fill:var(--sg)"/>
+      <rect x="840" y="275" width="120" height="50" rx="16" style="fill:var(--sp)"/>
+      <rect x="95" y="115" width="150" height="50" rx="16" style="fill:#c9f0ec"/>
+      <rect x="40" y="305" width="160" height="50" rx="16" style="fill:var(--card)"/>
+      <rect x="400" y="275" width="160" height="50" rx="16" style="fill:#f6b7b2"/>
+      <rect x="150" y="475" width="160" height="50" rx="16" style="fill:#e3d6ff"/>
+      <rect x="700" y="445" width="160" height="50" rx="16" style="fill:var(--so)"/>
+      <rect x="800" y="565" width="160" height="50" rx="16" style="fill:var(--sy)"/>
+      <rect x="480" y="555" width="160" height="50" rx="16" style="fill:var(--sy)"/>
+    </g>
+    <g font-size="22" font-weight="700" text-anchor="middle" style="fill:#1c3584;font-family:var(--f-display)">
+      <text x="480" y="78">Fund. Rights</text>
+      <text x="780" y="128">DPSP</text>
+      <text x="900" y="308">Duties</text>
+      <text x="170" y="148">Citizenship</text>
+      <text x="120" y="338">Art 368</text>
+      <text x="480" y="308">Emergency</text>
+      <text x="230" y="508">Executive</text>
+      <text x="780" y="478">Centre–State</text>
+      <text x="880" y="598">Inter-State</text>
+      <text x="560" y="588">Schedules</text>
+    </g>
+  </svg>
+  </div>
+  <p class="small">Mains move: every answer gets one cross-link from this web.</p>
+</section>
+
+<!-- ============ DRILL ============ -->
+<section id="drill">
+  <h2><span class="no">13</span>Midnight drill</h2>
+  <p class="spine">Wake me up; ask anything.</p>
+  <div class="filters" id="filters" role="group" aria-label="Topic filter"></div>
+  <div class="drill" aria-live="polite">
+    <div class="meta" id="meta">—</div>
+    <div class="q" id="q">Press "Next question".</div>
+    <div class="ans" id="ans"></div>
+    <div style="display:flex;gap:10px;flex-wrap:wrap">
+      <button class="btn" id="reveal" type="button">Reveal</button>
+      <button class="btn" id="next" type="button">Next question</button>
+      <button class="btn" id="got" type="button">Got it</button>
+      <button class="btn" id="miss" type="button">Missed</button>
+    </div>
+    <p class="meta" id="score" style="margin-top:10px">Score: 0 / 0</p>
+  </div>
+</section>
+
+<footer>
+  <p>Built from Laxmikanth (your Notion Polity notes) plus checked current facts. Current-affairs sources:
+  <a href="https://visionias.in/blog/current-affairs/constitution-131st-amendment-bill-defeated-in-lok-sabha">131st Bill defeat (Vision IAS)</a> ·
+  <a href="https://www.drishtiias.com/daily-updates/daily-news-analysis/judiciary-cannot-impose-timelines-on-president-and-governors-sc">Art 143 opinion (Drishti)</a> ·
+  <a href="https://www.iasgyan.in/daily-current-affairs/highlights-of-the-16th-finance-commission-recommendations">16th FC (IASGyan)</a>.</p>
+</footer>
+</main>
+
+<script>
+(function(){
+  var body=document.body, mid=document.getElementById('mid');
+  function setMid(on){
+    body.classList.toggle('midnight',on);
+    mid.classList.toggle('on',on);
+    mid.setAttribute('aria-pressed',on?'true':'false');
+    mid.textContent='Midnight test: '+(on?'on':'off');
+    try{localStorage.setItem('cmn-mid',on?'1':'0')}catch(e){}
+  }
+  var saved=false; try{saved=localStorage.getItem('cmn-mid')==='1'}catch(e){}
+  setMid(saved);
+  mid.addEventListener('click',function(){setMid(!body.classList.contains('midnight'))});
+  document.addEventListener('click',function(e){
+    if(!body.classList.contains('midnight'))return;
+    var k=e.target.closest('.k'); if(k){k.classList.toggle('peeled')}
+  });
+  document.getElementById('peelAll').addEventListener('click',function(){document.querySelectorAll('.k').forEach(function(n){n.classList.add('peeled')})});
+  document.getElementById('tapeAll').addEventListener('click',function(){document.querySelectorAll('.k').forEach(function(n){n.classList.remove('peeled')})});
+
+  var Q=[
+  ["SCH","Which Schedule holds anti-defection?","10th Schedule · 52nd Am 1985 · Art 102(2), 191(2)"],
+  ["SCH","Rajya Sabha seat allocation sits where?","4th Schedule · Art 4(1), 80(2)"],
+  ["SCH","How many subjects in 11th Schedule?","29 · Art 243G · 73rd Am"],
+  ["SCH","How many subjects in 12th Schedule?","18 · Art 243W · 74th Am"],
+  ["SCH","Is President's oath in 3rd Schedule?","No · Art 60 (VP: Art 69)"],
+  ["SCH","Sixth Schedule covers which states?","Assam, Meghalaya, Tripura, Mizoram (AMTM)"],
+  ["SCH","Languages in 8th Schedule? Last added?","22 · Bodo, Dogri, Maithili, Santhali by 92nd (2003)"],
+  ["SCH","Ninth Schedule added by? Linked article?","1st Am 1951 · Art 31B"],
+  ["SCH","Ninth Schedule laws reviewable after which date?","24 April 1973 · I.R. Coelho 2007"],
+  ["SCH","Seventh Schedule list counts now?","Union 98 · State 59 · Concurrent 52"],
+  ["PART","Part IVA contains?","Art 51A · Fundamental Duties"],
+  ["PART","Part XIVA covers?","Tribunals · 323A–323B · 42nd"],
+  ["PART","Part IXB covers?","Co-operative societies · 243ZH–243ZT · 97th"],
+  ["PART","Which Part was repealed?","Part VII · 7th Am 1956"],
+  ["PART","Part XI article range?","245–263 · Union–State relations"],
+  ["PART","Part XVI deals with?","Special provisions SC/ST/OBC/Anglo-Indians · 330–342A"],
+  ["FR","Rights available only to citizens?","15, 16, 19, 29, 30"],
+  ["FR","Which FRs survive every emergency?","Art 20 and 21 · 44th Am"],
+  ["FR","When is Art 19 auto-suspended?","352 on war/external aggression only · Art 358"],
+  ["FR","Right to education article and amendment?","Art 21A · 86th Am 2002"],
+  ["FR","Writ meaning 'we command'?","Mandamus"],
+  ["FR","Which writ lies against private persons?","Habeas corpus"],
+  ["FR","Ambedkar's 'heart and soul'?","Art 32"],
+  ["FR","Only absolute FR, also against private?","Art 17 · untouchability"],
+  ["FR","Case: 50% cap and creamy layer?","Indra Sawhney 1992"],
+  ["DPSP","Art 31C protects which DPSP?","39(b) and 39(c) · 25th Am"],
+  ["DPSP","Case: FR–DPSP balance basic structure?","Minerva Mills 1980"],
+  ["DPSP","Uniform Civil Code article?","Art 44"],
+  ["DPSP","Environment DPSP and its amendment?","Art 48A · 42nd Am"],
+  ["DPSP","Free legal aid article?","Art 39A · 42nd Am"],
+  ["DPSP","Village panchayats DPSP?","Art 40"],
+  ["DPSP","Separation of judiciary from executive?","Art 50"],
+  ["DPSP","Three DPSP outside Part IV?","Art 335, 350A, 351"],
+  ["FD","How many FDs? Latest one?","11 · 51A(k) by 86th"],
+  ["FD","Committee behind Fundamental Duties?","Swaran Singh Committee 1976"],
+  ["FD","Duty to protect environment?","51A(g)"],
+  ["CIT","Five modes of acquiring citizenship?","Birth, Descent, Registration, Naturalisation, Incorporation"],
+  ["CIT","Three modes of losing citizenship?","Renunciation, Termination, Deprivation"],
+  ["CIT","CAA entry cut-off date?","31 December 2014"],
+  ["CIT","Section 6A Assam cut-off? Verdict?","25 March 1971 · upheld 4:1, Oct 2024"],
+  ["EMG","National emergency approval window and majority?","1 month · special majority"],
+  ["EMG","President's Rule maximum duration?","3 years · beyond 1 yr needs national emergency + ECI"],
+  ["EMG","Financial emergency used how often?","Never · Art 360"],
+  ["EMG","44th replaced which ground?","'Internal disturbance' → 'armed rebellion'"],
+  ["EMG","Case: 356 judicially reviewable?","S.R. Bommai 1994"],
+  ["EMG","National emergencies proclaimed in?","1962, 1971, 1975"],
+  ["CS","Residuary powers article?","Art 248 · Union"],
+  ["CS","Parliament on State List via RS?","Art 249 · 2/3 present and voting · 1 year"],
+  ["CS","GST Council article?","Art 279A · 101st Am"],
+  ["CS","Finance Commission article; 16th FC share?","Art 280 · 41% retained · Panagariya"],
+  ["CS","Repugnancy article?","Art 254 · Union law prevails"],
+  ["CS","Five ways Parliament enters State List?","249 RS, 250 Emergency, 252 States, 253 Treaty, 356 PR"],
+  ["IS","Inter-State Council article; set up?","Art 263 · 1990"],
+  ["IS","Water disputes article?","Art 262"],
+  ["IS","Freedom of trade articles?","301–307"],
+  ["IS","Zonal Councils: constitutional or statutory?","Statutory · States Reorganisation Act 1956"],
+  ["EXEC","Who elects the Vice-President?","All MPs, including nominated · Art 66"],
+  ["EXEC","Majority to impeach President?","2/3 of total membership, each House · Art 61"],
+  ["EXEC","Who alone pardons court-martial?","President · Art 72"],
+  ["EXEC","Governor's ordinance article?","Art 213"],
+  ["EXEC","Ministers cap and amendment?","15% of House · 91st Am 2003"],
+  ["EXEC","Create a new AIS: how?","Art 312 · RS resolution 2/3 present-voting"],
+  ["EXEC","UPSC member tenure?","6 years or 65 · Art 316"],
+  ["EXEC","Civil servant dismissal safeguards?","Art 311"],
+  ["EXEC","Nov 2025 Art 143 opinion said?","No court timelines, no deemed assent on bills"],
+  ["EXEC","Attorney General article?","Art 76"],
+  ["AMD","Basic structure case?","Kesavananda Bharati 1973"],
+  ["AMD","EWS reservation amendment and case?","103rd (2019) · Janhit Abhiyan 2022"],
+  ["AMD","Women's reservation Act?","106th (2023) · 330A, 332A"],
+  ["AMD","131st Amendment Bill fate?","Defeated in LS, 17 Apr 2026 · 298 vs 352"],
+  ["AMD","Delhi special status article?","Art 239AA · 69th Am 1991"],
+  ["AMD","NCBC constitutional status?","Art 338B · 102nd Am 2018"],
+  ["AMD","Voting age 18 by?","61st Am 1989 · Art 326"],
+  ["AMD","Which amendment called mini-Constitution?","42nd (1976)"]
+  ];
+  var tags=["ALL","SCH","PART","FR","DPSP","FD","CIT","EMG","CS","IS","EXEC","AMD"];
+  var names={ALL:"All",SCH:"Schedules",PART:"Parts",FR:"FR",DPSP:"DPSP",FD:"FD",CIT:"Citizenship",EMG:"Emergency",CS:"Centre–State",IS:"Inter-State",EXEC:"Executive",AMD:"Amendments"};
+  var cur="ALL", item=null, right=0, total=0, last=-1;
+  var fbox=document.getElementById('filters');
+  tags.forEach(function(t){
+    var b=document.createElement('button'); b.type='button'; b.textContent=names[t]; b.setAttribute('aria-pressed',t===cur?'true':'false');
+    b.addEventListener('click',function(){cur=t; fbox.querySelectorAll('button').forEach(function(x){x.setAttribute('aria-pressed','false')}); b.setAttribute('aria-pressed','true'); next()});
+    fbox.appendChild(b);
+  });
+  var qEl=document.getElementById('q'), aEl=document.getElementById('ans'), mEl=document.getElementById('meta'), sEl=document.getElementById('score');
+  function next(){
+    var pool=Q.map(function(x,i){return i}).filter(function(i){return cur==="ALL"||Q[i][0]===cur});
+    if(pool.length>1){pool=pool.filter(function(i){return i!==last})}
+    var i=pool[Math.floor(Math.random()*pool.length)]; last=i; item=Q[i];
+    mEl.textContent=names[item[0]]+" · "+(Q.filter(function(x){return cur==="ALL"||x[0]===cur}).length)+" cards in deck";
+    qEl.textContent=item[1]; aEl.textContent="";
+  }
+  document.getElementById('next').addEventListener('click',next);
+  document.getElementById('reveal').addEventListener('click',function(){if(item)aEl.textContent=item[2]});
+  function mark(ok){if(!item)return; total++; if(ok)right++; sEl.textContent="Score: "+right+" / "+total; next()}
+  document.getElementById('got').addEventListener('click',function(){mark(true)});
+  document.getElementById('miss').addEventListener('click',function(){mark(false)});
+  next();
+})();
+</script>
+</body>
+</html>

@@ -1,5 +1,14 @@
-const CACHE_NAME = "cse-revision-v1";
-const PRECACHE_URLS = ["/", "/index.html", "/manifest.webmanifest", "/icon-192.png", "/icon-512.png"];
+const CACHE_NAME = "cse-revision-v2";
+const PRECACHE_URLS = [
+  "/",
+  "/index.html",
+  "/manifest.webmanifest",
+  "/icon-192.png",
+  "/icon-512.png",
+  "/practice/ancient-india-map-practice.html",
+  "/practice/ancient-india-notebook.html",
+  "/practice/constitution-midnight-notebook.html",
+];
 
 self.addEventListener("install", (event) => {
   event.waitUntil(
