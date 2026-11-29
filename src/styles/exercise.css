@@ -1,0 +1,216 @@
+/* End-of-chapter multiple-choice practice (ChapterQuiz.tsx). */
+.exercise-print { display: none; }
+
+.page > section.exercise {
+  column-span: all;
+}
+.exercise .exercise-intro,
+.site-map .map-intro {
+  margin: 0 0 9px;
+  color: #43536b;
+}
+.exercise-data[hidden] {
+  display: none !important;
+}
+.ex {
+  border: 1px solid #d8c6ae;
+  border-radius: 8px;
+  background: rgba(255, 255, 255, 0.88);
+  padding: 13px 15px 15px;
+}
+.ex-top {
+  display: flex;
+  align-items: baseline;
+  justify-content: space-between;
+  gap: 12px;
+  margin-bottom: 6px;
+}
+.ex-count {
+  font-family: "Caveat", "Kalam", cursive;
+  font-size: 1.3rem;
+  font-weight: 700;
+  color: #9d2424;
+}
+.ex-score {
+  font-size: 0.88em;
+  font-weight: 700;
+  color: var(--saffron-deep);
+}
+.ex-progress {
+  height: 6px;
+  overflow: hidden;
+  border-radius: 99px;
+  background: #f0e4d4;
+}
+.ex-progress > span {
+  display: block;
+  height: 100%;
+  background: var(--saffron);
+  transition: width 0.25s ease;
+}
+.ex-question {
+  margin: 11px 0 10px;
+  font-size: 1.1em;
+  font-weight: 700;
+  line-height: 1.42;
+  color: #17233b;
+}
+.ex-options {
+  display: grid;
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  gap: 8px;
+}
+@media (max-width: 620px) {
+  .ex-options {
+    grid-template-columns: 1fr;
+  }
+}
+.ex-options button {
+  min-height: 40px;
+  padding: 7px 10px;
+  border: 1px solid #a6b7ba;
+  border-radius: 6px;
+  background: #fff;
+  color: #17335b;
+  font: inherit;
+  font-size: 0.97em;
+  line-height: 1.32;
+  text-align: left;
+  cursor: pointer;
+  transition: background-color 0.15s, border-color 0.15s, transform 0.15s;
+}
+.ex-options button:not(:disabled):hover {
+  background: var(--hl-soft);
+  border-color: #c98a3a;
+  transform: translateY(-1px);
+}
+.ex-options button:disabled {
+  cursor: default;
+}
+.ex-options button.ex-right {
+  border-color: var(--saffron-deep);
+  background: var(--hl-soft);
+  color: var(--ink);
+  font-weight: 700;
+}
+.ex-options button.ex-wrong {
+  border-color: #c43a3a;
+  background: #fbe1da;
+  color: #972222;
+}
+.ex-options button.ex-mute {
+  opacity: 0.55;
+}
+.ex-feedback {
+  margin-top: 11px;
+  border-left: 3px solid var(--saffron);
+  background: var(--hl-soft);
+  padding: 10px 12px;
+}
+.ex-feedback.ex-bad {
+  border-left-color: #c43a3a;
+  background: #fdf0ea;
+}
+.ex-feedback strong {
+  display: block;
+  color: var(--saffron-deep);
+}
+.ex-feedback.ex-bad strong {
+  color: #8f2020;
+}
+.ex-feedback p {
+  margin: 4px 0 9px;
+  line-height: 1.5;
+}
+.ex-primary {
+  padding: 5px 13px;
+  border-radius: 5px;
+  background: #1d4675;
+  color: #fff;
+  font: 700 0.95em "Kalam", cursive;
+  cursor: pointer;
+  transition: background-color 0.15s;
+}
+.ex-primary:hover {
+  background: var(--saffron-deep);
+}
+.ex-result {
+  display: flex;
+  min-height: 210px;
+  flex-direction: column;
+  justify-content: center;
+  gap: 8px;
+  border: 1px solid #d8c6ae;
+  border-radius: 8px;
+  background: rgba(255, 255, 255, 0.9);
+  padding: 16px 18px;
+}
+.ex-kicker {
+  margin: 0;
+  font-family: "Caveat", "Kalam", cursive;
+  font-size: 1.3rem;
+  color: #9d2424;
+}
+.ex-result > strong {
+  font-family: "Caveat", "Kalam", cursive;
+  font-size: 3rem;
+  line-height: 1;
+  color: var(--saffron-deep);
+}
+.ex-result > p {
+  margin: 0;
+  max-width: 60ch;
+}
+.ex-result .ex-primary {
+  align-self: flex-start;
+}
+.ex-missed {
+  margin: 4px 0;
+  border-top: 1px dashed #decdb7;
+  padding-top: 6px;
+}
+.ex-missed summary {
+  cursor: pointer;
+  font-weight: 700;
+  color: #17335b;
+}
+.ex-missed ol {
+  margin: 7px 0 3px;
+  padding-left: 20px;
+  list-style: decimal;
+}
+.ex-missed li {
+  margin-bottom: 7px;
+  line-height: 1.42;
+}
+.ex-missed b,
+.ex-missed span,
+.ex-missed em {
+  display: block;
+}
+.ex-missed span {
+  color: var(--saffron-deep);
+  font-weight: 700;
+}
+.ex-missed em {
+  color: #4c5b70;
+  font-size: 0.92em;
+}
+@media print {
+  .exercise-screen { display: none !important; }
+  .exercise-print { display: block; }
+  .exercise-print h3 { margin: 12px 0 7px; font-size: 12px; color: #181613; }
+  .exercise-print .print-questions,
+  .exercise-print .print-answers { margin: 0; padding: 0; list-style: none; }
+  .exercise-print .print-questions > li,
+  .exercise-print .print-answers > li { margin-bottom: 9px; break-inside: avoid; line-height: 1.4; }
+  .exercise-print .print-questions ul { margin: 3px 0 0 12px; list-style: none; }
+  .exercise .no-print,
+  .exercise > .no-print {
+    display: none !important;
+  }
+  .ex-result,
+  .ex {
+    border: 1px solid #c4ae90;
+  }
+}

@@ -1,0 +1,338 @@
+@import url("https://fonts.googleapis.com/css2?family=Caveat:wght@500;700&family=Kalam:wght@300;400;700&display=swap");
+@import "tailwindcss";
+
+/* One place for the notebook's colours. */
+:root {
+  --desk-bg: #efe3cf;
+  --desk-dot: rgba(120, 75, 24, 0.045);
+  --ink: #181613; /* black pen */
+  --ink-muted: #5c5347;
+  --blue: #1e40af; /* headings */
+  --red: #dc2626; /* stars, dates, margin */
+  --saffron: #e9952e;
+  --saffron-deep: #934c0d;
+  --saffron-light: #f8e4c6;
+  --hl: #ffd18b; /* saffron highlighter */
+  --hl-soft: #fff1db;
+  --recall-blur-bg: rgba(235, 224, 204, 0.48);
+  --recall-blur-hover: rgba(255, 209, 139, 0.34);
+  --paper: #fffdf7;
+  --rule-line: #9dc4ee;
+  --margin-line: #e5484d;
+  --sheet-border: #d7c4a7;
+  color-scheme: light;
+}
+
+/* Alternate Theme 1: Warm Sepia (low-glare reading) */
+.desk[data-theme="sepia"] {
+  --desk-bg: #e4d5be;
+  --desk-dot: rgba(95, 58, 18, 0.06);
+  --paper: #f6ebd8;
+  --ink: #241d15;
+  --ink-muted: #665847;
+  --blue: #1d3c85;
+  --rule-line: rgba(130, 158, 185, 0.55);
+  --margin-line: rgba(194, 72, 72, 0.72);
+  --sheet-border: #c9b391;
+  --hl: #f6c478;
+  --hl-soft: #efe0c4;
+  --recall-blur-bg: rgba(214, 196, 166, 0.52);
+}
+
+/* Alternate Theme 2: Night Slate (dark study mode) */
+.desk[data-theme="night"] {
+  --desk-bg: #121417;
+  --desk-dot: rgba(255, 255, 255, 0.04);
+  --paper: #1c2026;
+  --ink: #e8e4dc;
+  --ink-muted: #9ca3af;
+  --blue: #7eb3ff;
+  --red: #f87171;
+  --saffron: #f2a94b;
+  --saffron-deep: #f7c47d;
+  --saffron-light: #3b2d1b;
+  --hl: rgba(233, 149, 46, 0.3);
+  --hl-soft: rgba(233, 149, 46, 0.14);
+  --recall-blur-bg: rgba(255, 255, 255, 0.08);
+  --recall-blur-hover: rgba(233, 149, 46, 0.2);
+  --rule-line: rgba(126, 179, 255, 0.14);
+  --margin-line: rgba(248, 113, 113, 0.35);
+  --sheet-border: #2f3640;
+  color-scheme: dark;
+}
+
+/* App shell, ruled notebook paper, edge-hover drawers, selection & print.
+   Palette: black ink · blue pen · red margin/accents · orange highlighter. */
+
+/* ---------- Text selection: orange highlighter + black ink ---------- */
+::selection {
+  background-color: var(--hl);
+  color: var(--ink);
+}
+::-moz-selection {
+  background-color: var(--hl);
+  color: var(--ink);
+}
+
+/* ---------- Handwriting fonts ---------- */
+.font-hand {
+  font-family: "Kalam", "Comic Sans MS", cursive;
+}
+.font-marker {
+  font-family: "Caveat", "Kalam", cursive;
+}
+
+/* Warm desk and plain paper, without a green cast. */
+.desk {
+  overflow-x: clip;
+  background-color: var(--desk-bg);
+  background-image: radial-gradient(var(--desk-dot) 0.7px, transparent 0.7px);
+  background-size: 8px 8px;
+  color: var(--ink);
+  transition: background-color 0.25s ease;
+}
+
+/* ---------- Ruled notebook paper: bright blue rules, red margin ---------- */
+.paper {
+  background-color: var(--paper);
+  background-image: repeating-linear-gradient(
+    180deg,
+    transparent 0,
+    transparent 26px,
+    var(--rule-line) 26px,
+    var(--rule-line) 27px
+  );
+  transition: background-color 0.25s ease, border-color 0.25s ease;
+}
+
+@media (min-width: 640px) {
+  .paper {
+    background-image:
+      linear-gradient(90deg, transparent 46px, var(--margin-line) 46px, var(--margin-line) 48px, transparent 48px),
+      repeating-linear-gradient(
+        180deg,
+        transparent 0,
+        transparent 26px,
+        var(--rule-line) 26px,
+        var(--rule-line) 27px
+      );
+  }
+}
+
+/* ---------- Responsive Single Sheet & Page-Turn Transition ---------- */
+.sheet-stage {
+  perspective: 1800px;
+}
+
+.sheet-turn-next {
+  animation: pageTurnNext 0.36s cubic-bezier(0.22, 1, 0.36, 1) both;
+  transform-origin: left center;
+}
+
+.sheet-turn-prev {
+  animation: pageTurnPrev 0.36s cubic-bezier(0.22, 1, 0.36, 1) both;
+  transform-origin: right center;
+}
+
+.sheet-turn-fade {
+  animation: pageTurnFade 0.26s ease-out both;
+}
+
+@keyframes pageTurnNext {
+  from {
+    opacity: 0;
+    transform: translateX(22px) rotateY(-5deg) scale(0.99);
+  }
+  to {
+    opacity: 1;
+    transform: translateX(0) rotateY(0deg) scale(1);
+  }
+}
+
+@keyframes pageTurnPrev {
+  from {
+    opacity: 0;
+    transform: translateX(-22px) rotateY(5deg) scale(0.99);
+  }
+  to {
+    opacity: 1;
+    transform: translateX(0) rotateY(0deg) scale(1);
+  }
+}
+
+@keyframes pageTurnFade {
+  from {
+    opacity: 0;
+    transform: translateY(8px);
+  }
+  to {
+    opacity: 1;
+    transform: translateY(0);
+  }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .sheet-turn-next,
+  .sheet-turn-prev,
+  .sheet-turn-fade {
+    animation: none !important;
+  }
+}
+
+.sheet {
+  position: relative;
+  box-sizing: border-box;
+  width: 100%;
+  min-width: 0;
+  padding: 16px 14px 18px 14px;
+  border: 1px solid var(--sheet-border);
+  border-radius: 4px;
+  box-shadow: 0 8px 24px rgba(0, 0, 0, 0.14);
+}
+
+@media (min-width: 640px) {
+  .sheet {
+    padding: 24px 32px 24px 66px;
+  }
+}
+
+/* The cover is a short page: it sizes to its content, not to a full sheet. */
+.cover-sheet {
+  min-height: 0;
+}
+
+.sheet-foot {
+  margin-top: 24px;
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  border-top: 1px solid #e2ddd2;
+  padding-top: 8px;
+  font-size: 1.05rem;
+  line-height: 1.4;
+  color: #b91c1c;
+}
+
+/* ---------- Independent Left & Right Edge-Hover Navigation ---------- */
+.edge-zone {
+  display: none;
+}
+
+@media (min-width: 1024px) and (hover: hover) {
+  .edge-zone {
+    position: fixed;
+    top: 5rem;
+    bottom: 4rem;
+    width: 26px;
+    z-index: 40;
+    display: flex;
+    align-items: center;
+  }
+  .edge-zone-left {
+    left: 0;
+    justify-content: flex-start;
+  }
+  .edge-zone-right {
+    right: 0;
+    justify-content: flex-end;
+  }
+
+  /* Subtle white edge indicator bar when idle — never touches text */
+  .edge-hint {
+    position: absolute;
+    top: 50%;
+    height: 76px;
+    width: 4px;
+    transform: translateY(-50%);
+    border-radius: 999px;
+    background: rgba(255, 255, 255, 0.7);
+    transition: opacity 0.2s, background-color 0.2s;
+  }
+  .edge-hint-left {
+    left: 2px;
+  }
+  .edge-hint-right {
+    right: 2px;
+  }
+  .edge-zone:hover .edge-hint {
+    opacity: 0;
+  }
+
+  /* Slide-out drawer opens ONLY on the hovered side */
+  .edge-drawer {
+    pointer-events: auto;
+    cursor: pointer;
+    padding: 12px 16px;
+    background: rgba(17, 24, 39, 0.95);
+    border: 1px solid rgba(255, 255, 255, 0.3);
+    box-shadow: 0 12px 28px rgba(0, 0, 0, 0.35);
+    transition: transform 0.22s cubic-bezier(0.16, 1, 0.3, 1), opacity 0.18s ease, background-color 0.15s;
+    opacity: 0;
+  }
+  .edge-drawer:hover {
+    background: rgba(111, 60, 16, 0.98);
+  }
+  .edge-drawer-left {
+    border-left: none;
+    border-radius: 0 14px 14px 0;
+    text-align: left;
+    transform: translateX(-104%);
+  }
+  .edge-drawer-right {
+    border-right: none;
+    border-radius: 14px 0 0 14px;
+    text-align: right;
+    transform: translateX(104%);
+  }
+  .edge-zone-left:hover .edge-drawer-left {
+    transform: translateX(0);
+    opacity: 1;
+  }
+  .edge-zone-right:hover .edge-drawer-right {
+    transform: translateX(0);
+    opacity: 1;
+  }
+}
+
+button:focus-visible,
+a:focus-visible,
+select:focus-visible,
+input:focus-visible,
+summary:focus-visible {
+  outline: 2px solid var(--saffron-deep);
+  outline-offset: 3px;
+}
+
+/* ---------- Printable A4 Styles ---------- */
+@media print {
+  @page {
+    size: A4 portrait;
+    margin: 10mm;
+  }
+
+  html,
+  body {
+    background: #ffffff !important;
+    -webkit-print-color-adjust: exact;
+    print-color-adjust: exact;
+  }
+
+  .no-print {
+    display: none !important;
+  }
+
+  .desk {
+    background: #ffffff !important;
+    padding: 0 !important;
+    min-height: 0 !important;
+  }
+
+  .paper,
+  .sheet {
+    background: #ffffff !important;
+    border: none !important;
+    box-shadow: none !important;
+    padding: 0 !important;
+    min-height: 0 !important;
+  }
+}

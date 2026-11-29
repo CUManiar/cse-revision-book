@@ -1,0 +1,353 @@
+/* Index sheet: vertical, scrollable contents list with optional subject pills on top. */
+
+.idx-count {
+  font-family: "Caveat", "Kalam", cursive;
+  font-size: 1.15rem;
+  color: var(--blue);
+}
+
+/* ---------- Search & Subject Filter Bar ---------- */
+.idx-controls {
+  display: flex;
+  flex-direction: column;
+  gap: 10px;
+  margin-bottom: 14px;
+  padding-bottom: 12px;
+  border-bottom: 1px dashed var(--sheet-border);
+}
+
+.idx-search-wrap {
+  position: relative;
+  max-width: 460px;
+}
+
+.idx-search {
+  width: 100%;
+  min-height: 40px;
+  padding: 7px 34px 7px 12px;
+  border: 1px solid var(--sheet-border);
+  border-radius: 8px;
+  background: var(--paper);
+  font: 400 0.96rem/1.3 "Kalam", cursive;
+  color: var(--ink);
+  transition: border-color 0.15s ease, box-shadow 0.15s ease;
+}
+
+.idx-search::placeholder {
+  color: var(--ink-muted);
+}
+
+.idx-search:focus {
+  border-color: var(--blue);
+  box-shadow: 0 0 0 3px rgba(30, 64, 175, 0.14);
+  outline: none;
+}
+
+.idx-search-clear {
+  position: absolute;
+  top: 50%;
+  right: 8px;
+  transform: translateY(-50%);
+  width: 24px;
+  height: 24px;
+  border-radius: 50%;
+  background: var(--hl-soft);
+  color: var(--ink);
+  font-size: 1.05rem;
+  line-height: 1;
+  cursor: pointer;
+}
+
+.idx-pills {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 6px 8px;
+}
+
+.idx-pills button {
+  min-height: 34px;
+  padding: 4px 12px;
+  border: 1px solid var(--sheet-border);
+  border-radius: 999px;
+  background: transparent;
+  color: var(--ink);
+  font: 700 0.88rem/1.2 "Kalam", cursive;
+  cursor: pointer;
+  transition: background-color 0.15s ease, border-color 0.15s ease, color 0.15s ease;
+}
+
+.idx-pills button:hover {
+  background: var(--hl-soft);
+  border-color: var(--saffron-deep);
+}
+
+.idx-pills button[aria-pressed="true"] {
+  background: var(--blue);
+  border-color: var(--blue);
+  color: #fff;
+}
+
+/* ---------- Vertical Scrollable Index List ---------- */
+.idx-subjects {
+  display: flex;
+  flex-direction: column;
+  gap: 18px;
+  max-height: clamp(340px, 60dvh, 680px);
+  overflow-y: auto;
+  scrollbar-gutter: stable;
+  overscroll-behavior: contain;
+  padding-right: 6px;
+}
+
+.idx-subject {
+  min-width: 0;
+  scroll-margin-top: 16px;
+}
+
+.idx-subject-head {
+  position: sticky;
+  top: 0;
+  z-index: 2;
+  display: flex;
+  align-items: baseline;
+  justify-content: space-between;
+  gap: 8px;
+  padding: 4px 2px;
+  background: var(--paper);
+  border-bottom: 2px solid var(--sheet-border);
+  margin-bottom: 6px;
+}
+
+.idx-subject-head h2 {
+  margin: 0;
+  font-family: "Caveat", "Kalam", cursive;
+  font-size: 1.55rem;
+  font-weight: 700;
+  line-height: 1.2;
+  color: var(--red);
+}
+
+.idx-subject-head span {
+  font-family: "Caveat", "Kalam", cursive;
+  font-size: 1.05rem;
+  color: var(--ink-muted);
+  white-space: nowrap;
+}
+
+.idx-group {
+  margin-bottom: 6px;
+}
+
+.idx-group:last-child {
+  margin-bottom: 0;
+}
+
+.idx-group-label {
+  margin: 8px 0 4px;
+  font-family: "Caveat", "Kalam", cursive;
+  font-size: 1.15rem;
+  font-weight: 700;
+  color: var(--blue);
+}
+
+/* ---------- Chapter Row ---------- */
+.idx-row {
+  display: flex;
+  width: 100%;
+  min-height: 40px;
+  align-items: center;
+  gap: 10px;
+  padding: 5px 8px;
+  border: 0;
+  border-radius: 6px;
+  background: none;
+  font: inherit;
+  text-align: left;
+  cursor: pointer;
+  transition: background-color 0.14s ease;
+}
+
+.idx-row:hover {
+  background: var(--hl-soft);
+}
+
+.idx-no {
+  flex: 0 0 auto;
+  min-width: 1.7rem;
+  padding: 1px 5px;
+  border-radius: 4px;
+  background: var(--hl-soft);
+  font-family: "Caveat", "Kalam", cursive;
+  font-size: 1.08rem;
+  font-weight: 700;
+  line-height: 1.2;
+  color: var(--red);
+  text-align: center;
+}
+
+.idx-title {
+  min-width: 0;
+  color: var(--ink);
+  font-size: 1rem;
+  line-height: 1.35;
+}
+
+.idx-row:hover .idx-title {
+  color: var(--blue);
+}
+
+.idx-badges {
+  display: inline-flex;
+  flex-shrink: 0;
+  align-items: center;
+  gap: 4px;
+}
+
+.idx-badge {
+  padding: 1px 6px;
+  border-radius: 999px;
+  font-size: 0.72rem;
+  font-weight: 700;
+  line-height: 1.3;
+}
+
+.idx-badge-quiz {
+  background: rgba(30, 64, 175, 0.1);
+  color: var(--blue);
+  border: 1px solid rgba(30, 64, 175, 0.25);
+}
+
+.idx-badge-map {
+  background: rgba(6, 95, 70, 0.1);
+  color: #059669;
+  border: 1px solid rgba(5, 150, 105, 0.3);
+}
+
+.idx-badge-prog {
+  background: var(--hl-soft);
+  color: var(--saffron-deep);
+  border: 1px solid var(--saffron);
+}
+
+.idx-leader {
+  flex: 1;
+  min-width: 10px;
+  border-bottom: 1px dotted var(--sheet-border);
+  transform: translateY(2px);
+}
+
+.idx-page {
+  flex: 0 0 auto;
+  font-family: "Caveat", "Kalam", cursive;
+  font-size: 1.05rem;
+  color: var(--ink-muted);
+  white-space: nowrap;
+}
+
+/* ---------- Empty State & Footer Actions ---------- */
+.idx-empty {
+  padding: 28px 16px;
+  text-align: center;
+  border: 1px dashed var(--sheet-border);
+  border-radius: 8px;
+}
+
+.idx-empty p {
+  margin: 0 0 12px;
+  color: var(--ink-muted);
+}
+
+.idx-actions {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  justify-content: space-between;
+  gap: 10px;
+  border-top: 1px dashed var(--sheet-border);
+  margin-top: 16px;
+  padding-top: 12px;
+}
+
+.idx-showing {
+  font-size: 0.9rem;
+  color: var(--ink-muted);
+}
+
+.idx-back,
+.idx-open {
+  min-height: 40px;
+  padding: 0 16px;
+  border-radius: 6px;
+  font-family: "Kalam", "Comic Sans MS", cursive;
+  font-size: 0.98rem;
+  font-weight: 700;
+  cursor: pointer;
+}
+
+.idx-back {
+  border: 1px solid var(--sheet-border);
+  background: transparent;
+  color: var(--ink);
+}
+
+.idx-back:hover {
+  background: var(--hl-soft);
+}
+
+.idx-open {
+  border: 1px solid var(--blue);
+  background: var(--blue);
+  color: #fff;
+}
+
+.idx-open:hover {
+  opacity: 0.92;
+}
+
+@media (max-width: 520px) {
+  .idx-subjects {
+    max-height: clamp(320px, 58dvh, 560px);
+    padding-right: 2px;
+  }
+  .idx-row {
+    padding: 6px 4px;
+    gap: 6px;
+  }
+  .idx-leader {
+    display: none;
+  }
+  .idx-page {
+    margin-left: auto;
+  }
+  .idx-showing {
+    width: 100%;
+    text-align: center;
+    order: -1;
+  }
+}
+
+@media print {
+  .idx-controls,
+  .idx-badges,
+  .idx-actions {
+    display: none !important;
+  }
+  .idx-subjects {
+    max-height: none;
+    overflow: visible;
+    padding-right: 0;
+  }
+  .idx-subject-head {
+    position: static;
+  }
+  .idx-subject-head h2 {
+    font-size: 14px;
+  }
+  .idx-title {
+    font-size: 9.5px;
+  }
+  .idx-row {
+    min-height: 0;
+    padding: 0;
+  }
+}

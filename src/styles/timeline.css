@@ -1,0 +1,442 @@
+/* Interactive chronological timeline (Timeline.tsx). */
+
+.page > section.timeline {
+  column-span: all;
+  min-width: 0;
+  max-width: 100%;
+}
+
+/* On screen, the raw <ol> is replaced by the interactive Timeline UI; on print, the list prints cleanly. */
+.timeline-print-list {
+  display: none !important;
+}
+
+.tl-box {
+  margin-top: 6px;
+  padding: 12px 14px;
+  border: 1px solid #d5c5ab;
+  border-radius: 10px;
+  background: rgba(255, 255, 255, 0.86);
+}
+
+/* ---------- Toolbar ---------- */
+.tl-toolbar {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  justify-content: space-between;
+  gap: 8px 12px;
+  margin-bottom: 12px;
+}
+
+.tl-tabs {
+  display: inline-flex;
+  overflow: hidden;
+  border: 1px solid #9aa5ae;
+  border-radius: 7px;
+  background: #fff;
+}
+
+.tl-tabs button {
+  min-height: 34px;
+  padding: 4px 12px;
+  font: 700 0.92rem "Kalam", cursive;
+  color: #25384f;
+  cursor: pointer;
+  transition: background-color 0.15s ease, color 0.15s ease;
+}
+
+.tl-tabs button + button {
+  border-left: 1px solid #9aa5ae;
+}
+
+.tl-tabs button[aria-selected="true"] {
+  background: var(--blue);
+  color: #fff;
+}
+
+.tl-tabs button[aria-selected="false"]:hover {
+  background: var(--hl-soft);
+}
+
+.tl-stepper,
+.tl-drill-status {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 8px;
+  font-size: 0.92rem;
+}
+
+.tl-stepper button,
+.tl-reset-btn {
+  min-height: 32px;
+  padding: 3px 10px;
+  border: 1px solid #9aa5ae;
+  border-radius: 6px;
+  background: #fff;
+  font: 700 0.88rem "Kalam", cursive;
+  color: #1d3550;
+  cursor: pointer;
+  transition: background-color 0.15s ease, border-color 0.15s ease;
+}
+
+.tl-stepper button:not(:disabled):hover,
+.tl-reset-btn:hover {
+  background: var(--hl-soft);
+  border-color: var(--saffron-deep);
+}
+
+.tl-stepper button:disabled {
+  opacity: 0.38;
+  cursor: default;
+}
+
+.tl-step-count {
+  font-family: "Caveat", "Kalam", cursive;
+  font-size: 1.15rem;
+  font-weight: 700;
+  color: #a3282b;
+}
+
+.tl-mistakes {
+  padding: 1px 8px;
+  border-radius: 999px;
+  background: #fde8e8;
+  color: #9b1c1c;
+  font-weight: 700;
+  font-size: 0.84rem;
+}
+
+/* ---------- Interactive Track ---------- */
+.tl-track-wrap {
+  position: relative;
+  overflow-x: auto;
+  padding: 10px 4px 8px;
+  margin-bottom: 10px;
+  scrollbar-color: #c9b597 transparent;
+}
+
+.tl-track-line {
+  position: absolute;
+  top: 21px;
+  left: 24px;
+  right: 24px;
+  height: 3px;
+  border-radius: 99px;
+  background: #e2d5be;
+  pointer-events: none;
+}
+
+.tl-track-fill {
+  display: block;
+  height: 100%;
+  border-radius: 99px;
+  background: var(--saffron);
+  transition: width 0.25s ease;
+}
+
+.tl-nodes {
+  position: relative;
+  display: grid;
+  grid-auto-flow: column;
+  grid-auto-columns: minmax(145px, 1fr);
+  gap: 8px;
+  margin: 0;
+  padding: 0;
+  list-style: none;
+}
+
+.tl-node-item {
+  min-width: 0;
+}
+
+.tl-node-btn {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  width: 100%;
+  padding: 4px 6px 6px;
+  border: 1px solid transparent;
+  border-radius: 8px;
+  background: transparent;
+  text-align: center;
+  cursor: pointer;
+  transition: background-color 0.15s ease, border-color 0.15s ease;
+}
+
+.tl-node-btn:hover {
+  background: rgba(255, 241, 219, 0.7);
+}
+
+.tl-node-btn.is-active {
+  background: #fff6e6;
+  border-color: #e4b572;
+}
+
+.tl-node-dot {
+  width: 16px;
+  height: 16px;
+  margin-bottom: 6px;
+  border: 3px solid #fff;
+  border-radius: 50%;
+  background: #b8a890;
+  box-shadow: 0 0 0 1.5px #9d8c73;
+  transition: transform 0.18s ease, background-color 0.18s ease, box-shadow 0.18s ease;
+}
+
+.tl-node-btn.is-past .tl-node-dot {
+  background: var(--saffron);
+  box-shadow: 0 0 0 1.5px var(--saffron-deep);
+}
+
+.tl-node-btn.is-active .tl-node-dot {
+  background: var(--red);
+  box-shadow: 0 0 0 2px var(--red), 0 0 0 5px rgba(233, 149, 46, 0.35);
+  transform: scale(1.2);
+}
+
+.tl-node-date {
+  font-family: "Caveat", "Kalam", cursive;
+  font-size: 1.05rem;
+  font-weight: 700;
+  line-height: 1.15;
+  color: var(--red);
+}
+
+.tl-node-title {
+  margin-top: 2px;
+  font-size: 0.84rem;
+  line-height: 1.25;
+  color: #2f3a4a;
+  display: -webkit-box;
+  -webkit-line-clamp: 2;
+  -webkit-box-orient: vertical;
+  line-clamp: 2;
+  overflow: hidden;
+}
+
+.tl-node-btn.is-active .tl-node-title {
+  font-weight: 700;
+  color: var(--ink);
+}
+
+/* ---------- Spotlight Detail Card ---------- */
+.tl-card {
+  padding: 12px 14px;
+  border: 1px solid #dfd1ba;
+  border-left: 4px solid var(--saffron);
+  border-radius: 8px;
+  background: #fffcf5;
+}
+
+.tl-card-head {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 8px;
+  margin-bottom: 4px;
+}
+
+.tl-card-date {
+  font-family: "Caveat", "Kalam", cursive;
+  font-size: 1.3rem;
+  font-weight: 700;
+  color: var(--red);
+}
+
+.tl-card-tag {
+  padding: 1px 8px;
+  border-radius: 999px;
+  background: #eef4ff;
+  color: var(--blue);
+  font-size: 0.78rem;
+  font-weight: 700;
+}
+
+.tl-card-title {
+  margin: 0;
+  font-size: 1.08rem;
+  font-weight: 700;
+  line-height: 1.35;
+  color: var(--ink);
+}
+
+.tl-card-details {
+  margin: 6px 0 0;
+  padding-left: 18px;
+  list-style: disc !important;
+  color: #362f28;
+}
+
+.tl-card-details li {
+  margin-bottom: 3px;
+  line-height: 1.48;
+}
+
+.tl-blurred {
+  filter: blur(5.5px);
+  user-select: none;
+  cursor: pointer;
+  transition: filter 0.2s ease;
+}
+
+.tl-reveal-btn {
+  margin-top: 8px;
+  padding: 3px 10px;
+  border: 1px solid #d4b483;
+  border-radius: 5px;
+  background: var(--hl-soft);
+  color: var(--saffron-deep);
+  font: 700 0.85rem "Kalam", cursive;
+  cursor: pointer;
+}
+
+/* ---------- Order Drill ---------- */
+.tl-drill-prompt {
+  margin: 0 0 10px;
+  font-weight: 700;
+  color: #1d3550;
+}
+
+.tl-drill-placed {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 6px;
+  margin: 0 0 10px !important;
+  padding: 0;
+  list-style: none;
+}
+
+.tl-drill-placed li {
+  display: inline-flex;
+  align-items: baseline;
+  gap: 6px;
+  padding: 4px 10px;
+  border: 1px solid #a7f3d0;
+  border-radius: 6px;
+  background: #ecfdf5;
+  font-size: 0.88rem;
+}
+
+.tl-drill-placed b {
+  color: #065f46;
+}
+
+.tl-drill-pool {
+  display: grid;
+  grid-template-columns: repeat(auto-fit, minmax(min(100%, 210px), 1fr));
+  gap: 8px;
+}
+
+.tl-drill-chip {
+  display: flex;
+  flex-direction: column;
+  align-items: flex-start;
+  gap: 2px;
+  min-height: 44px;
+  padding: 8px 10px;
+  border: 1px solid #c5ced3;
+  border-radius: 7px;
+  background: #fff;
+  text-align: left;
+  cursor: pointer;
+  transition: border-color 0.15s ease, background-color 0.15s ease, transform 0.12s ease;
+}
+
+.tl-drill-chip:hover {
+  border-color: var(--saffron-deep);
+  background: var(--hl-soft);
+  transform: translateY(-1px);
+}
+
+.tl-drill-chip.is-wrong {
+  border-color: #c43a3a;
+  background: #fbe1da;
+}
+
+.tl-drill-chip-title {
+  font-weight: 700;
+  font-size: 0.94rem;
+  color: var(--ink);
+}
+
+.tl-drill-chip-sub {
+  font-size: 0.82rem;
+  color: #5b6573;
+  line-height: 1.3;
+}
+
+/* ---------- Mobile Vertical Timeline ---------- */
+@media (max-width: 639px) {
+  .tl-box {
+    padding: 10px;
+  }
+  .tl-track-wrap {
+    overflow-x: visible;
+    padding: 4px 0;
+  }
+  .tl-track-line {
+    display: none;
+  }
+  .tl-nodes {
+    display: flex;
+    flex-direction: column;
+    gap: 4px;
+    border-left: 2px solid #e2d5be;
+    margin-left: 8px;
+    padding-left: 12px;
+  }
+  .tl-node-btn {
+    flex-direction: row;
+    align-items: center;
+    gap: 8px;
+    text-align: left;
+    padding: 6px 8px;
+  }
+  .tl-node-dot {
+    flex-shrink: 0;
+    margin-bottom: 0;
+    margin-left: -21px;
+  }
+  .tl-node-date {
+    flex-shrink: 0;
+    min-width: 112px;
+    font-size: 0.98rem;
+  }
+  .tl-node-title {
+    margin-top: 0;
+    -webkit-line-clamp: 1;
+    line-clamp: 1;
+  }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .tl-track-fill,
+  .tl-node-dot,
+  .tl-blurred {
+    transition: none;
+  }
+}
+
+/* ---------- Print ---------- */
+@media print {
+  .timeline-print-list {
+    display: grid !important;
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+    gap: 6px 14px;
+    margin-top: 4px;
+    list-style: none;
+  }
+  .timeline-print-list li {
+    padding: 4px 6px;
+    border-top: 1.5px solid #b8b0a0;
+    font-size: 10px;
+    line-height: 1.35;
+    break-inside: avoid;
+  }
+  .timeline-print-list b {
+    display: block;
+    color: var(--red);
+  }
+}

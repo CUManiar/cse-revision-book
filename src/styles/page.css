@@ -1,0 +1,407 @@
+/*
+ * Styles for injected chapter HTML pages (src/content/…/<chapter>.html).
+ * Blocks shared by every chapter:
+ *   section.notes  → regular bullets, flow across responsive columns (1 / 2 / 3)
+ *   section.flow   → arrow chain, full width
+ *   section.strip  → dated / numbered strip, full width
+ *   section.cards  → side-by-side cards, full width
+ * Tables, maps and quizzes have their own style files.
+ *
+ * Colours come from the variables in index.css: black ink, blue headings,
+ * red accents and saffron highlighters.
+ */
+
+.page {
+  column-count: 1;
+  column-gap: 28px;
+  column-rule: 1px solid #dfd7c5;
+  font-family: "Kalam", "Comic Sans MS", cursive;
+  font-size: 15.5px;
+  line-height: 1.65;
+  color: var(--ink);
+}
+
+/* Tablet: two sections */
+@media (min-width: 768px) {
+  .page {
+    column-count: 2;
+    font-size: 15.75px;
+  }
+}
+
+/* Wide desktop: three sections */
+@media (min-width: 1240px) {
+  .page {
+    column-count: 3;
+    font-size: 16px;
+  }
+}
+
+.page > section {
+  margin-bottom: 16px;
+  min-width: 0;
+  max-width: 100%;
+  overflow-wrap: break-word;
+}
+
+.page > section.flow,
+.page > section.strip,
+.page > section.cards,
+.page > section.comparison,
+.page > section.site-map,
+.page > section.exercise {
+  column-span: all;
+}
+
+.page > section.study-wide,
+.page > nav.chapter-nav { column-span: all; }
+.page [id] { scroll-margin-top: 185px; }
+.chapter-nav {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 5px 18px;
+  margin-bottom: 14px;
+  border-bottom: 1px solid #dfc8a8;
+  padding-bottom: 7px;
+  font-size: .94em;
+}
+.chapter-nav a { color: var(--saffron-deep); text-decoration: underline; text-underline-offset: 4px; }
+.chapter-nav a:hover { color: var(--ink); }
+.worked-example {
+  padding: 14px 0;
+  border-block: 1px solid #dfc8a8;
+}
+.worked-example p { margin: 6px 0 0; }
+.study-formula {
+  font-size: 1.1em;
+  color: var(--blue);
+  overflow-wrap: anywhere;
+}
+.example-steps {
+  display: grid;
+  grid-template-columns: repeat(3, minmax(0, 1fr));
+  margin: 12px 0 10px;
+}
+.example-steps p { padding: 4px 16px; border-left: 2px solid var(--saffron); }
+.example-steps b { display: block; font: 700 1.5em "Caveat", cursive; color: var(--ink); }
+.example-steps span { color: var(--saffron-deep); }
+.sources details { border-top: 1px solid #d7c7af; padding-top: 9px; }
+.sources summary { cursor: pointer; color: var(--saffron-deep); font-weight: 700; }
+.sources p { margin: 8px 0; }
+.sources ol { padding-left: 22px; list-style: decimal; }
+.sources li { margin-bottom: 6px; line-height: 1.5; }
+.sources a { color: var(--blue); text-decoration: underline; text-underline-offset: 3px; }
+@media (max-width: 480px) {
+  .example-steps { grid-template-columns: 1fr; gap: 7px; }
+}
+
+.page h2 {
+  margin: 0 0 4px;
+  font-family: "Caveat", "Kalam", cursive;
+  font-size: 1.45rem;
+  font-weight: 700;
+  line-height: 1.25;
+  color: var(--blue);
+  break-after: avoid;
+}
+
+.page ul,
+.page ol {
+  margin: 0;
+  padding: 0;
+  list-style: none;
+}
+
+/* ---------- Key terms: saffron marker over black ink ---------- */
+.page mark {
+  color: var(--ink);
+  font-weight: 700;
+  background: linear-gradient(
+    104deg,
+    transparent 0.5%,
+    rgba(255, 214, 153, 0.95) 3%,
+    rgba(255, 200, 112, 0.92) 96%,
+    transparent 99%
+  );
+  padding: 0.02em 0.22em;
+  border-radius: 3px 8px 4px 9px;
+  transition: color 0.15s ease;
+}
+
+/* ---------- Notes ---------- */
+.page .notes li {
+  position: relative;
+  padding: 2px 6px 2px 20px;
+  line-height: 1.68;
+  break-inside: avoid;
+  border-radius: 5px;
+  cursor: pointer;
+  transition: background-color 0.15s ease, box-shadow 0.15s ease;
+}
+
+.page .notes li::before {
+  content: "";
+  position: absolute;
+  left: 6px;
+  top: 12px;
+  width: 5px;
+  height: 5px;
+  border-radius: 50%;
+  background: #e11d48;
+}
+
+.page .notes li.star::before {
+  content: "★";
+  left: 1px;
+  top: 2px;
+  width: auto;
+  height: auto;
+  background: none;
+  font-size: 0.92em;
+  color: var(--red);
+}
+
+/* ---------- Flow ---------- */
+.page .flow {
+  border-radius: 8px;
+  border: 1px solid #e7e0cf;
+  background: rgba(255, 255, 255, 0.7);
+  padding: 8px 12px;
+}
+
+.page .flow ol {
+  line-height: 1.65;
+  font-weight: 700;
+  color: var(--ink);
+}
+
+.page .flow li {
+  display: inline;
+}
+
+.page .flow li + li::before {
+  content: "→";
+  margin: 0 7px;
+  font-weight: 700;
+  color: var(--red);
+}
+
+/* ---------- Strip / timeline ---------- */
+.page .strip ol,
+.page .strip ul {
+  display: grid;
+  grid-template-columns: repeat(1, minmax(0, 1fr));
+  gap: 8px 12px;
+  margin-top: 4px;
+}
+
+@media (min-width: 520px) {
+  .page .strip ol,
+  .page .strip ul {
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+  }
+}
+
+@media (min-width: 900px) {
+  .page .strip ol,
+  .page .strip ul {
+    grid-template-columns: repeat(auto-fit, minmax(175px, 1fr));
+  }
+}
+
+.page .strip li {
+  padding: 6px 8px 5px;
+  border-top: 2px solid #b8b0a0;
+  border-radius: 0 0 6px 6px;
+  background: rgba(255, 255, 255, 0.65);
+  line-height: 1.45;
+  break-inside: avoid;
+  cursor: pointer;
+  transition: background-color 0.15s ease;
+}
+
+.page .strip li b {
+  display: block;
+  margin-bottom: 1px;
+  color: var(--red);
+  font-weight: 700;
+}
+
+/* ---------- Cards ---------- */
+.page .cards {
+  display: grid;
+  grid-template-columns: repeat(1, minmax(0, 1fr));
+  gap: 10px;
+}
+
+@media (min-width: 640px) {
+  .page .cards {
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+  }
+}
+
+@media (min-width: 1024px) {
+  .page .cards {
+    grid-template-columns: repeat(auto-fit, minmax(220px, 1fr));
+  }
+  .page .cards[data-count="2"] {
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+  }
+  .page .cards[data-count="3"],
+  .page .cards[data-count="6"] {
+    grid-template-columns: repeat(3, minmax(0, 1fr));
+  }
+  .page .cards[data-count="4"] {
+    grid-template-columns: repeat(4, minmax(0, 1fr));
+  }
+}
+
+.page .cards h2 {
+  grid-column: 1 / -1;
+}
+
+.page .cards article {
+  padding: 10px 12px;
+  border: 1px solid #cfc6ac;
+  border-radius: 8px;
+  background: rgba(255, 255, 255, 0.88);
+  break-inside: avoid;
+  transition: border-color 0.15s ease, box-shadow 0.15s ease;
+}
+
+.page .cards h3 {
+  margin: 0 0 4px;
+  font-size: 1.02em;
+  font-weight: 700;
+  line-height: 1.35;
+  color: var(--ink);
+  border-bottom: 1px dashed #e5dfd2;
+  padding-bottom: 3px;
+}
+
+.page .cards p {
+  margin: 4px 0 0;
+  padding: 2px 4px;
+  border-radius: 4px;
+  line-height: 1.48;
+  cursor: pointer;
+  transition: background-color 0.15s ease;
+}
+
+/* ---------- Reveal mode: hover tint and personal highlight (orange) ---------- */
+.page.reveal .notes li:hover,
+.page.reveal .strip li:hover,
+.page.reveal .cards p:hover {
+  background-color: var(--hl-soft);
+}
+
+.page .cards article:hover {
+  border-color: #c98a3a;
+  box-shadow: 0 3px 10px rgba(120, 72, 10, 0.1);
+}
+
+/* Clicking a line in reveal mode keeps it highlighted. */
+.page.reveal .pinned-line {
+  background-color: var(--hl) !important;
+  box-shadow: inset 3px 0 0 var(--red);
+}
+.page.reveal .pinned-line mark {
+  background: rgba(255, 255, 255, 0.5);
+}
+
+/* ---------- Recall mode ---------- */
+/* Lines stay quiet; only a faint tint shows which line the pointer is on. */
+.page.recall .notes li:hover,
+.page.recall .strip li:hover,
+.page.recall .cards p:hover {
+  background-color: rgba(17, 24, 39, 0.03);
+}
+
+.page.recall .tap-unit {
+  border-radius: 4px;
+  padding: 0 0.2em;
+  box-decoration-break: clone;
+  -webkit-box-decoration-break: clone;
+  cursor: pointer;
+  transition: filter 0.22s ease, background-color 0.22s ease, border-color 0.22s ease, color 0.18s ease;
+}
+
+/* Hazy frosted blur masks: text stays softly diffused underneath, never solid black. */
+/* :where() keeps hidden-state specificity below the revealed-state rule. */
+:where(.page.recall) .tap-unit:not(.revealed) {
+  background-color: var(--recall-blur-bg);
+  background-image: none;
+  border-bottom: 1px dashed rgba(147, 76, 13, 0.32);
+  color: rgba(24, 22, 19, 0.78);
+  filter: blur(5.5px);
+  user-select: none;
+  -webkit-user-select: none;
+}
+
+:where(.page.recall) .tap-unit:not(.revealed) * {
+  background: transparent !important;
+}
+
+:where(.page.recall) .tap-unit:not(.revealed):hover,
+:where(.page.recall) .tap-unit:not(.revealed):focus-visible {
+  background-color: var(--recall-blur-hover);
+  border-bottom-color: var(--saffron);
+  filter: blur(4px);
+}
+
+/* Revealed answer: crisp ink over saffron highlighter. Weight is unchanged,
+   so the text does not shift when it appears. */
+.page.recall .tap-unit.revealed {
+  filter: blur(0);
+  background-color: var(--hl);
+  background-image: none;
+  border-bottom: 1px solid transparent;
+  color: var(--ink) !important;
+}
+
+.page.recall .tap-unit.revealed mark {
+  background: transparent;
+  color: var(--ink) !important;
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .page.recall .tap-unit {
+    transition: none;
+  }
+}
+
+/* ---------- Print ---------- */
+@media print {
+  .page {
+    column-count: 2 !important;
+    column-gap: 20px !important;
+    font-size: 11.5px !important;
+    line-height: 1.45 !important;
+    color: var(--ink) !important;
+  }
+
+  .page h2 {
+    font-size: 15px !important;
+  }
+
+  /* Printed sheets are always complete: blanks print as normal text, at once. */
+  :where(.page.recall) .tap-unit,
+  :where(.page.recall) .tap-unit *,
+  :where(.page.recall) .tap-unit:not(.revealed),
+  :where(.page.recall) .tap-unit:not(.revealed) *,
+  :where(.page.recall) .tap-unit.revealed,
+  :where(.page.recall) .tap-unit.revealed * {
+    transition: none !important;
+    filter: none !important;
+    color: var(--ink) !important;
+    background: transparent !important;
+    border-bottom: none !important;
+  }
+
+  .page .cards article,
+  .page .strip li,
+  .page .notes li,
+  .page .flow {
+    break-inside: avoid;
+  }
+}

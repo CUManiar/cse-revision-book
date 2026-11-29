@@ -1,0 +1,89 @@
+/* Comparison tables (section.comparison). The first column is the recall cue. */
+
+.comparison {
+  min-width: 0;
+  max-width: 100%;
+}
+
+.table-scroll {
+  max-width: 100%;
+  overflow-x: auto;
+  border: 1px solid #b7c8d5;
+  border-radius: 6px;
+  background: rgba(255, 255, 255, 0.86);
+  scrollbar-color: #406c9a #eef3f4;
+}
+.comparison table {
+  width: 100%;
+  min-width: 850px;
+  border-collapse: collapse;
+  font-family: "Kalam", "Comic Sans MS", cursive;
+  font-size: 0.91em;
+  line-height: 1.4;
+}
+/* Three-column tables need less room before they scroll. */
+.comparison table[data-compact] {
+  min-width: 640px;
+}
+.comparison th,
+.comparison td {
+  padding: 7px 9px;
+  border-right: 1px solid #d2dedc;
+  border-bottom: 1px solid #d2dedc;
+  text-align: left;
+  vertical-align: top;
+}
+.comparison th:last-child,
+.comparison td:last-child {
+  border-right: 0;
+}
+.comparison tbody tr:last-child th,
+.comparison tbody tr:last-child td {
+  border-bottom: 0;
+}
+.comparison thead th {
+  background: #1d3d69;
+  color: #fff;
+  font-weight: 700;
+}
+.comparison tbody th {
+  min-width: 135px;
+  color: #173b68;
+  background: #eef2f4;
+}
+.comparison tbody tr:nth-child(even) {
+  background: #f6f8f8;
+}
+.comparison tbody td {
+  cursor: pointer;
+  transition: background-color 0.15s ease;
+}
+.page.reveal .comparison tbody td:hover {
+  background: var(--hl-soft);
+}
+.page.reveal .comparison tbody td.pinned-line {
+  box-shadow: none;
+}
+.page.recall .comparison tbody td:hover {
+  background: rgba(17, 24, 39, 0.03);
+}
+.comparison .table-note {
+  margin: 4px 0 0;
+  font-family: "Caveat", "Kalam", cursive;
+  font-size: 1.06em;
+  color: #425467;
+}
+
+@media print {
+  .page .comparison table {
+    min-width: 0 !important;
+    font-size: 9px;
+  }
+  .table-scroll {
+    overflow: visible;
+  }
+  .comparison th,
+  .comparison td {
+    padding: 3px 4px;
+  }
+}
