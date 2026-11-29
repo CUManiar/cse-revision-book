@@ -68,10 +68,17 @@ export default function Notebook() {
     return () => window.removeEventListener("keydown", onKey);
   }, [position]);
 
-  // Scroll to top when turning sheets
+  // Scroll to top and update browser tab title when turning sheets
   useEffect(() => {
     window.scrollTo({ top: 0, behavior: "instant" as ScrollBehavior });
-  }, [path]);
+    if (found) {
+      document.title = `${found.chapter.title} · CSE Revision Book`;
+    } else if (path === "index") {
+      document.title = "Index · CSE Revision Book";
+    } else {
+      document.title = "CSE Revision Book · UPSC Handwritten Notebook";
+    }
+  }, [found, path]);
 
   return (
     <div className="desk min-h-dvh px-2.5 py-3 font-hand text-stone-800 sm:px-5 sm:py-4">
