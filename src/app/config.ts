@@ -17,5 +17,4 @@ export const SUBJECT_ORDER = [
   "environment",
   "science-and-tech",
   "sociology",
-  "quick-revision",
 ];
