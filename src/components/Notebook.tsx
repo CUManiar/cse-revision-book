@@ -21,6 +21,21 @@ export default function Notebook() {
   const [stats, setStats] = useState<RecallStats>({ revealed: 0, total: 0 });
   const [jumpOpen, setJumpOpen] = useState(false);
   const jumpRef = useRef<HTMLDivElement>(null);
+  const practiceIframeRef = useRef<HTMLIFrameElement>(null);
+
+  const syncPracticeMode = (isRecall: boolean) => {
+    const doc = practiceIframeRef.current?.contentDocument;
+    if (!doc || !doc.body) return;
+    const midBtn = doc.getElementById("mid");
+    if (midBtn) {
+      if (doc.body.classList.contains("midnight") !== isRecall) {
+        midBtn.click();
+      }
+      return;
+    }
+    doc.body.classList.toggle("midnight", isRecall);
+    doc.body.classList.toggle("cover", isRecall);
+  };
 
   // Close chapter-jump dropdown on outside click or Escape
   useEffect(() => {
@@ -45,6 +60,12 @@ export default function Notebook() {
   const found = findChapter(rawPath);
   const practice = PRACTICE_SESSIONS.find((p) => p.path === rawPath) ?? null;
   const path = found || practice || rawPath === "index" ? rawPath : "";
+
+  useEffect(() => {
+    if (practice) {
+      syncPracticeMode(mode === "recall");
+    }
+  }, [practice, mode]);
   const position = sequence.indexOf(path);
   const last = sequence.length - 1;
 
@@ -348,9 +369,9 @@ export default function Notebook() {
             )}
           </div>
 
-          {/* Right: Reveal/Recall Toggle (on chapter pages) + Print Button */}
+          {/* Right: Reveal/Recall Toggle (on chapter & practice pages) + Print Button */}
           <div className="flex shrink-0 items-center gap-1.5 sm:gap-2">
-            {found && (
+            {(found || practice) && (
               <div
                 role="group"
                 aria-label="Study mode"
@@ -464,9 +485,11 @@ export default function Notebook() {
                 </a>
               </div>
               <iframe
+                ref={practiceIframeRef}
                 key={practice.src}
                 src={practice.src}
                 title={practice.title}
+                onLoad={() => syncPracticeMode(mode === "recall")}
                 className="h-[calc(100dvh-10rem)] min-h-[620px] w-full rounded-xl border border-stone-200 bg-white"
               />
             </section>
