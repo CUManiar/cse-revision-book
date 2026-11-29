@@ -19,6 +19,27 @@ export default function Notebook() {
   const [mode, setMode] = useState<"reveal" | "recall">("reveal");
   const [bulkAction, setBulkAction] = useState({ seq: 0, revealAll: false });
   const [stats, setStats] = useState<RecallStats>({ revealed: 0, total: 0 });
+  const [jumpOpen, setJumpOpen] = useState(false);
+  const jumpRef = useRef<HTMLDivElement>(null);
+
+  // Close chapter-jump dropdown on outside click or Escape
+  useEffect(() => {
+    if (!jumpOpen) return;
+    const onPointerDown = (e: MouseEvent) => {
+      if (jumpRef.current && !jumpRef.current.contains(e.target as Node)) {
+        setJumpOpen(false);
+      }
+    };
+    const onEscape = (e: KeyboardEvent) => {
+      if (e.key === "Escape") setJumpOpen(false);
+    };
+    document.addEventListener("mousedown", onPointerDown);
+    window.addEventListener("keydown", onEscape);
+    return () => {
+      document.removeEventListener("mousedown", onPointerDown);
+      window.removeEventListener("keydown", onEscape);
+    };
+  }, [jumpOpen]);
 
   // Unknown paths fall back cleanly to the Cover page
   const found = findChapter(rawPath);
@@ -127,30 +148,121 @@ export default function Notebook() {
           </div>
 
           {/* Chapter quick-jump: full-width second row on phones, inline on md+ */}
-          <div className="order-last w-full min-w-0 md:order-none md:w-auto md:flex-1 md:max-w-[19rem]">
-            <label className="sr-only" htmlFor="chapter-jump">
-              Jump to page
-            </label>
-            <select
+          <div
+            ref={jumpRef}
+            className="relative order-last w-full min-w-0 md:order-none md:w-auto md:flex-1 md:max-w-[19rem]"
+          >
+            <button
               id="chapter-jump"
-              value={path}
-              onChange={(e) => navigate(e.target.value)}
-              className="w-full truncate rounded-lg border border-sky-400/80 bg-white px-2.5 py-1.5 font-hand text-sm font-bold text-slate-800 transition hover:border-blue-600 focus:border-blue-700 focus:outline-none sm:py-1 sm:text-base"
+              type="button"
+              aria-haspopup="listbox"
+              aria-expanded={jumpOpen}
+              onClick={() => setJumpOpen((o) => !o)}
+              className="flex w-full items-center justify-between gap-2 rounded-lg border border-sky-400/80 bg-white px-2.5 py-1.5 text-left font-hand text-sm font-bold text-slate-800 transition hover:border-blue-600 focus:border-blue-700 focus:outline-none sm:py-1 sm:text-base"
             >
-              <option value="">Cover Page</option>
-              <option value="index">Subject Index</option>
-              {subjects.map((subject) => (
-                <optgroup key={subject.id} label={`Subject: ${subject.title}`}>
-                  {subject.chapters.map((ch) => (
-                    <option key={ch.path} value={ch.path}>
-                      {ch.partTitle ? `${ch.partTitle} · ` : ""}
-                      {ch.number !== null ? `${ch.number}. ` : ""}
-                      {ch.title}
-                    </option>
-                  ))}
-                </optgroup>
-              ))}
-            </select>
+              <span className="truncate">
+                {found
+                  ? `${found.chapter.partTitle ? `${found.chapter.partTitle} · ` : ""}${found.chapter.number !== null ? `${found.chapter.number}. ` : ""}${found.chapter.title}`
+                  : path === "index"
+                    ? "Subject Index"
+                    : "Cover Page"}
+              </span>
+              <svg
+                viewBox="0 0 20 20"
+                fill="currentColor"
+                className={`h-4 w-4 shrink-0 text-slate-600 transition-transform ${jumpOpen ? "rotate-180" : ""}`}
+                aria-hidden="true"
+              >
+                <path
+                  fillRule="evenodd"
+                  d="M5.23 7.21a.75.75 0 011.06.02L10 11.168l3.71-3.938a.75.75 0 111.08 1.04l-4.25 4.5a.75.75 0 01-1.08 0l-4.25-4.5a.75.75 0 01.02-1.06z"
+                  clipRule="evenodd"
+                />
+              </svg>
+            </button>
+
+            {jumpOpen && (
+              <div
+                role="listbox"
+                aria-label="Jump to page"
+                className="absolute left-0 right-0 z-50 mt-1.5 max-h-[70vh] overflow-y-auto rounded-xl border border-stone-300 bg-[#fffdf7] py-1 shadow-xl"
+              >
+                <button
+                  type="button"
+                  role="option"
+                  aria-selected={path === ""}
+                  onClick={() => {
+                    navigate("");
+                    setJumpOpen(false);
+                  }}
+                  className={`flex w-full items-center justify-between px-3 py-1.5 text-left font-hand text-sm font-bold transition ${
+                    path === ""
+                      ? "bg-blue-700 text-white"
+                      : "text-slate-800 hover:bg-orange-100/80"
+                  }`}
+                >
+                  <span>Cover Page</span>
+                </button>
+                <button
+                  type="button"
+                  role="option"
+                  aria-selected={path === "index"}
+                  onClick={() => {
+                    navigate("index");
+                    setJumpOpen(false);
+                  }}
+                  className={`flex w-full items-center justify-between px-3 py-1.5 text-left font-hand text-sm font-bold transition ${
+                    path === "index"
+                      ? "bg-blue-700 text-white"
+                      : "text-slate-800 hover:bg-orange-100/80"
+                  }`}
+                >
+                  <span>Subject Index</span>
+                </button>
+
+                {subjects.map((subject) => (
+                  <div key={subject.id} className="mt-1">
+                    <div className="sticky top-0 border-y border-stone-200 bg-amber-50 px-3 py-1 font-hand text-xs font-bold uppercase tracking-wider text-amber-900">
+                      {subject.title}
+                    </div>
+                    {subject.chapters.map((ch) => {
+                      const active = path === ch.path;
+                      return (
+                        <button
+                          key={ch.path}
+                          type="button"
+                          role="option"
+                          aria-selected={active}
+                          onClick={() => {
+                            navigate(ch.path);
+                            setJumpOpen(false);
+                          }}
+                          className={`flex w-full items-center justify-between gap-2 px-3 py-1.5 text-left font-hand text-sm transition ${
+                            active
+                              ? "bg-blue-700 font-bold text-white"
+                              : "text-slate-800 hover:bg-orange-100/80"
+                          }`}
+                        >
+                          <span className="truncate">
+                            {ch.partTitle ? `${ch.partTitle} · ` : ""}
+                            {ch.number !== null ? `${ch.number}. ` : ""}
+                            {ch.title}
+                          </span>
+                          {active && (
+                            <span
+                              className="shrink-0 text-xs"
+                              aria-hidden="true"
+                            >
+                              ✓
+                            </span>
+                          )}
+                        </button>
+                      );
+                    })}
+                  </div>
+                ))}
+              </div>
+            )}
           </div>
 
           {/* Right: Reveal/Recall Toggle (on chapter pages) + Print Button */}
