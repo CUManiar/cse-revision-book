@@ -133,13 +133,17 @@ svg text{font-family:var(--f-body)}
 .svgwrap{overflow-x:auto; border:2px solid var(--line); border-radius:20px 12px 22px 12px; background:var(--card); padding:6px}
 .svgwrap svg{display:block; width:100%; min-width:760px; height:auto}
 
-/* midnight tape */
-body.midnight .k:not(.peeled){color:transparent!important; background:repeating-linear-gradient(45deg,var(--tape) 0 7px,var(--tape2) 7px 14px)!important;
+/* midnight / recall tape */
+body.midnight .k:not(.peeled),
+body.recall .k:not(.peeled){color:transparent!important; background:repeating-linear-gradient(45deg,var(--tape) 0 7px,var(--tape2) 7px 14px)!important;
   border-radius:3px; cursor:pointer; text-decoration:none; border-color:transparent}
-body.midnight .k:not(.peeled) *{visibility:hidden}
-body.midnight .k{cursor:pointer}
+body.midnight .k:not(.peeled) *,
+body.recall .k:not(.peeled) *{visibility:hidden}
+body.midnight .k,
+body.recall .k{cursor:pointer}
 .mbar{display:none; margin:10px 0 0 52px; font-size:16px}
-body.midnight .mbar{display:flex; gap:10px; flex-wrap:wrap; align-items:center}
+body.midnight .mbar,
+body.recall .mbar{display:flex; gap:10px; flex-wrap:wrap; align-items:center}
 
 /* drill */
 .drill{border:3px solid var(--ink); border-radius:24px 14px 26px 12px; background:var(--card); padding:18px 20px; max-width:760px}
@@ -756,7 +760,7 @@ footer a{color:var(--lead)}
   setMid(saved);
   mid.addEventListener('click',function(){setMid(!body.classList.contains('midnight'))});
   document.addEventListener('click',function(e){
-    if(!body.classList.contains('midnight'))return;
+    if(!body.classList.contains('midnight')&&!body.classList.contains('recall'))return;
     var k=e.target.closest('.k'); if(k){k.classList.toggle('peeled')}
   });
   document.getElementById('peelAll').addEventListener('click',function(){document.querySelectorAll('.k').forEach(function(n){n.classList.add('peeled')})});

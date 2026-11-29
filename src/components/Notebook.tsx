@@ -26,15 +26,12 @@ export default function Notebook() {
   const syncPracticeMode = (isRecall: boolean) => {
     const doc = practiceIframeRef.current?.contentDocument;
     if (!doc || !doc.body) return;
-    const midBtn = doc.getElementById("mid");
-    if (midBtn) {
-      if (doc.body.classList.contains("midnight") !== isRecall) {
-        midBtn.click();
-      }
-      return;
+    doc.body.classList.toggle("recall", isRecall);
+    if (!isRecall) {
+      doc.querySelectorAll(".k.peeled").forEach((n) => {
+        n.classList.remove("peeled");
+      });
     }
-    doc.body.classList.toggle("midnight", isRecall);
-    doc.body.classList.toggle("cover", isRecall);
   };
 
   // Close chapter-jump dropdown on outside click or Escape
