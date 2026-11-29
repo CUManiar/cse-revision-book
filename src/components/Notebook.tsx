@@ -108,9 +108,13 @@ export default function Notebook() {
     return () => window.removeEventListener("keydown", onKey);
   }, [position]);
 
-  // Scroll to top and update browser tab title when turning sheets
+  // Scroll to top ONLY when the route path changes (never on recall stats updates)
   useEffect(() => {
     window.scrollTo({ top: 0, behavior: "instant" as ScrollBehavior });
+  }, [path]);
+
+  // Update browser tab title when active page changes
+  useEffect(() => {
     if (found) {
       document.title = `${found.chapter.title} · CSE Revision Book`;
     } else if (practice) {
@@ -121,6 +125,47 @@ export default function Notebook() {
       document.title = "CSE Revision Book · UPSC Handwritten Notebook";
     }
   }, [found, practice, path]);
+
+  // Mobile horizontal swipe navigation (left = next page, right = previous page)
+  const swipeRef = useRef<{
+    x: number;
+    y: number;
+    time: number;
+    ignore: boolean;
+  } | null>(null);
+
+  const onTouchStart = (e: React.TouchEvent<HTMLElement>) => {
+    if (e.touches.length !== 1 || practice) {
+      swipeRef.current = null;
+      return;
+    }
+    const target = e.target as HTMLElement | null;
+    const ignore = Boolean(
+      target?.closest(
+        ".table-scroll, .site-map, iframe, input, textarea, select",
+      ),
+    );
+    const t = e.touches[0];
+    swipeRef.current = { x: t.clientX, y: t.clientY, time: Date.now(), ignore };
+  };
+
+  const onTouchEnd = (e: React.TouchEvent<HTMLElement>) => {
+    const start = swipeRef.current;
+    swipeRef.current = null;
+    if (!start || start.ignore || e.changedTouches.length !== 1) return;
+    const t = e.changedTouches[0];
+    const dx = t.clientX - start.x;
+    const dy = t.clientY - start.y;
+    const dt = Date.now() - start.time;
+    if (dt > 550 || Math.abs(dx) < 55 || Math.abs(dx) < Math.abs(dy) * 1.5) {
+      return;
+    }
+    if (dx < 0 && nextPath !== null) {
+      go(position + 1);
+    } else if (dx > 0 && prevPath !== null) {
+      go(position - 1);
+    }
+  };
 
   return (
     <div className="desk min-h-dvh px-2.5 py-3 font-hand text-stone-800 sm:px-5 sm:py-4">
@@ -406,8 +451,12 @@ export default function Notebook() {
         )}
       </header>
 
-      {/* Main Sheet Container with directional page-turn animation */}
-      <main className="sheet-stage mx-auto max-w-[1380px]">
+      {/* Main Sheet Container with directional page-turn animation & mobile swipe */}
+      <main
+        className="sheet-stage mx-auto max-w-[1380px]"
+        onTouchStart={onTouchStart}
+        onTouchEnd={onTouchEnd}
+      >
         <div key={path} className={`sheet-turn-${turnDir}`}>
           {found ? (
             <ChapterSheet

@@ -113,7 +113,7 @@
 @keyframes pageTurnNext {
   from {
     opacity: 0;
-    transform: translateX(22px) rotateY(-5deg) scale(0.99);
+    transform: translateX(42px) rotateY(-5deg) scale(0.99);
   }
   to {
     opacity: 1;
@@ -124,7 +124,7 @@
 @keyframes pageTurnPrev {
   from {
     opacity: 0;
-    transform: translateX(-22px) rotateY(5deg) scale(0.99);
+    transform: translateX(-42px) rotateY(5deg) scale(0.99);
   }
   to {
     opacity: 1;
