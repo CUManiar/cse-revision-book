@@ -47,6 +47,8 @@
 /* Warm desk and plain paper, without a green cast. */
 .desk {
   overflow-x: clip;
+  padding-top: max(0.75rem, env(safe-area-inset-top));
+  padding-bottom: max(0.75rem, env(safe-area-inset-bottom));
   background-color: var(--desk-bg);
   background-image: radial-gradient(var(--desk-dot) 0.7px, transparent 0.7px);
   background-size: 8px 8px;

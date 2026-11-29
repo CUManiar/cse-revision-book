@@ -1,0 +1,25 @@
+{
+  "name": "CSE Revision Book",
+  "short_name": "CSE Notes",
+  "description": "Handwritten-style UPSC CSE revision notebook covering Polity, Economy, History, Sociology, and Quick Revision with active recall.",
+  "start_url": "/",
+  "scope": "/",
+  "display": "standalone",
+  "orientation": "any",
+  "background_color": "#efe3cf",
+  "theme_color": "#f5efe2",
+  "icons": [
+    {
+      "src": "/icon-192.png",
+      "sizes": "192x192",
+      "type": "image/png",
+      "purpose": "any maskable"
+    },
+    {
+      "src": "/icon-512.png",
+      "sizes": "512x512",
+      "type": "image/png",
+      "purpose": "any maskable"
+    }
+  ]
+}
