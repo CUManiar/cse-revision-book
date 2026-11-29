@@ -50,7 +50,13 @@ export default function Notebook() {
   useEffect(() => {
     const onKey = (e: KeyboardEvent) => {
       const t = e.target as HTMLElement;
-      if (t.tagName === "INPUT" || t.tagName === "TEXTAREA" || t.tagName === "SELECT" || t.isContentEditable) return;
+      if (
+        t.tagName === "INPUT" ||
+        t.tagName === "TEXTAREA" ||
+        t.tagName === "SELECT" ||
+        t.isContentEditable
+      )
+        return;
       if (e.metaKey || e.ctrlKey || e.altKey) return;
       if (e.key === "ArrowRight") go(position + 1);
       else if (e.key === "ArrowLeft") go(position - 1);
@@ -70,7 +76,11 @@ export default function Notebook() {
   return (
     <div className="desk min-h-dvh px-2.5 py-3 font-hand text-stone-800 sm:px-5 sm:py-4">
       {/* Independent left & right edge-hover navigation */}
-      <EdgeNav prevPath={prevPath} nextPath={nextPath} onNavigate={(p) => navigate(p)} />
+      <EdgeNav
+        prevPath={prevPath}
+        nextPath={nextPath}
+        onNavigate={(p) => navigate(p)}
+      />
 
       {/* Top Sticky Control Bar */}
       <header className="no-print sticky top-2 z-30 mx-auto mb-3 max-w-[1380px] rounded-2xl border border-stone-400/90 bg-[#fffef8]/95 px-2.5 py-2 shadow-md backdrop-blur-xs sm:px-4">
@@ -89,7 +99,10 @@ export default function Notebook() {
               {BOOK_TITLE}
             </button>
 
-            <span className="hidden text-stone-300 sm:inline" aria-hidden="true">
+            <span
+              className="hidden text-stone-300 sm:inline"
+              aria-hidden="true"
+            >
               /
             </span>
 
@@ -187,14 +200,17 @@ export default function Notebook() {
                 Recalled: {stats.revealed} / {stats.total}
               </span>
               <span className="hidden text-stone-600 md:inline">
-                Cues stay clear. <b>Tap a hazy blank</b> to reveal it, or tap the line to reveal all.
+                Cues stay clear. <b>Tap a hazy blank</b> to reveal it, or tap
+                the line to reveal all.
               </span>
             </div>
 
             <div className="flex items-center gap-1.5 sm:gap-2">
               <button
                 type="button"
-                onClick={() => setBulkAction((s) => ({ seq: s.seq + 1, revealAll: true }))}
+                onClick={() =>
+                  setBulkAction((s) => ({ seq: s.seq + 1, revealAll: true }))
+                }
                 disabled={stats.revealed >= stats.total}
                 className="rounded-lg border border-orange-500 bg-orange-100 px-2.5 py-0.5 font-bold text-orange-950 transition hover:bg-orange-200 disabled:opacity-40"
               >
@@ -202,7 +218,9 @@ export default function Notebook() {
               </button>
               <button
                 type="button"
-                onClick={() => setBulkAction((s) => ({ seq: s.seq + 1, revealAll: false }))}
+                onClick={() =>
+                  setBulkAction((s) => ({ seq: s.seq + 1, revealAll: false }))
+                }
                 disabled={stats.revealed === 0}
                 className="rounded-lg border border-stone-400 bg-white px-2.5 py-0.5 font-bold text-stone-700 transition hover:bg-amber-100 disabled:opacity-40"
               >
@@ -244,8 +262,12 @@ export default function Notebook() {
           aria-label="Previous page"
           className="inline-flex min-w-0 items-center justify-self-start gap-1.5 rounded-lg border border-slate-500 bg-white px-2.5 py-1.5 font-bold text-slate-800 transition hover:border-blue-700 hover:bg-orange-100 hover:text-blue-900 disabled:opacity-35 sm:px-3 sm:py-1"
         >
-          <span className="shrink-0" aria-hidden="true">←</span>
-          <span className="truncate">{prevPath !== null ? pageLabel(prevPath).short : "Start"}</span>
+          <span className="shrink-0" aria-hidden="true">
+            ←
+          </span>
+          <span className="truncate">
+            {prevPath !== null ? pageLabel(prevPath).short : "Start"}
+          </span>
         </button>
 
         <div className="flex shrink-0 items-center gap-1.5 font-marker text-base text-slate-800 sm:gap-2 sm:text-xl">
@@ -258,7 +280,11 @@ export default function Notebook() {
               Index
             </button>
           )}
-          {position > 1 && <span className="hidden sm:inline" aria-hidden="true">·</span>}
+          {position > 1 && (
+            <span className="hidden sm:inline" aria-hidden="true">
+              ·
+            </span>
+          )}
           <span className="whitespace-nowrap">
             {position + 1} / {sequence.length}
           </span>
@@ -271,8 +297,12 @@ export default function Notebook() {
           aria-label="Next page"
           className="inline-flex min-w-0 items-center justify-self-end gap-1.5 rounded-lg border border-slate-500 bg-white px-2.5 py-1.5 font-bold text-slate-800 transition hover:border-blue-700 hover:bg-orange-100 hover:text-blue-900 disabled:opacity-35 sm:px-3 sm:py-1"
         >
-          <span className="truncate">{nextPath !== null ? pageLabel(nextPath).short : "End"}</span>
-          <span className="shrink-0" aria-hidden="true">→</span>
+          <span className="truncate">
+            {nextPath !== null ? pageLabel(nextPath).short : "End"}
+          </span>
+          <span className="shrink-0" aria-hidden="true">
+            →
+          </span>
         </button>
       </nav>
     </div>

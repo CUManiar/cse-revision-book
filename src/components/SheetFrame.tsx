@@ -41,7 +41,9 @@ export default function SheetFrame({
       <div className="sheet-body">{children}</div>
 
       <footer className="sheet-foot font-marker">
-        <span>Sheet {pageNo} of {totalPages}</span>
+        <span>
+          Sheet {pageNo} of {totalPages}
+        </span>
       </footer>
     </article>
   );

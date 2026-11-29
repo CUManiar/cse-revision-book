@@ -79,15 +79,21 @@ export type MapSite = {
   pyq: string;
 };
 
-const isBlankText = (n: Node) => n.nodeType === Node.TEXT_NODE && !n.textContent!.trim();
+const isBlankText = (n: Node) =>
+  n.nodeType === Node.TEXT_NODE && !n.textContent!.trim();
 
 /** Wraps `nodes` in a `<span class="tap-unit">`, placed where the first node was. */
 function wrapTapUnit(doc: Document, nodes: Node[]): HTMLElement | null {
   const meaningful = nodes.filter(
-    (n) => n.parentNode !== null && !(n.nodeType === Node.TEXT_NODE && !n.textContent)
+    (n) =>
+      n.parentNode !== null &&
+      !(n.nodeType === Node.TEXT_NODE && !n.textContent),
   );
   if (meaningful.length === 0) return null;
-  const text = meaningful.map((n) => n.textContent ?? "").join("").trim();
+  const text = meaningful
+    .map((n) => n.textContent ?? "")
+    .join("")
+    .trim();
   if (!text) return null;
 
   const parent = meaningful[0].parentNode;
@@ -181,7 +187,11 @@ function markLineUnits(doc: Document, el: Element, hasExternalCue: boolean) {
   const first = nodes[0];
 
   // Case 1: Starts with `<mark>Heading</mark>` followed by explanation
-  if (first instanceof Element && first.tagName === "MARK" && nodes.length > 1) {
+  if (
+    first instanceof Element &&
+    first.tagName === "MARK" &&
+    nodes.length > 1
+  ) {
     first.classList.add("cue-mark");
     const afterSep = skipLeadingSeparator(nodes.slice(1));
     wrapClausesByDot(doc, afterSep);
@@ -223,7 +233,10 @@ function markLineUnits(doc: Document, el: Element, hasExternalCue: boolean) {
 
 export function preparePage(raw: string): PreparedPage {
   const clean = DOMPurify.sanitize(raw, { USE_PROFILES: { html: true } });
-  const doc = new DOMParser().parseFromString(`<div id="page">${clean}</div>`, "text/html");
+  const doc = new DOMParser().parseFromString(
+    `<div id="page">${clean}</div>`,
+    "text/html",
+  );
   const root = doc.getElementById("page")!;
 
   // 1. Notes bullets
@@ -239,7 +252,9 @@ export function preparePage(raw: string): PreparedPage {
     items.forEach((li) => {
       li.classList.add("strip-item");
       const nodes = [...li.childNodes].filter((n) => !isBlankText(n));
-      const cueIdx = nodes.findIndex((n) => n instanceof Element && n.tagName === "B");
+      const cueIdx = nodes.findIndex(
+        (n) => n instanceof Element && n.tagName === "B",
+      );
       const rest = cueIdx >= 0 ? nodes.slice(cueIdx + 1) : nodes;
       wrapTapUnit(doc, rest);
     });
@@ -271,19 +286,25 @@ export function preparePage(raw: string): PreparedPage {
   const seen = new Set<string>();
   const mapSection = root.querySelector("section.site-map");
   const mapOptions: MapOptions = {
-    palaeochannels: (mapSection?.getAttribute("data-layers") ?? "").includes("palaeochannels"),
+    palaeochannels: (mapSection?.getAttribute("data-layers") ?? "").includes(
+      "palaeochannels",
+    ),
     filterLabel: mapSection?.getAttribute("data-filter-label") || "Period",
     labels: [],
   };
   const inBounds = (latitude: number, longitude: number) =>
-    Number.isFinite(latitude) && Number.isFinite(longitude) &&
-    latitude >= MAP_BOUNDS.minLat && latitude <= MAP_BOUNDS.maxLat &&
-    longitude >= MAP_BOUNDS.minLon && longitude <= MAP_BOUNDS.maxLon;
+    Number.isFinite(latitude) &&
+    Number.isFinite(longitude) &&
+    latitude >= MAP_BOUNDS.minLat &&
+    latitude <= MAP_BOUNDS.maxLat &&
+    longitude >= MAP_BOUNDS.minLon &&
+    longitude <= MAP_BOUNDS.maxLon;
   root.querySelectorAll("section.site-map ul.map-labels li").forEach((item) => {
     const latitude = Number(item.getAttribute("data-lat"));
     const longitude = Number(item.getAttribute("data-lon"));
     const text = item.textContent?.trim() ?? "";
-    if (text && inBounds(latitude, longitude)) mapOptions.labels.push({ text, latitude, longitude });
+    if (text && inBounds(latitude, longitude))
+      mapOptions.labels.push({ text, latitude, longitude });
   });
   root.querySelectorAll("section.site-map li[data-site-id]").forEach((item) => {
     const id = item.getAttribute("data-site-id") ?? "";
@@ -297,7 +318,10 @@ export function preparePage(raw: string): PreparedPage {
       latitude,
       longitude,
       period: item.getAttribute("data-period") || "Other",
-      group: item.getAttribute("data-group") || item.getAttribute("data-period") || "Other",
+      group:
+        item.getAttribute("data-group") ||
+        item.getAttribute("data-period") ||
+        "Other",
       region: item.getAttribute("data-region") || "South Asia",
       importance: item.getAttribute("data-importance") || "",
       clue: item.getAttribute("data-clue") || "",
@@ -309,7 +333,10 @@ export function preparePage(raw: string): PreparedPage {
         .map((part) => {
           const cut = part.indexOf(":");
           return cut > 0
-            ? { label: part.slice(0, cut).trim(), value: part.slice(cut + 1).trim() }
+            ? {
+                label: part.slice(0, cut).trim(),
+                value: part.slice(cut + 1).trim(),
+              }
             : { label: "", value: part };
         }),
       confuse: item.getAttribute("data-confuse") || "",
@@ -320,24 +347,36 @@ export function preparePage(raw: string): PreparedPage {
   // End-of-chapter quiz. Questions stay in the HTML so a new chapter needs no
   // TypeScript. Each <li> carries its own options, answer and explanation.
   const exercises: ExerciseItem[] = [];
-  root.querySelectorAll("section.exercise li[data-question]").forEach((item) => {
-    const question = item.getAttribute("data-question") || "";
-    const answer = item.getAttribute("data-answer") || "";
-    const options = (item.getAttribute("data-options") || "").split("|").map((o) => o.trim()).filter(Boolean);
-    if (!question || !answer || options.length < 2 || !options.includes(answer)) return;
-    exercises.push({
-      question,
-      options,
-      answer,
-      explain: item.getAttribute("data-explain") || undefined,
+  root
+    .querySelectorAll("section.exercise li[data-question]")
+    .forEach((item) => {
+      const question = item.getAttribute("data-question") || "";
+      const answer = item.getAttribute("data-answer") || "";
+      const options = (item.getAttribute("data-options") || "")
+        .split("|")
+        .map((o) => o.trim())
+        .filter(Boolean);
+      if (
+        !question ||
+        !answer ||
+        options.length < 2 ||
+        !options.includes(answer)
+      )
+        return;
+      exercises.push({
+        question,
+        options,
+        answer,
+        explain: item.getAttribute("data-explain") || undefined,
+      });
     });
-  });
 
   // Interactive chronological timelines (`section.timeline`)
   const timelines: TimelineGroup[] = [];
   root.querySelectorAll("section.timeline").forEach((section, idx) => {
     const id = `tl-${idx}`;
-    const heading = section.querySelector("h2")?.textContent?.trim() || "Timeline";
+    const heading =
+      section.querySelector("h2")?.textContent?.trim() || "Timeline";
     const items: TimelineItem[] = [];
     section.querySelectorAll("ol > li, ul > li").forEach((li) => {
       const b = li.querySelector("b");
@@ -374,5 +413,12 @@ export function preparePage(raw: string): PreparedPage {
   });
 
   const blankCount = root.querySelectorAll(".tap-unit").length;
-  return { html: root.innerHTML, blankCount, mapSites, mapOptions, exercises, timelines };
+  return {
+    html: root.innerHTML,
+    blankCount,
+    mapSites,
+    mapOptions,
+    exercises,
+    timelines,
+  };
 }

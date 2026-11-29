@@ -22,21 +22,36 @@ export function clampFrame(frame: Frame): Frame {
   const w = Math.min(Math.max(frame.w, MIN_W), MAX_W);
   const h = w / ASPECT;
   const fit = (pos: number, size: number, min: number, max: number) =>
-    size >= max - min ? min + (max - min - size) / 2 : Math.min(Math.max(pos, min), max - size);
-  return { x: fit(frame.x, w, WORLD.minX, WORLD.maxX), y: fit(frame.y, h, WORLD.minY, WORLD.maxY), w, h };
+    size >= max - min
+      ? min + (max - min - size) / 2
+      : Math.min(Math.max(pos, min), max - size);
+  return {
+    x: fit(frame.x, w, WORLD.minX, WORLD.maxX),
+    y: fit(frame.y, h, WORLD.minY, WORLD.maxY),
+    w,
+    h,
+  };
 }
 
 /** The smallest frame that shows all the given sites with some padding. */
 export function fitFrame(sites: MapSite[], minWidth = 300, pad = 46): Frame {
-  if (sites.length === 0) return clampFrame({ x: 0, y: 0, w: MAX_W, h: MAX_W / ASPECT });
-  const points = sites.map((site) => projectSite(site.longitude, site.latitude));
+  if (sites.length === 0)
+    return clampFrame({ x: 0, y: 0, w: MAX_W, h: MAX_W / ASPECT });
+  const points = sites.map((site) =>
+    projectSite(site.longitude, site.latitude),
+  );
   const minX = Math.min(...points.map((p) => p[0])) - pad;
   const maxX = Math.max(...points.map((p) => p[0])) + pad;
   const minY = Math.min(...points.map((p) => p[1])) - pad;
   const maxY = Math.max(...points.map((p) => p[1])) + pad;
   const w = Math.max(maxX - minX, (maxY - minY) * ASPECT, minWidth);
   const h = w / ASPECT;
-  return clampFrame({ x: (minX + maxX) / 2 - w / 2, y: (minY + maxY) / 2 - h / 2, w, h });
+  return clampFrame({
+    x: (minX + maxX) / 2 - w / 2,
+    y: (minY + maxY) / 2 - h / 2,
+    w,
+    h,
+  });
 }
 
 /** Zooms by `factor` (above 1 zooms in), keeping `focus` at the same screen spot. */
@@ -44,7 +59,12 @@ export function zoomFrame(frame: Frame, factor: number, focus?: Point): Frame {
   const w = Math.min(Math.max(frame.w / factor, MIN_W), MAX_W);
   const k = w / frame.w;
   const [fx, fy] = focus ?? [frame.x + frame.w / 2, frame.y + frame.h / 2];
-  return clampFrame({ x: fx - (fx - frame.x) * k, y: fy - (fy - frame.y) * k, w, h: w / ASPECT });
+  return clampFrame({
+    x: fx - (fx - frame.x) * k,
+    y: fy - (fy - frame.y) * k,
+    w,
+    h: w / ASPECT,
+  });
 }
 
 /** Same zoom level, centred on a point. */
@@ -72,7 +92,9 @@ export function layoutPins(sites: MapSite[], separation: number): Point[] {
   for (const site of sites) {
     const origin = projectSite(site.longitude, site.latitude);
     const isFree = (point: Point) =>
-      placed.every(([x, y]) => Math.hypot(x - point[0], y - point[1]) >= separation);
+      placed.every(
+        ([x, y]) => Math.hypot(x - point[0], y - point[1]) >= separation,
+      );
     let position = origin;
 
     if (!isFree(origin)) {
@@ -116,7 +138,9 @@ export function useMapFrame(initial: Frame) {
     (next: Frame) => {
       cancelAnimationFrame(animation.current);
       setTarget(next);
-      const reduceMotion = window.matchMedia?.("(prefers-reduced-motion: reduce)").matches;
+      const reduceMotion = window.matchMedia?.(
+        "(prefers-reduced-motion: reduce)",
+      ).matches;
       if (reduceMotion) {
         apply(next);
         return;
@@ -136,18 +160,22 @@ export function useMapFrame(initial: Frame) {
       };
       animation.current = requestAnimationFrame(tick);
     },
-    [apply]
+    [apply],
   );
 
   /** Moves the map by a drag distance given in map units. */
   const shift = useCallback(
     (dx: number, dy: number) => {
       cancelAnimationFrame(animation.current);
-      const next = clampFrame({ ...latest.current, x: latest.current.x - dx, y: latest.current.y - dy });
+      const next = clampFrame({
+        ...latest.current,
+        x: latest.current.x - dx,
+        y: latest.current.y - dy,
+      });
       setTarget(next);
       apply(next);
     },
-    [apply]
+    [apply],
   );
 
   useEffect(() => () => cancelAnimationFrame(animation.current), []);

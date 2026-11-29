@@ -28,7 +28,9 @@ export default function Timeline({
   const [revealedCard, setRevealedCard] = useState(false);
 
   // Drill state
-  const [shuffled, setShuffled] = useState<number[]>(() => shuffleIndices(items.length));
+  const [shuffled, setShuffled] = useState<number[]>(() =>
+    shuffleIndices(items.length),
+  );
   const [nextExpected, setNextExpected] = useState(0);
   const [wrongPick, setWrongPick] = useState<number | null>(null);
   const [mistakes, setMistakes] = useState(0);
@@ -61,8 +63,9 @@ export default function Timeline({
 
   const drillDone = nextExpected >= items.length;
   const progressPct = useMemo(
-    () => (items.length > 0 ? Math.round(((activeIdx + 1) / items.length) * 100) : 0),
-    [activeIdx, items.length]
+    () =>
+      items.length > 0 ? Math.round(((activeIdx + 1) / items.length) * 100) : 0,
+    [activeIdx, items.length],
   );
 
   if (!active) return null;
@@ -104,7 +107,9 @@ export default function Timeline({
             </span>
             <button
               type="button"
-              onClick={() => selectEra(Math.min(items.length - 1, activeIdx + 1))}
+              onClick={() =>
+                selectEra(Math.min(items.length - 1, activeIdx + 1))
+              }
               disabled={activeIdx >= items.length - 1}
               aria-label="Next era"
             >
@@ -116,7 +121,9 @@ export default function Timeline({
             <span>
               Placed: <b>{nextExpected}</b> / {items.length}
             </span>
-            {mistakes > 0 && <span className="tl-mistakes">Mistakes: {mistakes}</span>}
+            {mistakes > 0 && (
+              <span className="tl-mistakes">Mistakes: {mistakes}</span>
+            )}
             <button type="button" className="tl-reset-btn" onClick={startDrill}>
               Reshuffle
             </button>
@@ -127,9 +134,16 @@ export default function Timeline({
       {mode === "explore" ? (
         <>
           {/* Visual Timeline Track */}
-          <div className="tl-track-wrap" role="region" aria-label="Chronological axis">
+          <div
+            className="tl-track-wrap"
+            role="region"
+            aria-label="Chronological axis"
+          >
             <div className="tl-track-line" aria-hidden="true">
-              <span className="tl-track-fill" style={{ width: `${progressPct}%` }} />
+              <span
+                className="tl-track-fill"
+                style={{ width: `${progressPct}%` }}
+              />
             </div>
             <ol className="tl-nodes">
               {items.map((item, idx) => {
@@ -225,7 +239,9 @@ export default function Timeline({
                     >
                       <span className="tl-drill-chip-title">{item.title}</span>
                       {item.details[0] && (
-                        <span className="tl-drill-chip-sub">{item.details[0]}</span>
+                        <span className="tl-drill-chip-sub">
+                          {item.details[0]}
+                        </span>
                       )}
                     </button>
                   );

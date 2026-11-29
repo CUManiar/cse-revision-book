@@ -40,10 +40,14 @@
 .tl-tabs button {
   min-height: 34px;
   padding: 4px 12px;
-  font: 700 0.92rem "Kalam", cursive;
+  font:
+    700 0.92rem "Kalam",
+    cursive;
   color: #25384f;
   cursor: pointer;
-  transition: background-color 0.15s ease, color 0.15s ease;
+  transition:
+    background-color 0.15s ease,
+    color 0.15s ease;
 }
 
 .tl-tabs button + button {
@@ -75,10 +79,14 @@
   border: 1px solid #9aa5ae;
   border-radius: 6px;
   background: #fff;
-  font: 700 0.88rem "Kalam", cursive;
+  font:
+    700 0.88rem "Kalam",
+    cursive;
   color: #1d3550;
   cursor: pointer;
-  transition: background-color 0.15s ease, border-color 0.15s ease;
+  transition:
+    background-color 0.15s ease,
+    border-color 0.15s ease;
 }
 
 .tl-stepper button:not(:disabled):hover,
@@ -162,7 +170,9 @@
   background: transparent;
   text-align: center;
   cursor: pointer;
-  transition: background-color 0.15s ease, border-color 0.15s ease;
+  transition:
+    background-color 0.15s ease,
+    border-color 0.15s ease;
 }
 
 .tl-node-btn:hover {
@@ -182,7 +192,10 @@
   border-radius: 50%;
   background: #b8a890;
   box-shadow: 0 0 0 1.5px #9d8c73;
-  transition: transform 0.18s ease, background-color 0.18s ease, box-shadow 0.18s ease;
+  transition:
+    transform 0.18s ease,
+    background-color 0.18s ease,
+    box-shadow 0.18s ease;
 }
 
 .tl-node-btn.is-past .tl-node-dot {
@@ -192,7 +205,9 @@
 
 .tl-node-btn.is-active .tl-node-dot {
   background: var(--red);
-  box-shadow: 0 0 0 2px var(--red), 0 0 0 5px rgba(233, 149, 46, 0.35);
+  box-shadow:
+    0 0 0 2px var(--red),
+    0 0 0 5px rgba(233, 149, 46, 0.35);
   transform: scale(1.2);
 }
 
@@ -288,7 +303,9 @@
   border-radius: 5px;
   background: var(--hl-soft);
   color: var(--saffron-deep);
-  font: 700 0.85rem "Kalam", cursive;
+  font:
+    700 0.85rem "Kalam",
+    cursive;
   cursor: pointer;
 }
 
@@ -341,7 +358,10 @@
   background: #fff;
   text-align: left;
   cursor: pointer;
-  transition: border-color 0.15s ease, background-color 0.15s ease, transform 0.12s ease;
+  transition:
+    border-color 0.15s ease,
+    background-color 0.15s ease,
+    transform 0.12s ease;
 }
 
 .tl-drill-chip:hover {

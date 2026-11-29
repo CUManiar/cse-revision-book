@@ -62,7 +62,7 @@ export function useSubjectFilter(): string {
       return () => filterListeners.delete(listener);
     },
     getSubjectFilter,
-    () => "all"
+    () => "all",
   );
 }
 

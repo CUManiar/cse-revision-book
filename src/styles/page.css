@@ -54,8 +54,12 @@
 }
 
 .page > section.study-wide,
-.page > nav.chapter-nav { column-span: all; }
-.page [id] { scroll-margin-top: 185px; }
+.page > nav.chapter-nav {
+  column-span: all;
+}
+.page [id] {
+  scroll-margin-top: 185px;
+}
 .chapter-nav {
   display: flex;
   flex-wrap: wrap;
@@ -63,15 +67,23 @@
   margin-bottom: 14px;
   border-bottom: 1px solid #dfc8a8;
   padding-bottom: 7px;
-  font-size: .94em;
+  font-size: 0.94em;
 }
-.chapter-nav a { color: var(--saffron-deep); text-decoration: underline; text-underline-offset: 4px; }
-.chapter-nav a:hover { color: var(--ink); }
+.chapter-nav a {
+  color: var(--saffron-deep);
+  text-decoration: underline;
+  text-underline-offset: 4px;
+}
+.chapter-nav a:hover {
+  color: var(--ink);
+}
 .worked-example {
   padding: 14px 0;
   border-block: 1px solid #dfc8a8;
 }
-.worked-example p { margin: 6px 0 0; }
+.worked-example p {
+  margin: 6px 0 0;
+}
 .study-formula {
   font-size: 1.1em;
   color: var(--blue);
@@ -82,17 +94,50 @@
   grid-template-columns: repeat(3, minmax(0, 1fr));
   margin: 12px 0 10px;
 }
-.example-steps p { padding: 4px 16px; border-left: 2px solid var(--saffron); }
-.example-steps b { display: block; font: 700 1.5em "Caveat", cursive; color: var(--ink); }
-.example-steps span { color: var(--saffron-deep); }
-.sources details { border-top: 1px solid #d7c7af; padding-top: 9px; }
-.sources summary { cursor: pointer; color: var(--saffron-deep); font-weight: 700; }
-.sources p { margin: 8px 0; }
-.sources ol { padding-left: 22px; list-style: decimal; }
-.sources li { margin-bottom: 6px; line-height: 1.5; }
-.sources a { color: var(--blue); text-decoration: underline; text-underline-offset: 3px; }
+.example-steps p {
+  padding: 4px 16px;
+  border-left: 2px solid var(--saffron);
+}
+.example-steps b {
+  display: block;
+  font:
+    700 1.5em "Caveat",
+    cursive;
+  color: var(--ink);
+}
+.example-steps span {
+  color: var(--saffron-deep);
+}
+.sources details {
+  border-top: 1px solid #d7c7af;
+  padding-top: 9px;
+}
+.sources summary {
+  cursor: pointer;
+  color: var(--saffron-deep);
+  font-weight: 700;
+}
+.sources p {
+  margin: 8px 0;
+}
+.sources ol {
+  padding-left: 22px;
+  list-style: decimal;
+}
+.sources li {
+  margin-bottom: 6px;
+  line-height: 1.5;
+}
+.sources a {
+  color: var(--blue);
+  text-decoration: underline;
+  text-underline-offset: 3px;
+}
 @media (max-width: 480px) {
-  .example-steps { grid-template-columns: 1fr; gap: 7px; }
+  .example-steps {
+    grid-template-columns: 1fr;
+    gap: 7px;
+  }
 }
 
 .page h2 {
@@ -136,7 +181,9 @@
   break-inside: avoid;
   border-radius: 5px;
   cursor: pointer;
-  transition: background-color 0.15s ease, box-shadow 0.15s ease;
+  transition:
+    background-color 0.15s ease,
+    box-shadow 0.15s ease;
 }
 
 .page .notes li::before {
@@ -266,7 +313,9 @@
   border-radius: 8px;
   background: rgba(255, 255, 255, 0.88);
   break-inside: avoid;
-  transition: border-color 0.15s ease, box-shadow 0.15s ease;
+  transition:
+    border-color 0.15s ease,
+    box-shadow 0.15s ease;
 }
 
 .page .cards h3 {
@@ -323,7 +372,11 @@
   box-decoration-break: clone;
   -webkit-box-decoration-break: clone;
   cursor: pointer;
-  transition: filter 0.22s ease, background-color 0.22s ease, border-color 0.22s ease, color 0.18s ease;
+  transition:
+    filter 0.22s ease,
+    background-color 0.22s ease,
+    border-color 0.22s ease,
+    color 0.18s ease;
 }
 
 /* Hazy frosted blur masks: text stays softly diffused underneath, never solid black. */

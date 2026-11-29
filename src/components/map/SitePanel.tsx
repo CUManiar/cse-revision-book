@@ -33,17 +33,24 @@ export default function SitePanel({
       {selected && (
         <article className="map-card" aria-live="polite">
           <header className="map-card-head">
-            <span className="map-site-number" style={{ backgroundColor: colourOf(selected.group) }}>
+            <span
+              className="map-site-number"
+              style={{ backgroundColor: colourOf(selected.group) }}
+            >
               {numberOf(selected)}
             </span>
             <div className="map-card-title">
               <h3>{selected.name}</h3>
               <p className="map-region">
                 {selected.region}
-                {selected.period && selected.period !== "Other" ? ` · ${selected.period}` : ""}
+                {selected.period && selected.period !== "Other"
+                  ? ` · ${selected.period}`
+                  : ""}
               </p>
             </div>
-            {selected.pyq && <span className="map-pyq">PYQ {selected.pyq}</span>}
+            {selected.pyq && (
+              <span className="map-pyq">PYQ {selected.pyq}</span>
+            )}
           </header>
 
           <p className="map-importance">{selected.importance}</p>
@@ -82,7 +89,11 @@ export default function SitePanel({
         </article>
       )}
 
-      <div className="map-list no-print" role="group" aria-label="All sites on this map">
+      <div
+        className="map-list no-print"
+        role="group"
+        aria-label="All sites on this map"
+      >
         {visible.map((site) => (
           <button
             key={site.id}
@@ -90,7 +101,9 @@ export default function SitePanel({
             aria-pressed={site.id === selected?.id}
             onClick={() => onSelect(site)}
           >
-            <i style={{ backgroundColor: colourOf(site.group) }}>{numberOf(site)}</i>
+            <i style={{ backgroundColor: colourOf(site.group) }}>
+              {numberOf(site)}
+            </i>
             {site.name}
           </button>
         ))}

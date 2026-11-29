@@ -24,8 +24,16 @@ function Row({
 
   return (
     <li>
-      <button type="button" className="idx-row" onClick={() => navigate(chapter.path)}>
-        <span className="idx-no">{chapter.number !== null ? String(chapter.number).padStart(2, "0") : "•"}</span>
+      <button
+        type="button"
+        className="idx-row"
+        onClick={() => navigate(chapter.path)}
+      >
+        <span className="idx-no">
+          {chapter.number !== null
+            ? String(chapter.number).padStart(2, "0")
+            : "•"}
+        </span>
         <span className="idx-title">{chapter.title}</span>
         <span className="idx-badges">
           {meta.hasMap && <span className="idx-badge idx-badge-map">Map</span>}
@@ -60,7 +68,11 @@ function Group({
       {label && <p className="idx-group-label">{label}</p>}
       <ul>
         {chapters.map((chapter) => (
-          <Row key={chapter.id} chapter={chapter} progress={progressMap[chapter.path]} />
+          <Row
+            key={chapter.id}
+            chapter={chapter}
+            progress={progressMap[chapter.path]}
+          />
         ))}
       </ul>
     </div>
@@ -101,7 +113,10 @@ export default function IndexSheet() {
       .filter((subject) => subject.chapters.length > 0);
   }, [subjectFilter, normalizedQuery]);
 
-  const visibleCount = filteredSubjects.reduce((sum, s) => sum + s.chapters.length, 0);
+  const visibleCount = filteredSubjects.reduce(
+    (sum, s) => sum + s.chapters.length,
+    0,
+  );
 
   return (
     <SheetFrame
@@ -180,13 +195,20 @@ export default function IndexSheet() {
           </button>
         </div>
       ) : (
-        <div className={`idx-subjects ${filteredSubjects.length === 1 ? "is-single" : ""}`}>
+        <div
+          className={`idx-subjects ${filteredSubjects.length === 1 ? "is-single" : ""}`}
+        >
           {filteredSubjects.map((subject) => (
-            <section key={subject.id} id={`subject-${subject.id}`} className="idx-subject">
+            <section
+              key={subject.id}
+              id={`subject-${subject.id}`}
+              className="idx-subject"
+            >
               <div className="idx-subject-head">
                 <h2>{subject.title}</h2>
                 <span>
-                  {subject.chapters.length} {subject.chapters.length === 1 ? "chapter" : "chapters"}
+                  {subject.chapters.length}{" "}
+                  {subject.chapters.length === 1 ? "chapter" : "chapters"}
                 </span>
               </div>
               <Group
@@ -214,7 +236,11 @@ export default function IndexSheet() {
           Showing {visibleCount} of {allChapters.length} chapters
         </span>
         {allChapters[0] && (
-          <button type="button" className="idx-open" onClick={() => navigate(allChapters[0].path)}>
+          <button
+            type="button"
+            className="idx-open"
+            onClick={() => navigate(allChapters[0].path)}
+          >
             Start reading →
           </button>
         )}

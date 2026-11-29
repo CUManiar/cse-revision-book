@@ -9,6 +9,7 @@ src/content/<subject>/<sub-part>/<chapter>.html
 ```
 
 Current library:
+
 - `src/content/polity/01-historical-background.html` … `10-fundamental-duties.html`
 - `src/content/economy/01-an-introduction-to-economy.html`
 - `src/content/economy/08-inflation-and-business-cycle.html`
@@ -76,11 +77,18 @@ with an initially hidden `<ul class="site-data">` and a map mount:
 <section class="site-map">
   <h2>Map practice</h2>
   <ul class="site-data" hidden>
-    <li data-site-id="pallavaram" data-lat="12.97" data-lon="80.15"
-        data-period="Palaeolithic" data-region="Tamil Nadu"
-        data-importance="Foote's 1863 handaxe."
-        data-clue="Where did Foote find the handaxe in 1863?"
-        data-quiz="true">Pallavaram</li>
+    <li
+      data-site-id="pallavaram"
+      data-lat="12.97"
+      data-lon="80.15"
+      data-period="Palaeolithic"
+      data-region="Tamil Nadu"
+      data-importance="Foote's 1863 handaxe."
+      data-clue="Where did Foote find the handaxe in 1863?"
+      data-quiz="true"
+    >
+      Pallavaram
+    </li>
   </ul>
   <div data-map-root></div>
 </section>
@@ -101,7 +109,7 @@ with an initially hidden `<ul class="site-data">` and a map mount:
   be checked before publication.
 - The other site associations and notes remain ordinary HTML on the same page.
 - In recall mode, cells in `section.comparison` tables hide individually while
-  the first (name) column stays visible. A cell containing ` · ` hides each part separately.
+  the first (name) column stays visible. A cell containing `·` hides each part separately.
   Add `data-compact` to a three-column table so it needs less horizontal scrolling.
 
 ## End-of-chapter quiz (no code needed)
@@ -114,10 +122,12 @@ list; the app renders them as an interactive quiz with a score and review.
   <h2>Revision quiz</h2>
   <p class="exercise-intro">A line of instructions.</p>
   <ul class="exercise-data" hidden>
-    <li data-question="Which Veda is the melody collection?"
-        data-options="Samaveda | Yajurveda | Atharvaveda | Rigveda"
-        data-answer="Samaveda"
-        data-explain="Saman means melody; the Udgatri sings it."></li>
+    <li
+      data-question="Which Veda is the melody collection?"
+      data-options="Samaveda | Yajurveda | Atharvaveda | Rigveda"
+      data-answer="Samaveda"
+      data-explain="Saman means melody; the Udgatri sings it."
+    ></li>
   </ul>
   <div data-exercise-root></div>
 </section>
@@ -148,11 +158,17 @@ cues remain readable and revealed answers use a saffron highlighter. Print
 styles always remove the masks. No chapter-specific styling is required.
 
 ## In-page section links
+
 A chapter can link to its own section IDs:
+
 ```html
 <nav class="chapter-nav"><a href="#policy-area">Policy</a></nav>
-<section id="policy-area"><h2>Policy</h2>...</section>
+<section id="policy-area">
+  <h2>Policy</h2>
+  ...
+</section>
 ```
+
 The click scrolls within the chapter and never changes the application route.
 
 ## Navigation model (kept deliberately small)

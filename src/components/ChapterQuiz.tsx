@@ -67,7 +67,10 @@ function InteractiveQuiz({ items }: { items: ExerciseItem[] }) {
         </p>
         {missed.length > 0 && (
           <details className="ex-missed">
-            <summary>Review {missed.length} missed question{missed.length > 1 ? "s" : ""}</summary>
+            <summary>
+              Review {missed.length} missed question
+              {missed.length > 1 ? "s" : ""}
+            </summary>
             <ol>
               {missed.map((i) => (
                 <li key={i}>
@@ -95,7 +98,11 @@ function InteractiveQuiz({ items }: { items: ExerciseItem[] }) {
         <span className="ex-score">{score} correct</span>
       </div>
       <div className="ex-progress">
-        <span style={{ width: `${((index + (answered ? 1 : 0)) / items.length) * 100}%` }} />
+        <span
+          style={{
+            width: `${((index + (answered ? 1 : 0)) / items.length) * 100}%`,
+          }}
+        />
       </div>
 
       <p className="ex-question">{current.question}</p>
@@ -124,8 +131,14 @@ function InteractiveQuiz({ items }: { items: ExerciseItem[] }) {
       </div>
 
       {answered && (
-        <div className={`ex-feedback ${picked === current.answer ? "ex-good" : "ex-bad"}`}>
-          <strong>{picked === current.answer ? "Correct." : `Answer: ${current.answer}`}</strong>
+        <div
+          className={`ex-feedback ${picked === current.answer ? "ex-good" : "ex-bad"}`}
+        >
+          <strong>
+            {picked === current.answer
+              ? "Correct."
+              : `Answer: ${current.answer}`}
+          </strong>
           {current.explain && <p>{current.explain}</p>}
           <button type="button" className="ex-primary" onClick={next}>
             {index + 1 === items.length ? "See score" : "Next question"} →
@@ -147,10 +160,14 @@ export default function ChapterQuiz({ items }: { items: ExerciseItem[] }) {
         <ol className="print-questions">
           {items.map((item, index) => (
             <li key={`${index}-${item.question}`}>
-              <strong>{index + 1}. {item.question}</strong>
+              <strong>
+                {index + 1}. {item.question}
+              </strong>
               <ul>
                 {item.options.map((option, optionIndex) => (
-                  <li key={option}>{String.fromCharCode(65 + optionIndex)}. {option}</li>
+                  <li key={option}>
+                    {String.fromCharCode(65 + optionIndex)}. {option}
+                  </li>
                 ))}
               </ul>
             </li>
@@ -160,7 +177,11 @@ export default function ChapterQuiz({ items }: { items: ExerciseItem[] }) {
         <ol className="print-answers">
           {items.map((item, index) => (
             <li key={`${index}-answer`}>
-              <b>{index + 1}. {String.fromCharCode(65 + item.options.indexOf(item.answer))}: {item.answer}.</b>
+              <b>
+                {index + 1}.{" "}
+                {String.fromCharCode(65 + item.options.indexOf(item.answer))}:{" "}
+                {item.answer}.
+              </b>
               {item.explain && <span> {item.explain}</span>}
             </li>
           ))}

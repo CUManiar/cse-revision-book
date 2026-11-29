@@ -24,7 +24,10 @@
 
 .cover-kicker {
   margin: 0;
-  font: 700 11px/1.4 system-ui, -apple-system, sans-serif;
+  font:
+    700 11px/1.4 system-ui,
+    -apple-system,
+    sans-serif;
   letter-spacing: 0.18em;
   color: var(--ink-muted);
 }
@@ -74,10 +77,15 @@
   border: 1px solid var(--sheet-border);
   border-radius: 999px;
   background: transparent;
-  font: 700 0.94rem/1.2 "Kalam", cursive;
+  font:
+    700 0.94rem/1.2 "Kalam",
+    cursive;
   color: var(--ink);
   cursor: pointer;
-  transition: border-color 0.15s ease, background-color 0.15s ease, transform 0.12s ease;
+  transition:
+    border-color 0.15s ease,
+    background-color 0.15s ease,
+    transform 0.12s ease;
 }
 
 .cover-subject-pill b {
@@ -107,9 +115,14 @@
   min-height: 44px;
   padding: 9px 20px;
   border-radius: 8px;
-  font: 700 1rem/1.2 "Kalam", cursive;
+  font:
+    700 1rem/1.2 "Kalam",
+    cursive;
   cursor: pointer;
-  transition: background-color 0.15s ease, border-color 0.15s ease, transform 0.15s ease;
+  transition:
+    background-color 0.15s ease,
+    border-color 0.15s ease,
+    transform 0.15s ease;
 }
 
 .cover-primary {

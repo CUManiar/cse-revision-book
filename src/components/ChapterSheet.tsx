@@ -1,6 +1,21 @@
-import { useEffect, useLayoutEffect, useMemo, useRef, useState, type KeyboardEvent, type MouseEvent } from "react";
+import {
+  useEffect,
+  useLayoutEffect,
+  useMemo,
+  useRef,
+  useState,
+  type KeyboardEvent,
+  type MouseEvent,
+} from "react";
 import { createPortal } from "react-dom";
-import { getPreparedChapter, pageNumber, saveChapterProgress, sequence, setLastVisitedPath, type Chapter } from "../lib/library";
+import {
+  getPreparedChapter,
+  pageNumber,
+  saveChapterProgress,
+  sequence,
+  setLastVisitedPath,
+  type Chapter,
+} from "../lib/library";
 import { navigate } from "../lib/router";
 import SheetFrame from "./SheetFrame";
 import SiteMap from "./map/SiteMap";
@@ -33,7 +48,9 @@ export default function ChapterSheet({
   const pageRef = useRef<HTMLDivElement>(null);
   const [mapMount, setMapMount] = useState<HTMLElement | null>(null);
   const [quizMount, setQuizMount] = useState<HTMLElement | null>(null);
-  const [timelineMounts, setTimelineMounts] = useState<Record<string, HTMLElement>>({});
+  const [timelineMounts, setTimelineMounts] = useState<
+    Record<string, HTMLElement>
+  >({});
   const lastBulkSeq = useRef(bulkAction.seq);
 
   // Inject HTML only when the chapter itself changes
@@ -79,7 +96,9 @@ export default function ChapterSheet({
       e.preventDefault();
       const id = jump.getAttribute("href")?.slice(1);
       const destination = id
-        ? [...pageRef.current.querySelectorAll<HTMLElement>("[id]")].find((el) => el.id === id)
+        ? [...pageRef.current.querySelectorAll<HTMLElement>("[id]")].find(
+            (el) => el.id === id,
+          )
         : undefined;
       destination?.scrollIntoView({ block: "start", behavior: "auto" });
       return;
@@ -95,11 +114,15 @@ export default function ChapterSheet({
         syncStats();
         return;
       }
-      const line = target.closest(".note-item, .strip-item, .card-line, .table-cell");
+      const line = target.closest(
+        ".note-item, .strip-item, .card-line, .table-cell",
+      );
       if (line) {
         const units = [...line.querySelectorAll(".tap-unit")];
         if (units.length > 0) {
-          const shouldReveal = units.some((u) => !u.classList.contains("revealed"));
+          const shouldReveal = units.some(
+            (u) => !u.classList.contains("revealed"),
+          );
           units.forEach((u) => u.classList.toggle("revealed", shouldReveal));
           syncStats();
         }
@@ -124,7 +147,10 @@ export default function ChapterSheet({
     syncStats();
   };
 
-  const title = chapter.number === null ? chapter.title : `${chapter.number}. ${chapter.title}`;
+  const title =
+    chapter.number === null
+      ? chapter.title
+      : `${chapter.number}. ${chapter.title}`;
 
   return (
     <SheetFrame
@@ -148,14 +174,22 @@ export default function ChapterSheet({
         onClick={onClickPage}
         onKeyDown={onKeyDownPage}
       />
-      {mapMount && prepared.mapSites.length > 0 &&
-        createPortal(<SiteMap sites={prepared.mapSites} options={prepared.mapOptions} />, mapMount)}
-      {quizMount && prepared.exercises.length > 0 &&
+      {mapMount &&
+        prepared.mapSites.length > 0 &&
+        createPortal(
+          <SiteMap sites={prepared.mapSites} options={prepared.mapOptions} />,
+          mapMount,
+        )}
+      {quizMount &&
+        prepared.exercises.length > 0 &&
         createPortal(<ChapterQuiz items={prepared.exercises} />, quizMount)}
       {prepared.timelines.map((tl) => {
         const target = timelineMounts[tl.id];
         return target
-          ? createPortal(<Timeline key={tl.id} items={tl.items} recall={recall} />, target)
+          ? createPortal(
+              <Timeline key={tl.id} items={tl.items} recall={recall} />,
+              target,
+            )
           : null;
       })}
     </SheetFrame>

@@ -21,7 +21,8 @@ export default function Cover() {
           <h1 className="cover-title">{BOOK_TITLE}</h1>
           <div className="cover-rule" aria-hidden="true" />
           <p className="cover-sub">
-            Active recall sheets, timelines, maps &amp; PYQ drills — {allChapters.length} chapters across {subjects.length} subjects.
+            Active recall sheets, timelines, maps &amp; PYQ drills —{" "}
+            {allChapters.length} chapters across {subjects.length} subjects.
           </p>
         </header>
 
@@ -47,7 +48,8 @@ export default function Cover() {
                 className="cover-primary"
                 onClick={() => navigate(lastFound.chapter.path)}
               >
-                Resume: {lastFound.chapter.title} <span aria-hidden="true">&rarr;</span>
+                Resume: {lastFound.chapter.title}{" "}
+                <span aria-hidden="true">&rarr;</span>
               </button>
               <button
                 type="button"
