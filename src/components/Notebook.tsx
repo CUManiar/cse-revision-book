@@ -1,29 +1,11 @@
 import { useEffect, useRef, useState } from "react";
-import { BOOK_TITLE } from "../app/config";
+import { BOOK_TITLE, PRACTICE_SESSIONS } from "../app/config";
 import { findChapter, pageLabel, sequence, subjects } from "../lib/library";
 import { navigate, useRoutePath } from "../lib/router";
 import ChapterSheet, { type RecallStats } from "./ChapterSheet";
 import Cover from "./Cover";
 import EdgeNav from "./EdgeNav";
 import IndexSheet from "./IndexSheet";
-
-const PRACTICE_SESSIONS = [
-  {
-    path: "practice/ancient-india-map-practice",
-    title: "Ancient India Map Practice",
-    src: "/practice/ancient-india-map-practice.html",
-  },
-  {
-    path: "practice/ancient-india-notebook",
-    title: "Ancient India Midnight Notebook",
-    src: "/practice/ancient-india-notebook.html",
-  },
-  {
-    path: "practice/constitution-midnight-notebook",
-    title: "Constitution Midnight Notebook",
-    src: "/practice/constitution-midnight-notebook.html",
-  },
-] as const;
 
 /**
  * Main application shell:

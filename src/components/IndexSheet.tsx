@@ -1,4 +1,5 @@
 import { useMemo, useState } from "react";
+import { PRACTICE_SESSIONS } from "../app/config";
 import {
   allChapters,
   getAllProgress,
@@ -113,10 +114,19 @@ export default function IndexSheet() {
       .filter((subject) => subject.chapters.length > 0);
   }, [subjectFilter, normalizedQuery]);
 
-  const visibleCount = filteredSubjects.reduce(
-    (sum, s) => sum + s.chapters.length,
-    0,
-  );
+  const filteredPractice = useMemo(() => {
+    if (subjectFilter !== "all" && subjectFilter !== "practice") return [];
+    if (!normalizedQuery) return [...PRACTICE_SESSIONS];
+    return PRACTICE_SESSIONS.filter(
+      (p) =>
+        p.title.toLowerCase().includes(normalizedQuery) ||
+        "practice sessions".includes(normalizedQuery),
+    );
+  }, [subjectFilter, normalizedQuery]);
+
+  const visibleCount =
+    filteredSubjects.reduce((sum, s) => sum + s.chapters.length, 0) +
+    filteredPractice.length;
 
   return (
     <SheetFrame
@@ -174,10 +184,17 @@ export default function IndexSheet() {
               {subject.title} ({subject.chapters.length})
             </button>
           ))}
+          <button
+            type="button"
+            aria-pressed={subjectFilter === "practice"}
+            onClick={() => setSubjectFilter("practice")}
+          >
+            Practice Sessions ({PRACTICE_SESSIONS.length})
+          </button>
         </nav>
       </div>
 
-      {filteredSubjects.length === 0 ? (
+      {filteredSubjects.length === 0 && filteredPractice.length === 0 ? (
         <div className="idx-empty no-print">
           <p>
             No chapters match <strong>"{query}"</strong>
@@ -225,6 +242,38 @@ export default function IndexSheet() {
               ))}
             </section>
           ))}
+
+          {filteredPractice.length > 0 && (
+            <section id="subject-practice" className="idx-subject">
+              <div className="idx-subject-head">
+                <h2>Practice Sessions</h2>
+                <span>{filteredPractice.length} notebooks</span>
+              </div>
+              <div className="idx-group">
+                <ul>
+                  {filteredPractice.map((item, idx) => (
+                    <li key={item.path}>
+                      <button
+                        type="button"
+                        className="idx-row"
+                        onClick={() => navigate(item.path)}
+                      >
+                        <span className="idx-no">
+                          {String(idx + 1).padStart(2, "0")}
+                        </span>
+                        <span className="idx-title">{item.title}</span>
+                        <span className="idx-badges">
+                          <span className="idx-badge idx-badge-map">Lab</span>
+                        </span>
+                        <span className="idx-leader" aria-hidden="true" />
+                        <span className="idx-page">Interactive</span>
+                      </button>
+                    </li>
+                  ))}
+                </ul>
+              </div>
+            </section>
+          )}
         </div>
       )}
 
