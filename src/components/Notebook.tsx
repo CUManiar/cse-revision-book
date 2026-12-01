@@ -2,6 +2,7 @@ import { useEffect, useRef, useState } from "react";
 import { BOOK_TITLE, PRACTICE_SESSIONS } from "../app/config";
 import { findChapter, pageLabel, sequence, subjects } from "../lib/library";
 import { navigate, useRoutePath } from "../lib/router";
+import ArticleGame from "./ArticleGame";
 import ChapterSheet, { type RecallStats } from "./ChapterSheet";
 import Cover from "./Cover";
 import EdgeNav from "./EdgeNav";
@@ -56,7 +57,9 @@ export default function Notebook() {
   // Unknown paths fall back cleanly to the Cover page
   const found = findChapter(rawPath);
   const practice = PRACTICE_SESSIONS.find((p) => p.path === rawPath) ?? null;
-  const path = found || practice || rawPath === "index" ? rawPath : "";
+  const isArticleGame = rawPath === "polity/article-game";
+  const path =
+    found || practice || isArticleGame || rawPath === "index" ? rawPath : "";
 
   useEffect(() => {
     if (practice) {
@@ -119,12 +122,14 @@ export default function Notebook() {
       document.title = `${found.chapter.title} · CSE Revision Book`;
     } else if (practice) {
       document.title = `${practice.title} · CSE Revision Book`;
+    } else if (isArticleGame) {
+      document.title = "Constitution Article Game · CSE Revision Book";
     } else if (path === "index") {
       document.title = "Index · CSE Revision Book";
     } else {
       document.title = "CSE Revision Book · UPSC Handwritten Notebook";
     }
-  }, [found, practice, path]);
+  }, [found, practice, isArticleGame, path]);
 
   // Mobile horizontal swipe navigation (left = next page, right = previous page)
   const swipeRef = useRef<{
@@ -231,9 +236,11 @@ export default function Notebook() {
                   ? `${found.chapter.partTitle ? `${found.chapter.partTitle} · ` : ""}${found.chapter.number !== null ? `${found.chapter.number}. ` : ""}${found.chapter.title}`
                   : practice
                     ? practice.title
-                    : path === "index"
-                      ? "Subject Index"
-                      : "Cover Page"}
+                    : isArticleGame
+                      ? "Constitution Article Game"
+                      : path === "index"
+                        ? "Subject Index"
+                        : "Cover Page"}
               </span>
               <svg
                 viewBox="0 0 20 20"
@@ -326,6 +333,31 @@ export default function Notebook() {
                     <div className="sticky top-0 border-y border-stone-200 bg-amber-50 px-3 py-1 font-hand text-xs font-bold uppercase tracking-wider text-amber-900">
                       {subject.title}
                     </div>
+                    {subject.id === "polity" && (
+                      <button
+                        type="button"
+                        role="option"
+                        aria-selected={isArticleGame}
+                        onClick={() => {
+                          navigate("polity/article-game");
+                          setJumpOpen(false);
+                        }}
+                        className={`flex w-full items-center justify-between gap-2 px-3 py-1.5 text-left font-hand text-sm transition ${
+                          isArticleGame
+                            ? "bg-blue-700 font-bold text-white"
+                            : "bg-amber-50/40 font-bold text-blue-900 hover:bg-orange-100/80"
+                        }`}
+                      >
+                        <span className="truncate">
+                          ★ Constitution Article Game
+                        </span>
+                        {isArticleGame && (
+                          <span className="shrink-0 text-xs" aria-hidden="true">
+                            ✓
+                          </span>
+                        )}
+                      </button>
+                    )}
                     {subject.chapters.map((ch) => {
                       const active = path === ch.path;
                       return (
@@ -490,6 +522,8 @@ export default function Notebook() {
                 className="h-[calc(100dvh-10rem)] min-h-[620px] w-full rounded-xl border border-stone-200 bg-white"
               />
             </section>
+          ) : isArticleGame ? (
+            <ArticleGame />
           ) : path === "index" ? (
             <IndexSheet />
           ) : (

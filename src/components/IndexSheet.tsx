@@ -228,6 +228,33 @@ export default function IndexSheet() {
                   {subject.chapters.length === 1 ? "chapter" : "chapters"}
                 </span>
               </div>
+              {subject.id === "polity" &&
+                (!normalizedQuery ||
+                  "constitution article game".includes(normalizedQuery)) && (
+                  <div className="idx-group">
+                    <ul>
+                      <li>
+                        <button
+                          type="button"
+                          className="idx-row"
+                          onClick={() => navigate("polity/article-game")}
+                        >
+                          <span className="idx-no">★</span>
+                          <span className="idx-title">
+                            Constitution Article Game
+                          </span>
+                          <span className="idx-badges">
+                            <span className="idx-badge idx-badge-quiz">
+                              Game
+                            </span>
+                          </span>
+                          <span className="idx-leader" aria-hidden="true" />
+                          <span className="idx-page">Interactive</span>
+                        </button>
+                      </li>
+                    </ul>
+                  </div>
+                )}
               <Group
                 chapters={subject.chapters.filter((c) => !c.partId)}
                 progressMap={progressMap}
