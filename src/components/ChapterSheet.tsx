@@ -21,6 +21,8 @@ import SheetFrame from "./SheetFrame";
 import SiteMap from "./map/SiteMap";
 import ChapterQuiz from "./ChapterQuiz";
 import Timeline from "./Timeline";
+import MatchPairs from "./MatchPairs";
+import TrapDrill from "./TrapDrill";
 
 export type RecallStats = {
   revealed: number;
@@ -51,6 +53,10 @@ export default function ChapterSheet({
   const [timelineMounts, setTimelineMounts] = useState<
     Record<string, HTMLElement>
   >({});
+  const [matcherMounts, setMatcherMounts] = useState<
+    Record<string, HTMLElement>
+  >({});
+  const [trapMounts, setTrapMounts] = useState<Record<string, HTMLElement>>({});
   const lastBulkSeq = useRef(bulkAction.seq);
 
   // Inject HTML only when the chapter itself changes
@@ -66,6 +72,21 @@ export default function ChapterSheet({
       if (id) mounts[id] = node;
     });
     setTimelineMounts(mounts);
+
+    const mMounts: Record<string, HTMLElement> = {};
+    el.querySelectorAll<HTMLElement>("[data-matcher-root]").forEach((node) => {
+      const id = node.getAttribute("data-matcher-root");
+      if (id) mMounts[id] = node;
+    });
+    setMatcherMounts(mMounts);
+
+    const tMounts: Record<string, HTMLElement> = {};
+    el.querySelectorAll<HTMLElement>("[data-trap-root]").forEach((node) => {
+      const id = node.getAttribute("data-trap-root");
+      if (id) tMounts[id] = node;
+    });
+    setTrapMounts(tMounts);
+
     onStatsChange({ revealed: 0, total: prepared.blankCount });
     setLastVisitedPath(chapter.path);
   }, [chapter.path, prepared.html, prepared.blankCount]);
@@ -190,6 +211,18 @@ export default function ChapterSheet({
               <Timeline key={tl.id} items={tl.items} recall={recall} />,
               target,
             )
+          : null;
+      })}
+      {prepared.matchers.map((m) => {
+        const target = matcherMounts[m.id];
+        return target
+          ? createPortal(<MatchPairs key={m.id} items={m.items} />, target)
+          : null;
+      })}
+      {prepared.traps.map((t) => {
+        const target = trapMounts[t.id];
+        return target
+          ? createPortal(<TrapDrill key={t.id} items={t.items} />, target)
           : null;
       })}
     </SheetFrame>

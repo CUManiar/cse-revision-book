@@ -21,6 +21,30 @@ export type PreparedPage = {
   mapOptions: MapOptions;
   exercises: ExerciseItem[];
   timelines: TimelineGroup[];
+  matchers: MatcherGroup[];
+  traps: TrapDrillGroup[];
+};
+
+export type MatchPairItem = {
+  left: string;
+  right: string;
+  explain?: string;
+};
+
+export type MatcherGroup = {
+  id: string;
+  items: MatchPairItem[];
+};
+
+export type TrapDrillItem = {
+  statement: string;
+  verdict: "true" | "trap";
+  explain: string;
+};
+
+export type TrapDrillGroup = {
+  id: string;
+  items: TrapDrillItem[];
 };
 
 export type TimelineItem = {
@@ -412,6 +436,61 @@ export function preparePage(raw: string): PreparedPage {
     }
   });
 
+  // Interactive Match-the-Pairs (`section.matcher`)
+  const matchers: MatcherGroup[] = [];
+  root.querySelectorAll("section.matcher").forEach((section, idx) => {
+    const id = `match-${idx}`;
+    const items: MatchPairItem[] = [];
+    section.querySelectorAll("li[data-left][data-right]").forEach((li) => {
+      const left = li.getAttribute("data-left")?.trim() || "";
+      const right = li.getAttribute("data-right")?.trim() || "";
+      const explain = li.getAttribute("data-explain")?.trim() || undefined;
+      if (left && right) {
+        items.push({ left, right, explain });
+      }
+    });
+    if (items.length > 0) {
+      let mount = section.querySelector<HTMLElement>("[data-matcher-root]");
+      if (!mount) {
+        mount = doc.createElement("div");
+        section.appendChild(mount);
+      }
+      mount.setAttribute("data-matcher-root", id);
+      matchers.push({ id, items });
+    }
+  });
+
+  // Interactive UPSC Statement Trap drills (`section.trap-drill`)
+  const traps: TrapDrillGroup[] = [];
+  root.querySelectorAll("section.trap-drill").forEach((section, idx) => {
+    const id = `trap-${idx}`;
+    const items: TrapDrillItem[] = [];
+    section
+      .querySelectorAll("li[data-statement][data-verdict]")
+      .forEach((li) => {
+        const statement = li.getAttribute("data-statement")?.trim() || "";
+        const rawVerdict = li
+          .getAttribute("data-verdict")
+          ?.trim()
+          .toLowerCase();
+        const verdict =
+          rawVerdict === "true" || rawVerdict === "trap" ? rawVerdict : null;
+        const explain = li.getAttribute("data-explain")?.trim() || "";
+        if (statement && verdict) {
+          items.push({ statement, verdict, explain });
+        }
+      });
+    if (items.length > 0) {
+      let mount = section.querySelector<HTMLElement>("[data-trap-root]");
+      if (!mount) {
+        mount = doc.createElement("div");
+        section.appendChild(mount);
+      }
+      mount.setAttribute("data-trap-root", id);
+      traps.push({ id, items });
+    }
+  });
+
   const blankCount = root.querySelectorAll(".tap-unit").length;
   return {
     html: root.innerHTML,
@@ -420,5 +499,7 @@ export function preparePage(raw: string): PreparedPage {
     mapOptions,
     exercises,
     timelines,
+    matchers,
+    traps,
   };
 }
