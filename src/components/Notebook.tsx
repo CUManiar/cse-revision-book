@@ -1,7 +1,14 @@
 import { useEffect, useRef, useState } from "react";
 import { BOOK_TITLE, PRACTICE_SESSIONS } from "../app/config";
-import { findChapter, pageLabel, sequence, subjects } from "../lib/library";
+import {
+  allChapters,
+  findChapter,
+  pageLabel,
+  sequence,
+  subjects,
+} from "../lib/library";
 import { navigate, useRoutePath } from "../lib/router";
+import ArticleGame from "./ArticleGame";
 import ChapterSheet, { type RecallStats } from "./ChapterSheet";
 import Cover from "./Cover";
 import EdgeNav from "./EdgeNav";
@@ -20,7 +27,10 @@ export default function Notebook() {
   const [bulkAction, setBulkAction] = useState({ seq: 0, revealAll: false });
   const [stats, setStats] = useState<RecallStats>({ revealed: 0, total: 0 });
   const [jumpOpen, setJumpOpen] = useState(false);
-  const jumpRef = useRef<HTMLDivElement>(null);
+  const [jumpQuery, setJumpQuery] = useState("");
+  const [activeJumpIdx, setActiveJumpIdx] = useState(0);
+  const jumpInputRef = useRef<HTMLInputElement>(null);
+  const jumpItemRefs = useRef<(HTMLButtonElement | null)[]>([]);
   const practiceIframeRef = useRef<HTMLIFrameElement>(null);
 
   const syncPracticeMode = (isRecall: boolean) => {
@@ -34,21 +44,20 @@ export default function Notebook() {
     }
   };
 
-  // Close chapter-jump dropdown on outside click or Escape
+  // Focus search on Command Palette open; reset on close; Escape closes
   useEffect(() => {
-    if (!jumpOpen) return;
-    const onPointerDown = (e: MouseEvent) => {
-      if (jumpRef.current && !jumpRef.current.contains(e.target as Node)) {
-        setJumpOpen(false);
-      }
-    };
+    if (!jumpOpen) {
+      setJumpQuery("");
+      setActiveJumpIdx(0);
+      return;
+    }
+    const raf = requestAnimationFrame(() => jumpInputRef.current?.focus());
     const onEscape = (e: KeyboardEvent) => {
       if (e.key === "Escape") setJumpOpen(false);
     };
-    document.addEventListener("mousedown", onPointerDown);
     window.addEventListener("keydown", onEscape);
     return () => {
-      document.removeEventListener("mousedown", onPointerDown);
+      cancelAnimationFrame(raf);
       window.removeEventListener("keydown", onEscape);
     };
   }, [jumpOpen]);
@@ -56,7 +65,9 @@ export default function Notebook() {
   // Unknown paths fall back cleanly to the Cover page
   const found = findChapter(rawPath);
   const practice = PRACTICE_SESSIONS.find((p) => p.path === rawPath) ?? null;
-  const path = found || practice || rawPath === "index" ? rawPath : "";
+  const isArticleGame = rawPath === "polity/article-game";
+  const path =
+    found || practice || isArticleGame || rawPath === "index" ? rawPath : "";
 
   useEffect(() => {
     if (practice) {
@@ -86,9 +97,14 @@ export default function Notebook() {
     navigate(sequence[clamped]);
   };
 
-  // Keyboard shortcuts: Left/Right arrows turn sheets, 'r' toggles Recall/Reveal
+  // Keyboard shortcuts: Left/Right arrows turn sheets, 'r' toggles Recall/Reveal, '/' or Cmd/Ctrl+K opens quick search
   useEffect(() => {
     const onKey = (e: KeyboardEvent) => {
+      if ((e.metaKey || e.ctrlKey) && e.key.toLowerCase() === "k") {
+        e.preventDefault();
+        setJumpOpen(true);
+        return;
+      }
       const t = e.target as HTMLElement;
       if (
         t.tagName === "INPUT" ||
@@ -97,8 +113,11 @@ export default function Notebook() {
         t.isContentEditable
       )
         return;
-      if (e.metaKey || e.ctrlKey || e.altKey) return;
-      if (e.key === "ArrowRight") go(position + 1);
+      if (jumpOpen || e.metaKey || e.ctrlKey || e.altKey) return;
+      if (e.key === "/") {
+        e.preventDefault();
+        setJumpOpen(true);
+      } else if (e.key === "ArrowRight") go(position + 1);
       else if (e.key === "ArrowLeft") go(position - 1);
       else if (e.key === "r" || e.key === "R") {
         setMode((m) => (m === "reveal" ? "recall" : "reveal"));
@@ -106,7 +125,7 @@ export default function Notebook() {
     };
     window.addEventListener("keydown", onKey);
     return () => window.removeEventListener("keydown", onKey);
-  }, [position]);
+  }, [position, jumpOpen]);
 
   // Scroll to top ONLY when the route path changes (never on recall stats updates)
   useEffect(() => {
@@ -119,12 +138,14 @@ export default function Notebook() {
       document.title = `${found.chapter.title} · CSE Revision Book`;
     } else if (practice) {
       document.title = `${practice.title} · CSE Revision Book`;
+    } else if (isArticleGame) {
+      document.title = "Constitution Article Game · CSE Revision Book";
     } else if (path === "index") {
       document.title = "Index · CSE Revision Book";
     } else {
       document.title = "CSE Revision Book · UPSC Handwritten Notebook";
     }
-  }, [found, practice, path]);
+  }, [found, practice, isArticleGame, path]);
 
   // Mobile horizontal swipe navigation (left = next page, right = previous page)
   const swipeRef = useRef<{
@@ -167,6 +188,95 @@ export default function Notebook() {
     }
   };
 
+  const normalizedJump = jumpQuery.trim().toLowerCase();
+
+  type JumpItem = {
+    path: string;
+    label: string;
+    group: string;
+    badge?: string;
+  };
+
+  const jumpItems: JumpItem[] = [];
+  if (!normalizedJump) {
+    jumpItems.push(
+      { path: "", label: "Cover Page", group: "Quick" },
+      { path: "index", label: "Subject Index", group: "Quick" },
+    );
+  }
+  for (const item of PRACTICE_SESSIONS) {
+    if (
+      !normalizedJump ||
+      item.title.toLowerCase().includes(normalizedJump) ||
+      "practice sessions".includes(normalizedJump)
+    ) {
+      jumpItems.push({
+        path: item.path,
+        label: item.title,
+        group: "Interactive Labs",
+        badge: "Lab",
+      });
+    }
+  }
+  if (
+    !normalizedJump ||
+    "constitution article game polity".includes(normalizedJump)
+  ) {
+    jumpItems.push({
+      path: "polity/article-game",
+      label: "★ Constitution Article Game",
+      group: "Polity",
+      badge: "Game",
+    });
+  }
+  for (const subject of subjects) {
+    for (const ch of subject.chapters) {
+      const match =
+        !normalizedJump ||
+        ch.title.toLowerCase().includes(normalizedJump) ||
+        subject.title.toLowerCase().includes(normalizedJump) ||
+        (ch.partTitle?.toLowerCase().includes(normalizedJump) ?? false) ||
+        (ch.number !== null && String(ch.number).includes(normalizedJump));
+      if (match) {
+        jumpItems.push({
+          path: ch.path,
+          label: `${ch.number !== null ? `${ch.number}. ` : ""}${ch.title}`,
+          group: ch.partTitle ?? subject.title,
+          badge: subject.title,
+        });
+      }
+    }
+  }
+
+  const clampedJumpIdx =
+    jumpItems.length > 0
+      ? Math.max(0, Math.min(activeJumpIdx, jumpItems.length - 1))
+      : 0;
+
+  useEffect(() => {
+    if (!jumpOpen) return;
+    jumpItemRefs.current[clampedJumpIdx]?.scrollIntoView({ block: "nearest" });
+  }, [clampedJumpIdx, jumpOpen]);
+
+  const openRandomChapter = () => {
+    if (allChapters.length === 0) return;
+    const pick = allChapters[Math.floor(Math.random() * allChapters.length)];
+    navigate(pick.path);
+  };
+
+  const progressPct =
+    position >= 0 && last > 0 ? Math.round((position / last) * 100) : 0;
+
+  const currentSheetLabel = found
+    ? `${found.chapter.number !== null ? `${found.chapter.number}. ` : ""}${found.chapter.title}`
+    : practice
+      ? practice.title
+      : isArticleGame
+        ? "Constitution Article Game"
+        : path === "index"
+          ? "Subject & Chapter Index"
+          : "Cover Page";
+
   return (
     <div className="desk min-h-dvh px-2.5 py-3 font-hand text-stone-800 sm:px-5 sm:py-4">
       {/* Independent left & right edge-hover navigation */}
@@ -176,212 +286,132 @@ export default function Notebook() {
         onNavigate={(p) => navigate(p)}
       />
 
-      {/* Top Sticky Control Bar */}
-      <header className="no-print sticky top-2 z-30 mx-auto mb-3 max-w-[1380px] rounded-2xl border border-stone-400/90 bg-[#fffef8]/95 px-2.5 py-2 shadow-md backdrop-blur-xs sm:px-4">
+      {/* Top Sticky Notebook Toolbar */}
+      <header className="no-print sticky top-2 z-30 mx-auto mb-3 max-w-[1380px] overflow-hidden rounded-xl border border-stone-300/90 bg-[#fffdf7]/95 px-3 py-2 shadow-sm backdrop-blur-xs sm:px-4">
         <div className="flex flex-wrap items-center justify-between gap-2">
-          {/* Left: Cover + Index */}
+          {/* Left: Brand + Index + Current Subject */}
           <div className="flex min-w-0 items-center gap-1.5 sm:gap-2">
             <button
               type="button"
               onClick={() => navigate("")}
-              className={`truncate rounded-lg px-2 py-1 font-marker text-lg font-bold transition sm:px-2.5 sm:text-2xl ${
+              className={`truncate rounded-md px-2 py-0.5 font-marker text-lg font-bold transition sm:text-xl ${
                 path === ""
-                  ? "bg-orange-200 text-slate-900"
-                  : "text-slate-800 hover:bg-orange-100 hover:text-blue-900"
+                  ? "bg-amber-100 text-stone-900"
+                  : "text-stone-800 hover:bg-stone-100 hover:text-blue-800"
               }`}
             >
               {BOOK_TITLE}
             </button>
 
-            <span
-              className="hidden text-stone-300 sm:inline"
-              aria-hidden="true"
-            >
+            <span className="text-stone-300" aria-hidden="true">
               /
             </span>
 
             <button
               type="button"
               onClick={() => navigate("index", "all")}
-              className={`shrink-0 rounded-lg px-2.5 py-1 font-hand text-sm font-bold transition sm:text-base ${
+              className={`shrink-0 rounded-md px-2 py-0.5 font-sans text-xs font-semibold transition sm:text-sm ${
                 path === "index"
                   ? "bg-blue-700 text-white"
-                  : "bg-stone-100 text-stone-700 hover:bg-orange-100 hover:text-blue-900"
+                  : "text-stone-600 hover:bg-stone-100 hover:text-stone-900"
               }`}
             >
               Index
             </button>
-          </div>
 
-          {/* Chapter quick-jump: full-width second row on phones, inline on md+ */}
-          <div
-            ref={jumpRef}
-            className="relative order-last w-full min-w-0 md:order-none md:w-auto md:flex-1 md:max-w-[19rem]"
-          >
-            <button
-              id="chapter-jump"
-              type="button"
-              aria-haspopup="listbox"
-              aria-expanded={jumpOpen}
-              onClick={() => setJumpOpen((o) => !o)}
-              className="flex w-full items-center justify-between gap-2 rounded-lg border border-sky-400/80 bg-white px-2.5 py-1.5 text-left font-hand text-sm font-bold text-slate-800 transition hover:border-blue-600 focus:border-blue-700 focus:outline-none sm:py-1 sm:text-base"
-            >
-              <span className="truncate">
-                {found
-                  ? `${found.chapter.partTitle ? `${found.chapter.partTitle} · ` : ""}${found.chapter.number !== null ? `${found.chapter.number}. ` : ""}${found.chapter.title}`
-                  : practice
-                    ? practice.title
-                    : path === "index"
-                      ? "Subject Index"
-                      : "Cover Page"}
-              </span>
-              <svg
-                viewBox="0 0 20 20"
-                fill="currentColor"
-                className={`h-4 w-4 shrink-0 text-slate-600 transition-transform ${jumpOpen ? "rotate-180" : ""}`}
-                aria-hidden="true"
-              >
-                <path
-                  fillRule="evenodd"
-                  d="M5.23 7.21a.75.75 0 011.06.02L10 11.168l3.71-3.938a.75.75 0 111.08 1.04l-4.25 4.5a.75.75 0 01-1.08 0l-4.25-4.5a.75.75 0 01.02-1.06z"
-                  clipRule="evenodd"
-                />
-              </svg>
-            </button>
-
-            {jumpOpen && (
-              <div
-                role="listbox"
-                aria-label="Jump to page"
-                className="absolute left-0 right-0 z-50 mt-1.5 max-h-[70vh] overflow-y-auto rounded-xl border border-stone-300 bg-[#fffdf7] py-1 shadow-xl"
-              >
+            {found && (
+              <>
+                <span
+                  className="hidden text-stone-300 sm:inline"
+                  aria-hidden="true"
+                >
+                  /
+                </span>
                 <button
                   type="button"
-                  role="option"
-                  aria-selected={path === ""}
-                  onClick={() => {
-                    navigate("");
-                    setJumpOpen(false);
-                  }}
-                  className={`flex w-full items-center justify-between px-3 py-1.5 text-left font-hand text-sm font-bold transition ${
-                    path === ""
-                      ? "bg-blue-700 text-white"
-                      : "text-slate-800 hover:bg-orange-100/80"
-                  }`}
+                  onClick={() => navigate("index", found.subject.id)}
+                  className="hidden shrink-0 rounded-md bg-amber-50 px-2 py-0.5 font-sans text-xs font-semibold text-amber-900 transition hover:bg-amber-100 sm:inline-flex"
+                  title={`View all ${found.subject.title} chapters`}
                 >
-                  <span>Cover Page</span>
+                  {found.chapter.partTitle ?? found.subject.title}
                 </button>
-                <button
-                  type="button"
-                  role="option"
-                  aria-selected={path === "index"}
-                  onClick={() => {
-                    navigate("index");
-                    setJumpOpen(false);
-                  }}
-                  className={`flex w-full items-center justify-between px-3 py-1.5 text-left font-hand text-sm font-bold transition ${
-                    path === "index"
-                      ? "bg-blue-700 text-white"
-                      : "text-slate-800 hover:bg-orange-100/80"
-                  }`}
-                >
-                  <span>Subject Index</span>
-                </button>
-
-                <div className="mt-1">
-                  <div className="sticky top-0 border-y border-stone-200 bg-amber-50 px-3 py-1 font-hand text-xs font-bold uppercase tracking-wider text-amber-900">
-                    Practice Sessions
-                  </div>
-                  {PRACTICE_SESSIONS.map((item) => {
-                    const active = path === item.path;
-                    return (
-                      <button
-                        key={item.path}
-                        type="button"
-                        role="option"
-                        aria-selected={active}
-                        onClick={() => {
-                          navigate(item.path);
-                          setJumpOpen(false);
-                        }}
-                        className={`flex w-full items-center justify-between gap-2 px-3 py-1.5 text-left font-hand text-sm transition ${
-                          active
-                            ? "bg-blue-700 font-bold text-white"
-                            : "text-slate-800 hover:bg-orange-100/80"
-                        }`}
-                      >
-                        <span className="truncate">{item.title}</span>
-                        {active && (
-                          <span className="shrink-0 text-xs" aria-hidden="true">
-                            ✓
-                          </span>
-                        )}
-                      </button>
-                    );
-                  })}
-                </div>
-
-                {subjects.map((subject) => (
-                  <div key={subject.id} className="mt-1">
-                    <div className="sticky top-0 border-y border-stone-200 bg-amber-50 px-3 py-1 font-hand text-xs font-bold uppercase tracking-wider text-amber-900">
-                      {subject.title}
-                    </div>
-                    {subject.chapters.map((ch) => {
-                      const active = path === ch.path;
-                      return (
-                        <button
-                          key={ch.path}
-                          type="button"
-                          role="option"
-                          aria-selected={active}
-                          onClick={() => {
-                            navigate(ch.path);
-                            setJumpOpen(false);
-                          }}
-                          className={`flex w-full items-center justify-between gap-2 px-3 py-1.5 text-left font-hand text-sm transition ${
-                            active
-                              ? "bg-blue-700 font-bold text-white"
-                              : "text-slate-800 hover:bg-orange-100/80"
-                          }`}
-                        >
-                          <span className="truncate">
-                            {ch.partTitle ? `${ch.partTitle} · ` : ""}
-                            {ch.number !== null ? `${ch.number}. ` : ""}
-                            {ch.title}
-                          </span>
-                          {active && (
-                            <span
-                              className="shrink-0 text-xs"
-                              aria-hidden="true"
-                            >
-                              ✓
-                            </span>
-                          )}
-                        </button>
-                      );
-                    })}
-                  </div>
-                ))}
-              </div>
+              </>
             )}
           </div>
 
-          {/* Right: Reveal/Recall Toggle (on chapter & practice pages) + Print Button */}
-          <div className="flex shrink-0 items-center gap-1.5 sm:gap-2">
+          {/* Center: Minimal Sheet Stepper + Command Search Trigger */}
+          <div className="order-last flex w-full min-w-0 items-center overflow-hidden rounded-lg border border-stone-300 bg-stone-50/75 md:order-none md:w-auto md:flex-1 md:max-w-[28rem]">
+            <button
+              type="button"
+              disabled={prevPath === null}
+              onClick={() => prevPath !== null && navigate(prevPath)}
+              title="Previous sheet (←)"
+              aria-label="Previous sheet"
+              className="inline-flex h-8 w-8 shrink-0 items-center justify-center border-r border-stone-200 font-sans text-base font-bold text-stone-600 transition hover:bg-white hover:text-blue-700 disabled:cursor-not-allowed disabled:opacity-30"
+            >
+              ‹
+            </button>
+
+            <button
+              id="chapter-jump"
+              type="button"
+              aria-haspopup="dialog"
+              aria-expanded={jumpOpen}
+              onClick={() => setJumpOpen(true)}
+              className="flex min-w-0 flex-1 items-center justify-between gap-2 px-3 py-1 text-left transition hover:bg-white focus:outline-none"
+            >
+              <span className="truncate font-hand text-sm font-bold text-stone-800 sm:text-[15px]">
+                {currentSheetLabel}
+              </span>
+              <span className="flex shrink-0 items-center gap-1.5 font-sans text-[11px] text-stone-400">
+                {position >= 0 && (
+                  <span className="tabular-nums font-semibold text-stone-500">
+                    {position + 1}/{sequence.length}
+                  </span>
+                )}
+                <kbd className="hidden rounded border border-stone-300/80 bg-white px-1 py-0.5 font-mono text-[10px] text-stone-500 sm:inline">
+                  /
+                </kbd>
+              </span>
+            </button>
+
+            <button
+              type="button"
+              disabled={nextPath === null}
+              onClick={() => nextPath !== null && navigate(nextPath)}
+              title="Next sheet (→)"
+              aria-label="Next sheet"
+              className="inline-flex h-8 w-8 shrink-0 items-center justify-center border-l border-stone-200 font-sans text-base font-bold text-stone-600 transition hover:bg-white hover:text-blue-700 disabled:cursor-not-allowed disabled:opacity-30"
+            >
+              ›
+            </button>
+          </div>
+
+          {/* Right: Random + Reveal/Recall + Print */}
+          <div className="flex shrink-0 items-center gap-1.5">
+            <button
+              type="button"
+              onClick={openRandomChapter}
+              title="Jump to a random chapter for active recall"
+              className="inline-flex h-8 items-center rounded-lg border border-stone-300 bg-white px-2.5 font-sans text-xs font-semibold text-stone-700 transition hover:border-amber-500 hover:bg-amber-50 hover:text-amber-900"
+            >
+              Random
+            </button>
+
             {(found || practice) && (
               <div
                 role="group"
                 aria-label="Study mode"
-                className="inline-flex overflow-hidden rounded-full border-2 border-slate-800 bg-white text-xs font-bold sm:text-base"
+                className="inline-flex h-8 overflow-hidden rounded-lg border border-stone-300 bg-white font-sans text-xs font-semibold"
               >
                 <button
                   type="button"
                   onClick={() => setMode("reveal")}
                   aria-pressed={mode === "reveal"}
-                  className={`px-2.5 py-1 transition sm:px-4 ${
+                  className={`px-2.5 transition sm:px-3 ${
                     mode === "reveal"
                       ? "bg-blue-700 text-white"
-                      : "text-stone-700 hover:bg-blue-50 hover:text-blue-900"
+                      : "text-stone-600 hover:bg-stone-100"
                   }`}
                 >
                   Reveal
@@ -390,10 +420,10 @@ export default function Notebook() {
                   type="button"
                   onClick={() => setMode("recall")}
                   aria-pressed={mode === "recall"}
-                  className={`px-2.5 py-1 transition sm:px-4 ${
+                  className={`px-2.5 transition sm:px-3 ${
                     mode === "recall"
                       ? "bg-red-600 text-white"
-                      : "text-stone-700 hover:bg-red-50 hover:text-red-800"
+                      : "text-stone-600 hover:bg-stone-100"
                   }`}
                 >
                   Recall
@@ -405,12 +435,25 @@ export default function Notebook() {
               type="button"
               onClick={() => window.print()}
               title="Print current sheet (A4)"
-              className="inline-flex items-center gap-1.5 rounded-full border-2 border-slate-900 bg-white px-2.5 py-1 font-hand text-xs font-bold text-stone-800 transition hover:bg-slate-900 hover:text-white sm:px-3.5 sm:text-base"
+              className="inline-flex h-8 items-center rounded-lg border border-stone-300 bg-white px-2.5 font-sans text-xs font-semibold text-stone-700 transition hover:border-stone-500 hover:bg-stone-900 hover:text-white"
             >
-              <span>Print</span>
+              Print
             </button>
           </div>
         </div>
+
+        {/* Hairline progress indicator flush at bottom of header */}
+        {position >= 0 && (
+          <div
+            className="pointer-events-none absolute inset-x-0 bottom-0 h-[2px] bg-stone-200/70"
+            aria-hidden="true"
+          >
+            <div
+              className="h-full bg-amber-500 transition-[width] duration-300"
+              style={{ width: `${progressPct}%` }}
+            />
+          </div>
+        )}
 
         {/* Recall progress & controls bar (shown on chapters when Recall is active) */}
         {found && mode === "recall" && (
@@ -490,6 +533,8 @@ export default function Notebook() {
                 className="h-[calc(100dvh-10rem)] min-h-[620px] w-full rounded-xl border border-stone-200 bg-white"
               />
             </section>
+          ) : isArticleGame ? (
+            <ArticleGame />
           ) : path === "index" ? (
             <IndexSheet />
           ) : (
@@ -553,6 +598,143 @@ export default function Notebook() {
           </span>
         </button>
       </nav>
+
+      {/* Command Palette Quick-Jump Modal (/ or Cmd+K) */}
+      {jumpOpen && (
+        <div
+          className="no-print fixed inset-0 z-50 flex items-start justify-center bg-stone-900/25 px-3 pt-[10vh] backdrop-blur-[1.5px]"
+          onMouseDown={(e) => {
+            if (e.target === e.currentTarget) setJumpOpen(false);
+          }}
+        >
+          <div
+            role="dialog"
+            aria-modal="true"
+            aria-label="Quick jump to chapter"
+            className="flex max-h-[72vh] w-full max-w-xl flex-col overflow-hidden rounded-xl border border-stone-300 bg-[#fffdf7] shadow-2xl"
+          >
+            <div className="flex items-center gap-2 border-b border-stone-200 bg-white px-3.5 py-2.5">
+              <span
+                className="font-sans text-sm text-stone-400"
+                aria-hidden="true"
+              >
+                🔍
+              </span>
+              <input
+                ref={jumpInputRef}
+                type="search"
+                value={jumpQuery}
+                onChange={(e) => {
+                  setJumpQuery(e.target.value);
+                  setActiveJumpIdx(0);
+                }}
+                onKeyDown={(e) => {
+                  if (e.key === "ArrowDown") {
+                    e.preventDefault();
+                    if (jumpItems.length > 0) {
+                      setActiveJumpIdx((i) => (i + 1) % jumpItems.length);
+                    }
+                  } else if (e.key === "ArrowUp") {
+                    e.preventDefault();
+                    if (jumpItems.length > 0) {
+                      setActiveJumpIdx(
+                        (i) => (i - 1 + jumpItems.length) % jumpItems.length,
+                      );
+                    }
+                  } else if (e.key === "Enter") {
+                    e.preventDefault();
+                    const picked = jumpItems[clampedJumpIdx];
+                    if (picked) {
+                      navigate(picked.path);
+                      setJumpOpen(false);
+                    }
+                  }
+                }}
+                placeholder="Jump to chapter, topic, or lab (e.g. Chola, GST, 356)..."
+                className="w-full bg-transparent font-sans text-sm text-stone-900 placeholder:text-stone-400 focus:outline-none"
+              />
+              <kbd className="shrink-0 rounded border border-stone-200 bg-stone-50 px-1.5 py-0.5 font-mono text-[10px] text-stone-500">
+                ESC
+              </kbd>
+            </div>
+
+            <div
+              role="listbox"
+              aria-label="Matching chapters"
+              className="overflow-y-auto p-1.5"
+            >
+              {jumpItems.length === 0 ? (
+                <p className="px-3 py-6 text-center font-sans text-sm text-stone-500">
+                  No matching chapters found.
+                </p>
+              ) : (
+                jumpItems.map((item, idx) => {
+                  const isHighlighted = idx === clampedJumpIdx;
+                  const isCurrent = path === item.path;
+                  return (
+                    <button
+                      key={`${item.group}-${item.path}`}
+                      ref={(el) => {
+                        jumpItemRefs.current[idx] = el;
+                      }}
+                      type="button"
+                      role="option"
+                      aria-selected={isHighlighted}
+                      onMouseEnter={() => setActiveJumpIdx(idx)}
+                      onClick={() => {
+                        navigate(item.path);
+                        setJumpOpen(false);
+                      }}
+                      className={`flex w-full items-center justify-between gap-3 rounded-lg px-3 py-2 text-left transition ${
+                        isHighlighted
+                          ? "bg-blue-700 text-white"
+                          : "text-stone-800 hover:bg-stone-100"
+                      }`}
+                    >
+                      <span className="min-w-0 truncate font-hand text-[15px] font-bold">
+                        {item.label}
+                      </span>
+                      <span className="flex shrink-0 items-center gap-1.5 font-sans text-[11px]">
+                        <span
+                          className={`rounded px-1.5 py-0.5 font-medium ${
+                            isHighlighted
+                              ? "bg-blue-600 text-blue-50"
+                              : "bg-stone-100 text-stone-500"
+                          }`}
+                        >
+                          {item.group}
+                        </span>
+                        {isCurrent && (
+                          <span aria-hidden="true" className="font-bold">
+                            ✓
+                          </span>
+                        )}
+                      </span>
+                    </button>
+                  );
+                })
+              )}
+            </div>
+
+            <div className="flex items-center justify-between border-t border-stone-200 bg-stone-50/80 px-3.5 py-1.5 font-sans text-[11px] text-stone-500">
+              <span>
+                <kbd className="rounded border border-stone-300 bg-white px-1">
+                  ↑
+                </kbd>{" "}
+                <kbd className="rounded border border-stone-300 bg-white px-1">
+                  ↓
+                </kbd>{" "}
+                navigate ·{" "}
+                <kbd className="rounded border border-stone-300 bg-white px-1">
+                  Enter
+                </kbd>{" "}
+                open
+              </span>
+              <span>{jumpItems.length} results</span>
+            </div>
+          </div>
+        </div>
+      )}
     </div>
   );
 }
