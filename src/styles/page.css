@@ -409,7 +409,7 @@
 /* Revealed answer: crisp ink over saffron highlighter. Weight is unchanged,
    so the text does not shift when it appears. */
 .page.recall .tap-unit.revealed {
-  filter: blur(0);
+  filter: none;
   background-color: var(--hl);
   background-image: none;
   border-bottom: 1px solid transparent;

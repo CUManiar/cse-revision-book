@@ -111,7 +111,11 @@ export default function ChapterSheet({
   }, [bulkAction.seq, bulkAction.revealAll]);
 
   const onClickPage = (e: MouseEvent<HTMLDivElement>) => {
-    const target = e.target as HTMLElement;
+    const rawTarget = e.target as Node | null;
+    const target =
+      rawTarget instanceof Element ? rawTarget : rawTarget?.parentElement;
+    if (!target) return;
+
     const jump = target.closest<HTMLAnchorElement>('a[href^="#"]');
     if (jump && pageRef.current?.contains(jump)) {
       e.preventDefault();
@@ -124,17 +128,20 @@ export default function ChapterSheet({
       destination?.scrollIntoView({ block: "start", behavior: "auto" });
       return;
     }
-    const sel = window.getSelection();
-    if (sel && sel.toString().trim().length > 0) return;
     if (target.closest("a, button, input, select, summary")) return;
+
+    const sel = window.getSelection();
+    const hasSelection = Boolean(sel && sel.toString().trim().length > 0);
 
     if (recall) {
       const unit = target.closest(".tap-unit");
       if (unit) {
+        if (hasSelection && unit.classList.contains("revealed")) return;
         unit.classList.toggle("revealed");
         syncStats();
         return;
       }
+      if (hasSelection) return;
       const line = target.closest(
         ".note-item, .strip-item, .card-line, .table-cell",
       );
@@ -150,6 +157,8 @@ export default function ChapterSheet({
       }
       return;
     }
+
+    if (hasSelection) return;
 
     // In Reveal mode, clicking a bullet/card/strip line toggles a personal study highlight
     const line = target.closest(".note-item, .strip-item, .card-line");
