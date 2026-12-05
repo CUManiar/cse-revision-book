@@ -78,12 +78,18 @@
   .page .comparison table {
     min-width: 0 !important;
     font-size: 9px;
+    break-inside: auto !important;
   }
   .table-scroll {
-    overflow: visible;
+    overflow: visible !important;
+    overflow-x: visible !important;
+    overflow-y: visible !important;
   }
   .comparison th,
   .comparison td {
     padding: 3px 4px;
+  }
+  .comparison tr {
+    break-inside: avoid !important;
   }
 }
