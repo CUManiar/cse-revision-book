@@ -93,35 +93,35 @@
   cursor: default;
 }
 .ex-options button.ex-right {
-  border-color: var(--saffron-deep);
-  background: var(--hl-soft);
-  color: var(--ink);
+  border-color: #15803d;
+  background: #dcfce7;
+  color: #14532d;
   font-weight: 700;
 }
 .ex-options button.ex-wrong {
-  border-color: #c43a3a;
-  background: #fbe1da;
-  color: #972222;
+  border-color: #b91c1c;
+  background: #fee2e2;
+  color: #991b1b;
 }
 .ex-options button.ex-mute {
   opacity: 0.55;
 }
 .ex-feedback {
   margin-top: 11px;
-  border-left: 3px solid var(--saffron);
-  background: var(--hl-soft);
+  border-left: 3px solid #15803d;
+  background: #f0fdf4;
   padding: 10px 12px;
 }
 .ex-feedback.ex-bad {
-  border-left-color: #c43a3a;
-  background: #fdf0ea;
+  border-left-color: #b91c1c;
+  background: #fef2f2;
 }
 .ex-feedback strong {
   display: block;
-  color: var(--saffron-deep);
+  color: #15803d;
 }
 .ex-feedback.ex-bad strong {
-  color: #8f2020;
+  color: #991b1b;
 }
 .ex-feedback p {
   margin: 4px 0 9px;
