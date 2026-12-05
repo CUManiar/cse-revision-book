@@ -198,17 +198,28 @@ export default function ChapterSheet({
       {mapMount &&
         prepared.mapSites.length > 0 &&
         createPortal(
-          <SiteMap sites={prepared.mapSites} options={prepared.mapOptions} />,
+          <SiteMap
+            key={chapter.path}
+            sites={prepared.mapSites}
+            options={prepared.mapOptions}
+          />,
           mapMount,
         )}
       {quizMount &&
         prepared.exercises.length > 0 &&
-        createPortal(<ChapterQuiz items={prepared.exercises} />, quizMount)}
+        createPortal(
+          <ChapterQuiz key={chapter.path} items={prepared.exercises} />,
+          quizMount,
+        )}
       {prepared.timelines.map((tl) => {
         const target = timelineMounts[tl.id];
         return target
           ? createPortal(
-              <Timeline key={tl.id} items={tl.items} recall={recall} />,
+              <Timeline
+                key={`${chapter.path}-${tl.id}`}
+                items={tl.items}
+                recall={recall}
+              />,
               target,
             )
           : null;
@@ -216,13 +227,19 @@ export default function ChapterSheet({
       {prepared.matchers.map((m) => {
         const target = matcherMounts[m.id];
         return target
-          ? createPortal(<MatchPairs key={m.id} items={m.items} />, target)
+          ? createPortal(
+              <MatchPairs key={`${chapter.path}-${m.id}`} items={m.items} />,
+              target,
+            )
           : null;
       })}
       {prepared.traps.map((t) => {
         const target = trapMounts[t.id];
         return target
-          ? createPortal(<TrapDrill key={t.id} items={t.items} />, target)
+          ? createPortal(
+              <TrapDrill key={`${chapter.path}-${t.id}`} items={t.items} />,
+              target,
+            )
           : null;
       })}
     </SheetFrame>
