@@ -646,3 +646,251 @@ export const ARTICLES_DATA: ArticleCard[] = [
     hook: "Part XX; limited by Basic Structure (1973)",
   },
 ];
+
+export type PartCard = {
+  part: string;
+  provision: string;
+  articles: string;
+  hook: string;
+};
+
+export const PARTS_DATA: PartCard[] = [
+  {
+    part: "Part I",
+    provision: "The Union and its Territory",
+    articles: "Art 1–4",
+    hook: "Art 1: India, that is Bharat; Art 3: new States by simple majority",
+  },
+  {
+    part: "Part II",
+    provision: "Citizenship",
+    articles: "Art 5–11",
+    hook: "Single citizenship; Art 11 empowers Parliament (Citizenship Act 1955)",
+  },
+  {
+    part: "Part III",
+    provision: "Fundamental Rights",
+    articles: "Art 12–35",
+    hook: "Magna Carta of India; justiciable; borrowed from USA",
+  },
+  {
+    part: "Part IV",
+    provision: "Directive Principles of State Policy (DPSP)",
+    articles: "Art 36–51",
+    hook: "Non-justiciable; borrowed from Ireland; Ambedkar's 'novel feature'",
+  },
+  {
+    part: "Part IVA",
+    provision: "Fundamental Duties",
+    articles: "Art 51A",
+    hook: "Added by 42nd Amdt 1976 (Swaran Singh Committee); 11th duty by 86th Amdt",
+  },
+  {
+    part: "Part V",
+    provision: "The Union (Executive, Parliament, SC & CAG)",
+    articles: "Art 52–151",
+    hook: "President, PM/CoM, Parliament, Supreme Court (124–147), CAG (148–151)",
+  },
+  {
+    part: "Part VI",
+    provision: "The States (Governor, Legislature, HC & Subordinate Courts)",
+    articles: "Art 152–237",
+    hook: "Mirrors Part V at state level; High Courts (214–231)",
+  },
+  {
+    part: "Part VII",
+    provision: "States in Part B of First Schedule (Repealed)",
+    articles: "Art 238 (Repealed)",
+    hook: "Only repealed Part — omitted by 7th Constitutional Amendment Act, 1956",
+  },
+  {
+    part: "Part VIII",
+    provision: "The Union Territories",
+    articles: "Art 239–242",
+    hook: "Art 239AA: Special status for Delhi (69th Amdt 1991)",
+  },
+  {
+    part: "Part IX",
+    provision: "The Panchayats",
+    articles: "Art 243–243O",
+    hook: "Added by 73rd Amdt 1992; paired with 11th Schedule (29 subjects)",
+  },
+  {
+    part: "Part IXA",
+    provision: "The Municipalities",
+    articles: "Art 243P–243ZG",
+    hook: "Added by 74th Amdt 1992; paired with 12th Schedule (18 subjects)",
+  },
+  {
+    part: "Part IXB",
+    provision: "The Co-operative Societies",
+    articles: "Art 243ZH–243ZT",
+    hook: "Added by 97th Amdt 2011; Rajendra N. Shah (2021) struck down state part",
+  },
+  {
+    part: "Part X",
+    provision: "The Scheduled and Tribal Areas",
+    articles: "Art 244–244A",
+    hook: "Links to 5th Schedule (Scheduled Areas) & 6th Schedule (AMTM)",
+  },
+  {
+    part: "Part XI",
+    provision: "Relations between the Union and the States",
+    articles: "Art 245–263",
+    hook: "Legislative (245–255) + Administrative (256–263, incl. Inter-State Council)",
+  },
+  {
+    part: "Part XII",
+    provision: "Finance, Property, Contracts and Suits",
+    articles: "Art 264–300A",
+    hook: "Finance Commission (280), GST Council (279A), Right to Property (300A)",
+  },
+  {
+    part: "Part XIII",
+    provision: "Trade, Commerce and Intercourse within India",
+    articles: "Art 301–307",
+    hook: "Art 301: freedom of trade throughout India (inspired by Australia)",
+  },
+  {
+    part: "Part XIV",
+    provision: "Services under the Union and the States",
+    articles: "Art 308–323",
+    hook: "All-India Services (Art 312) + UPSC/SPSC (Art 315–323)",
+  },
+  {
+    part: "Part XIVA",
+    provision: "Tribunals",
+    articles: "Art 323A–323B",
+    hook: "Added by 42nd Amdt 1976; 323A (Admin, Parliament only) vs 323B (Other)",
+  },
+  {
+    part: "Part XV",
+    provision: "Elections",
+    articles: "Art 324–329A",
+    hook: "Election Commission (324) + Adult Suffrage (326, 61st Amdt: 21 → 18)",
+  },
+  {
+    part: "Part XVI",
+    provision: "Special Provisions relating to Certain Classes",
+    articles: "Art 330–342A",
+    hook: "SC/ST reservation in LS/Assemblies, NCSC (338), NCST (338A), NCBC (338B)",
+  },
+  {
+    part: "Part XVII",
+    provision: "Official Language",
+    articles: "Art 343–351",
+    hook: "Union language (343), SC/HC language (348), Linguistic Minorities (350B)",
+  },
+  {
+    part: "Part XVIII",
+    provision: "Emergency Provisions",
+    articles: "Art 352–360",
+    hook: "National (352), President's Rule (356), Financial (360)",
+  },
+  {
+    part: "Part XIX",
+    provision: "Miscellaneous",
+    articles: "Art 361–367",
+    hook: "Art 361: Protection of President and Governors",
+  },
+  {
+    part: "Part XX",
+    provision: "Amendment of the Constitution",
+    articles: "Art 368",
+    hook: "Single-article Part; borrowed from South Africa",
+  },
+  {
+    part: "Part XXI",
+    provision: "Temporary, Transitional and Special Provisions",
+    articles: "Art 369–392",
+    hook: "Art 370 (J&K), Art 371–371J (special provisions for 12 states)",
+  },
+  {
+    part: "Part XXII",
+    provision: "Short title, commencement, authoritative Hindi text & repeals",
+    articles: "Art 393–395",
+    hook: "Art 394: 16 articles came into force on 26 Nov 1949",
+  },
+];
+
+export type ScheduleCard = {
+  schedule: string;
+  provision: string;
+  details: string;
+  hook: string;
+};
+
+export const SCHEDULES_DATA: ScheduleCard[] = [
+  {
+    schedule: "1st Schedule",
+    provision: "Names of States & Union Territories and their territorial extent",
+    details: "Art 1 & Art 4",
+    hook: "TEARS OF OLD PM — T (Territories): amended whenever a State/UT changes",
+  },
+  {
+    schedule: "2nd Schedule",
+    provision: "Emoluments, allowances and privileges of constitutional dignitaries",
+    details: "President, Governors, Speakers/Chairmen, SC/HC Judges, CAG",
+    hook: "TEARS OF OLD PM — E (Emoluments); excludes PM, MPs & UPSC Chairman",
+  },
+  {
+    schedule: "3rd Schedule",
+    provision: "Forms of Oaths or Affirmations",
+    details: "Ministers, MPs/MLAs, SC/HC Judges, CAG",
+    hook: "TEARS OF OLD PM — A (Affirmations); excludes President (60), VP (69), Governor (159)",
+  },
+  {
+    schedule: "4th Schedule",
+    provision: "Allocation of seats in the Rajya Sabha to States and UTs",
+    details: "Art 4(1) & Art 80(2)",
+    hook: "TEARS OF OLD PM — R (Rajya Sabha); based on population, not equal like US Senate",
+  },
+  {
+    schedule: "5th Schedule",
+    provision: "Administration and control of Scheduled Areas and Scheduled Tribes",
+    details: "Art 244(1) — 10 States (non-AMTM); Tribes Advisory Council",
+    hook: "TEARS OF OLD PM — S (Scheduled Areas); Governor reports to President",
+  },
+  {
+    schedule: "6th Schedule",
+    provision: "Administration of Tribal Areas in Assam, Meghalaya, Tripura & Mizoram",
+    details: "Art 244(2) & 275(1) — Autonomous District Councils",
+    hook: "TEARS OF OLD PM — O (Other Tribal Areas); Hook: 'AMTM' (no Manipur/Nagaland!)",
+  },
+  {
+    schedule: "7th Schedule",
+    provision: "Division of powers: Union, State and Concurrent Lists",
+    details: "Art 246 — Union (98), State (59), Concurrent (52)",
+    hook: "TEARS OF OLD PM — F (Federal Lists); residuary powers with Centre (Art 248)",
+  },
+  {
+    schedule: "8th Schedule",
+    provision: "Languages recognized by the Constitution (22 languages)",
+    details: "Originally 14; added by 21st (Sindhi), 71st (KMN), 92nd (BDMS) Amdts",
+    hook: "TEARS OF OLD PM — O (Official Languages); English is NOT in 8th Schedule",
+  },
+  {
+    schedule: "9th Schedule",
+    provision: "Acts & Regulations protected from judicial review (land reforms)",
+    details: "Added by 1st Amendment Act, 1951 (Art 31B)",
+    hook: "TEARS OF OLD PM — L (Land Reforms); I.R. Coelho (2007): open to review post-1973",
+  },
+  {
+    schedule: "10th Schedule",
+    provision: "Disqualification on ground of defection (Anti-Defection Law)",
+    details: "Added by 52nd Amendment Act, 1985; Presiding Officer decides",
+    hook: "TEARS OF OLD PM — D (Defection); 91st Amdt (2003) deleted 1/3rd split rule",
+  },
+  {
+    schedule: "11th Schedule",
+    provision: "Powers, authority and responsibilities of Panchayats (29 matters)",
+    details: "Added by 73rd Amendment Act, 1992 (Art 243G)",
+    hook: "TEARS OF OLD PM — P (Panchayats); Part IX",
+  },
+  {
+    schedule: "12th Schedule",
+    provision: "Powers, authority and responsibilities of Municipalities (18 matters)",
+    details: "Added by 74th Amendment Act, 1992 (Art 243W)",
+    hook: "TEARS OF OLD PM — M (Municipalities); Part IXA",
+  },
+];

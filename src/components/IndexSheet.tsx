@@ -230,7 +230,9 @@ export default function IndexSheet() {
               </div>
               {subject.id === "polity" &&
                 (!normalizedQuery ||
-                  "constitution article game".includes(normalizedQuery)) && (
+                  "constitution articles parts schedules game".includes(
+                    normalizedQuery,
+                  )) && (
                   <div className="idx-group">
                     <ul>
                       <li>
@@ -241,7 +243,7 @@ export default function IndexSheet() {
                         >
                           <span className="idx-no">★</span>
                           <span className="idx-title">
-                            Constitution Article Game
+                            Articles, Parts &amp; Schedules Game
                           </span>
                           <span className="idx-badges">
                             <span className="idx-badge idx-badge-quiz">

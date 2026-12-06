@@ -139,7 +139,7 @@ export default function Notebook() {
     } else if (practice) {
       document.title = `${practice.title} · CSE Revision Book`;
     } else if (isArticleGame) {
-      document.title = "Constitution Article Game · CSE Revision Book";
+      document.title = "Articles, Parts & Schedules Game · CSE Revision Book";
     } else if (path === "index") {
       document.title = "Index · CSE Revision Book";
     } else {
@@ -220,11 +220,11 @@ export default function Notebook() {
   }
   if (
     !normalizedJump ||
-    "constitution article game polity".includes(normalizedJump)
+    "constitution articles parts schedules game polity".includes(normalizedJump)
   ) {
     jumpItems.push({
       path: "polity/article-game",
-      label: "★ Constitution Article Game",
+      label: "★ Articles, Parts & Schedules Game",
       group: "Polity",
       badge: "Game",
     });
@@ -272,7 +272,7 @@ export default function Notebook() {
     : practice
       ? practice.title
       : isArticleGame
-        ? "Constitution Article Game"
+        ? "Articles, Parts & Schedules Game"
         : path === "index"
           ? "Subject & Chapter Index"
           : "Cover Page";
