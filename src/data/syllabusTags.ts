@@ -86,6 +86,12 @@ export const SYLLABUS_TAGS: Record<string, SyllabusTag> = {
     short: "Geo · India",
     paper: "Prelims GS-I",
   },
+  "gs1-science": {
+    id: "gs1-science",
+    label: "GS-I · General Science & Technology",
+    short: "Science & Tech",
+    paper: "Prelims GS-I",
+  },
   "mains-sociology": {
     id: "mains-sociology",
     label: "Mains · Sociology Paper I",
@@ -129,6 +135,10 @@ export function getChapterSyllabusTag(chapter: Chapter): SyllabusTag {
   if (chapter.subjectId === "geography") {
     if (n <= 3) return SYLLABUS_TAGS["gs1-geography-physical"];
     return SYLLABUS_TAGS["gs1-geography-indian"];
+  }
+
+  if (chapter.subjectId === "science-and-tech") {
+    return SYLLABUS_TAGS["gs1-science"];
   }
 
   return SYLLABUS_TAGS["mains-sociology"];
