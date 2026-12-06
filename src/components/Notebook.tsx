@@ -21,9 +21,52 @@ import IndexSheet from "./IndexSheet";
  * - Responsive sheet container (Cover, Index, or single-sheet Chapter)
  * - Independent left/right edge-hover navigation + bottom page navigation
  */
+type ReadingFont = "hand" | "sans" | "serif";
+type TextSize = "normal" | "large";
+const FONT_STORAGE_KEY = "cse-notes:font";
+const TEXT_SIZE_STORAGE_KEY = "cse-notes:text-size";
+
 export default function Notebook() {
   const rawPath = useRoutePath();
   const [mode, setMode] = useState<"reveal" | "recall">("reveal");
+  const [font, setFont] = useState<ReadingFont>(() => {
+    try {
+      const saved = localStorage.getItem(FONT_STORAGE_KEY);
+      if (saved === "hand" || saved === "sans" || saved === "serif") {
+        return saved;
+      }
+    } catch {
+      // Ignore storage access failures
+    }
+    return "hand";
+  });
+  const [textSize, setTextSize] = useState<TextSize>(() => {
+    try {
+      const saved = localStorage.getItem(TEXT_SIZE_STORAGE_KEY);
+      if (saved === "normal" || saved === "large") return saved;
+    } catch {
+      // Ignore storage access failures
+    }
+    return "normal";
+  });
+
+  useEffect(() => {
+    document.documentElement.dataset.font = font;
+    try {
+      localStorage.setItem(FONT_STORAGE_KEY, font);
+    } catch {
+      // Ignore storage access failures
+    }
+  }, [font]);
+
+  useEffect(() => {
+    document.documentElement.dataset.textSize = textSize;
+    try {
+      localStorage.setItem(TEXT_SIZE_STORAGE_KEY, textSize);
+    } catch {
+      // Ignore storage access failures
+    }
+  }, [textSize]);
   const [bulkAction, setBulkAction] = useState({ seq: 0, revealAll: false });
   const [stats, setStats] = useState<RecallStats>({ revealed: 0, total: 0 });
   const [jumpOpen, setJumpOpen] = useState(false);
@@ -139,7 +182,7 @@ export default function Notebook() {
     } else if (practice) {
       document.title = `${practice.title} · CSE Revision Book`;
     } else if (isArticleGame) {
-      document.title = "Constitution Article Game · CSE Revision Book";
+      document.title = "Articles, Parts & Schedules Game · CSE Revision Book";
     } else if (path === "index") {
       document.title = "Index · CSE Revision Book";
     } else {
@@ -220,11 +263,11 @@ export default function Notebook() {
   }
   if (
     !normalizedJump ||
-    "constitution article game polity".includes(normalizedJump)
+    "constitution articles parts schedules game polity".includes(normalizedJump)
   ) {
     jumpItems.push({
       path: "polity/article-game",
-      label: "★ Constitution Article Game",
+      label: "★ Articles, Parts & Schedules Game",
       group: "Polity",
       badge: "Game",
     });
@@ -272,7 +315,7 @@ export default function Notebook() {
     : practice
       ? practice.title
       : isArticleGame
-        ? "Constitution Article Game"
+        ? "Articles, Parts & Schedules Game"
         : path === "index"
           ? "Subject & Chapter Index"
           : "Cover Page";
@@ -387,8 +430,40 @@ export default function Notebook() {
             </button>
           </div>
 
-          {/* Right: Random + Reveal/Recall + Print */}
+          {/* Right: Reading Tools & Operations */}
           <div className="flex shrink-0 items-center gap-1.5">
+            <select
+              aria-label="Reading font"
+              value={font}
+              onChange={(e) => setFont(e.target.value as ReadingFont)}
+              title="Reading font"
+              className="h-8 rounded-lg border border-stone-300 bg-white px-2 font-sans text-xs font-semibold text-stone-700 transition hover:border-stone-400 focus-visible:outline-2 focus-visible:outline-blue-700"
+            >
+              <option value="hand">Hand</option>
+              <option value="sans">Sans</option>
+              <option value="serif">Serif</option>
+            </select>
+
+            <button
+              type="button"
+              onClick={() =>
+                setTextSize((s) => (s === "normal" ? "large" : "normal"))
+              }
+              aria-pressed={textSize === "large"}
+              title={
+                textSize === "large"
+                  ? "Switch to normal text size"
+                  : "Switch to larger text size"
+              }
+              className={`inline-flex h-8 items-center rounded-lg border px-2 font-sans text-xs font-bold transition ${
+                textSize === "large"
+                  ? "border-stone-800 bg-stone-800 text-white"
+                  : "border-stone-300 bg-white text-stone-700 hover:border-stone-400 hover:bg-stone-100"
+              }`}
+            >
+              A+
+            </button>
+
             <button
               type="button"
               onClick={openRandomChapter}

@@ -51,7 +51,7 @@
 
 .cover-title {
   margin: 0;
-  font-family: "Kalam", "Comic Sans MS", cursive;
+  font-family: var(--font-body);
   font-size: clamp(2.2rem, 5vw, 3.6rem);
   font-weight: 700;
   line-height: 1.05;
@@ -97,7 +97,7 @@
 }
 
 .cover-stat b {
-  font-family: "Kalam", cursive;
+  font-family: var(--font-body);
   font-size: 1.35rem;
   line-height: 1.1;
   color: var(--blue);
@@ -227,7 +227,7 @@
 }
 
 .cover-card-title {
-  font-family: "Kalam", cursive;
+  font-family: var(--font-body);
   font-size: 1.25rem;
   font-weight: 700;
   color: var(--ink);

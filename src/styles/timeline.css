@@ -101,7 +101,7 @@
 }
 
 .tl-step-count {
-  font-family: "Caveat", "Kalam", cursive;
+  font-family: var(--font-display);
   font-size: 1.15rem;
   font-weight: 700;
   color: #a3282b;
@@ -212,7 +212,7 @@
 }
 
 .tl-node-date {
-  font-family: "Caveat", "Kalam", cursive;
+  font-family: var(--font-display);
   font-size: 1.05rem;
   font-weight: 700;
   line-height: 1.15;
@@ -254,7 +254,7 @@
 }
 
 .tl-card-date {
-  font-family: "Caveat", "Kalam", cursive;
+  font-family: var(--font-display);
   font-size: 1.3rem;
   font-weight: 700;
   color: var(--red);

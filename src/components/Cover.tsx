@@ -199,7 +199,7 @@ export default function Cover() {
               className="cover-lab-pill is-featured"
               onClick={() => navigate("polity/article-game")}
             >
-              ★ Constitution Article Game
+              ★ Articles, Parts &amp; Schedules Game
             </button>
             {PRACTICE_SESSIONS.map((item) => (
               <button
