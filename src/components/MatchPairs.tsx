@@ -80,9 +80,9 @@ export default function MatchPairs({ items }: { items: MatchPairItem[] }) {
       const rRect = rightEl.getBoundingClientRect();
       lines.push({
         idx,
-        x1: lRect.right - gridRect.left,
+        x1: lRect.right - gridRect.left + 2,
         y1: lRect.top + lRect.height / 2 - gridRect.top,
-        x2: rRect.left - gridRect.left - 2,
+        x2: rRect.left - gridRect.left - 6,
         y2: rRect.top + rRect.height / 2 - gridRect.top,
         isLatest: idx === lastMatchedIdx,
       });
@@ -167,39 +167,51 @@ export default function MatchPairs({ items }: { items: MatchPairItem[] }) {
               <marker
                 id={`${arrowId}-active`}
                 viewBox="0 0 10 10"
-                refX="8"
+                refX="6"
                 refY="5"
                 markerWidth="6"
                 markerHeight="6"
-                orient="auto-start-reverse"
+                orient="0"
               >
                 <path d="M 0 1.5 L 9 5 L 0 8.5 z" fill="#15803d" />
               </marker>
               <marker
                 id={`${arrowId}-dim`}
                 viewBox="0 0 10 10"
-                refX="8"
+                refX="6"
                 refY="5"
                 markerWidth="5"
                 markerHeight="5"
-                orient="auto-start-reverse"
+                orient="0"
               >
                 <path d="M 0 1.5 L 9 5 L 0 8.5 z" fill="#15803d" opacity="0.45" />
               </marker>
             </defs>
             {arrows.map((line) => {
-              const midX = (line.x1 + line.x2) / 2;
-              const d = `M ${line.x1} ${line.y1} C ${midX} ${line.y1}, ${midX} ${line.y2}, ${line.x2} ${line.y2}`;
+              const span = line.x2 - line.x1;
+              const laneOffset = ((line.idx % 4) - 1.5) * 4;
+              const c1x = line.x1 + span * 0.45 + laneOffset;
+              const c2x = line.x2 - span * 0.45 + laneOffset;
+              const d = `M ${line.x1} ${line.y1} C ${c1x} ${line.y1}, ${c2x} ${line.y2}, ${line.x2} ${line.y2}`;
               return (
-                <path
-                  key={line.idx}
-                  d={d}
-                  fill="none"
-                  stroke="#15803d"
-                  strokeWidth={line.isLatest ? 2.25 : 1.4}
-                  strokeOpacity={line.isLatest ? 0.95 : 0.35}
-                  markerEnd={`url(#${arrowId}-${line.isLatest ? "active" : "dim"})`}
-                />
+                <g key={line.idx}>
+                  <circle
+                    cx={line.x1}
+                    cy={line.y1}
+                    r={line.isLatest ? 2.8 : 2}
+                    fill="#15803d"
+                    fillOpacity={line.isLatest ? 0.95 : 0.4}
+                  />
+                  <path
+                    d={d}
+                    fill="none"
+                    stroke="#15803d"
+                    strokeLinecap="round"
+                    strokeWidth={line.isLatest ? 2.25 : 1.4}
+                    strokeOpacity={line.isLatest ? 0.95 : 0.35}
+                    markerEnd={`url(#${arrowId}-${line.isLatest ? "active" : "dim"})`}
+                  />
+                </g>
               );
             })}
           </svg>

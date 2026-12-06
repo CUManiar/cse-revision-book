@@ -38,13 +38,13 @@ html[data-font="serif"] {
 /* App shell, ruled notebook paper, edge-hover drawers, selection & print.
    Palette: black ink · blue pen · red margin/accents · orange highlighter. */
 
-/* ---------- Text selection: orange highlighter + black ink ---------- */
+/* ---------- Text selection: bright yellow highlighter + black ink ---------- */
 ::selection {
-  background-color: var(--hl);
+  background-color: #fde047;
   color: var(--ink);
 }
 ::-moz-selection {
-  background-color: var(--hl);
+  background-color: #fde047;
   color: var(--ink);
 }
 
