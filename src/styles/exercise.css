@@ -28,7 +28,7 @@
   margin-bottom: 6px;
 }
 .ex-count {
-  font-family: "Caveat", "Kalam", cursive;
+  font-family: var(--font-display);
   font-size: 1.3rem;
   font-weight: 700;
   color: #9d2424;
@@ -154,12 +154,12 @@
 }
 .ex-kicker {
   margin: 0;
-  font-family: "Caveat", "Kalam", cursive;
+  font-family: var(--font-display);
   font-size: 1.3rem;
   color: #9d2424;
 }
 .ex-result > strong {
-  font-family: "Caveat", "Kalam", cursive;
+  font-family: var(--font-display);
   font-size: 3rem;
   line-height: 1;
   color: var(--saffron-deep);

@@ -266,7 +266,7 @@ export default function MapCanvas({
           <button
             key={pin.site.id}
             type="button"
-            className={`map-pin ${pin.state ? `is-${pin.state}` : ""} ${pin.dim ? "is-dim" : ""} ${pin.showName ? "is-named" : ""} ${left > 64 ? "label-left" : ""}`}
+            className={`map-pin ${pin.state ? `is-${pin.state}` : ""} ${pin.dim ? "is-dim" : ""} ${pin.showName ? "is-named" : ""} ${left > 64 ? "label-left" : ""} ${top < 12 ? "label-bottom" : ""}`}
             style={{
               left: `${left}%`,
               top: `${top}%`,
