@@ -1,6 +1,10 @@
 import { useMemo, useState } from "react";
 import { PRACTICE_SESSIONS } from "../app/config";
 import {
+  ALL_SYLLABUS_TAG_LIST,
+  getChapterSyllabusTag,
+} from "../data/syllabusTags";
+import {
   allChapters,
   getAllProgress,
   getChapterMeta,
@@ -16,11 +20,14 @@ import SheetFrame from "./SheetFrame";
 function Row({
   chapter,
   progress,
+  showSubject = false,
 }: {
   chapter: Chapter;
   progress?: { revealed: number; total: number };
+  showSubject?: boolean;
 }) {
   const meta = getChapterMeta(chapter);
+  const tag = getChapterSyllabusTag(chapter);
   const hasProgress = progress && progress.total > 0 && progress.revealed > 0;
 
   return (
@@ -35,8 +42,20 @@ function Row({
             ? String(chapter.number).padStart(2, "0")
             : "•"}
         </span>
-        <span className="idx-title">{chapter.title}</span>
+        <span className="idx-title">
+          {chapter.title}
+          {showSubject && (
+            <span className="ml-1.5 text-xs font-normal text-stone-500">
+              ({chapter.subjectTitle})
+            </span>
+          )}
+        </span>
         <span className="idx-badges">
+          {!showSubject && (
+            <span className="idx-badge hidden bg-stone-100 text-stone-700 sm:inline-flex">
+              {tag.short}
+            </span>
+          )}
           {meta.hasMap && <span className="idx-badge idx-badge-map">Map</span>}
           {meta.hasQuiz && (
             <span className="idx-badge idx-badge-quiz">{meta.quizCount}Q</span>
@@ -58,10 +77,12 @@ function Group({
   label,
   chapters,
   progressMap,
+  showSubject = false,
 }: {
   label?: string;
   chapters: Chapter[];
   progressMap: ReturnType<typeof getAllProgress>;
+  showSubject?: boolean;
 }) {
   if (chapters.length === 0) return null;
   return (
@@ -70,9 +91,10 @@ function Group({
       <ul>
         {chapters.map((chapter) => (
           <Row
-            key={chapter.id}
+            key={chapter.path}
             chapter={chapter}
             progress={progressMap[chapter.path]}
+            showSubject={showSubject}
           />
         ))}
       </ul>
@@ -81,25 +103,59 @@ function Group({
 }
 
 /**
- * Searchable, filterable Subject & Chapter Index generated from `src/content/`.
+ * Searchable, filterable Subject & Syllabus Tag Index generated from `src/content/`.
  */
 export default function IndexSheet() {
   const subjectFilter = useSubjectFilter();
+  const [viewMode, setViewMode] = useState<"subject" | "tag">("subject");
+  const [tagFilter, setTagFilter] = useState<string>("all");
   const [query, setQuery] = useState("");
   const progressMap = useMemo(() => getAllProgress(), []);
 
   const normalizedQuery = query.trim().toLowerCase();
+
+  const tagGroups = useMemo(() => {
+    const byTag = new Map<string, Chapter[]>();
+    for (const ch of allChapters) {
+      const tag = getChapterSyllabusTag(ch);
+      if (
+        normalizedQuery &&
+        !ch.title.toLowerCase().includes(normalizedQuery) &&
+        !ch.subjectTitle.toLowerCase().includes(normalizedQuery) &&
+        !tag.label.toLowerCase().includes(normalizedQuery) &&
+        !(ch.number !== null && String(ch.number).includes(normalizedQuery))
+      ) {
+        continue;
+      }
+      if (!byTag.has(tag.id)) byTag.set(tag.id, []);
+      byTag.get(tag.id)!.push(ch);
+    }
+    return ALL_SYLLABUS_TAG_LIST.map((tag) => ({
+      tag,
+      chapters: byTag.get(tag.id) ?? [],
+    })).filter((g) => g.chapters.length > 0);
+  }, [normalizedQuery]);
+
+  const visibleTagGroups = useMemo(() => {
+    if (tagFilter === "all") return tagGroups;
+    return tagGroups.filter((g) => g.tag.id === tagFilter);
+  }, [tagGroups, tagFilter]);
 
   const filteredSubjects = useMemo(() => {
     return subjects
       .filter((s) => subjectFilter === "all" || s.id === subjectFilter)
       .map((subject) => {
         if (!normalizedQuery) return subject;
-        const matchChapter = (ch: Chapter) =>
-          ch.title.toLowerCase().includes(normalizedQuery) ||
-          subject.title.toLowerCase().includes(normalizedQuery) ||
-          (ch.partTitle?.toLowerCase().includes(normalizedQuery) ?? false) ||
-          (ch.number !== null && String(ch.number).includes(normalizedQuery));
+        const matchChapter = (ch: Chapter) => {
+          const tag = getChapterSyllabusTag(ch);
+          return (
+            ch.title.toLowerCase().includes(normalizedQuery) ||
+            subject.title.toLowerCase().includes(normalizedQuery) ||
+            tag.label.toLowerCase().includes(normalizedQuery) ||
+            (ch.partTitle?.toLowerCase().includes(normalizedQuery) ?? false) ||
+            (ch.number !== null && String(ch.number).includes(normalizedQuery))
+          );
+        };
 
         const chapters = subject.chapters.filter(matchChapter);
         const subParts = subject.subParts
@@ -115,6 +171,7 @@ export default function IndexSheet() {
   }, [subjectFilter, normalizedQuery]);
 
   const filteredPractice = useMemo(() => {
+    if (viewMode === "tag") return [];
     if (subjectFilter !== "all" && subjectFilter !== "practice") return [];
     if (!normalizedQuery) return [...PRACTICE_SESSIONS];
     return PRACTICE_SESSIONS.filter(
@@ -122,25 +179,59 @@ export default function IndexSheet() {
         p.title.toLowerCase().includes(normalizedQuery) ||
         "practice sessions".includes(normalizedQuery),
     );
-  }, [subjectFilter, normalizedQuery]);
+  }, [viewMode, subjectFilter, normalizedQuery]);
 
   const visibleCount =
-    filteredSubjects.reduce((sum, s) => sum + s.chapters.length, 0) +
-    filteredPractice.length;
+    viewMode === "tag"
+      ? visibleTagGroups.reduce((sum, g) => sum + g.chapters.length, 0)
+      : filteredSubjects.reduce((sum, s) => sum + s.chapters.length, 0) +
+        filteredPractice.length;
 
   return (
     <SheetFrame
       badge="Contents"
-      title="Subject & Chapter Index"
+      title={viewMode === "tag" ? "Syllabus Tag Index" : "Subject & Chapter Index"}
       pageNo={pageNumber("index")}
       totalPages={sequence.length}
       headerRight={
-        <span className="idx-count">
-          {subjects.length} subjects · {allChapters.length} chapters
-        </span>
+        <div className="flex items-center gap-2">
+          <div
+            role="group"
+            aria-label="Index view mode"
+            className="no-print inline-flex overflow-hidden rounded-lg border border-stone-300 bg-white font-sans text-xs font-semibold"
+          >
+            <button
+              type="button"
+              aria-pressed={viewMode === "subject"}
+              onClick={() => setViewMode("subject")}
+              className={`px-2.5 py-1 transition ${
+                viewMode === "subject"
+                  ? "bg-slate-900 text-white"
+                  : "text-stone-600 hover:bg-stone-100"
+              }`}
+            >
+              By Subject
+            </button>
+            <button
+              type="button"
+              aria-pressed={viewMode === "tag"}
+              onClick={() => setViewMode("tag")}
+              className={`px-2.5 py-1 transition ${
+                viewMode === "tag"
+                  ? "bg-slate-900 text-white"
+                  : "text-stone-600 hover:bg-stone-100"
+              }`}
+            >
+              By Syllabus Tag
+            </button>
+          </div>
+          <span className="idx-count hidden sm:inline">
+            {subjects.length} subjects · {allChapters.length} chapters
+          </span>
+        </div>
       }
     >
-      {/* Search + Subject Filter Bar */}
+      {/* Search + Filter Bar */}
       <div className="idx-controls no-print">
         <div className="idx-search-wrap">
           <label className="sr-only" htmlFor="idx-search">
@@ -151,7 +242,7 @@ export default function IndexSheet() {
             type="search"
             value={query}
             onChange={(e) => setQuery(e.target.value)}
-            placeholder="Search chapters, topics, or numbers..."
+            placeholder="Search chapters, syllabus tags, or numbers..."
             className="idx-search"
           />
           {query && (
@@ -166,35 +257,95 @@ export default function IndexSheet() {
           )}
         </div>
 
-        <nav className="idx-pills" aria-label="Filter by subject">
-          <button
-            type="button"
-            aria-pressed={subjectFilter === "all"}
-            onClick={() => setSubjectFilter("all")}
-          >
-            All ({allChapters.length})
-          </button>
-          {subjects.map((subject) => (
+        {viewMode === "subject" ? (
+          <nav className="idx-pills" aria-label="Filter by subject">
             <button
-              key={subject.id}
               type="button"
-              aria-pressed={subjectFilter === subject.id}
-              onClick={() => setSubjectFilter(subject.id)}
+              aria-pressed={subjectFilter === "all"}
+              onClick={() => setSubjectFilter("all")}
             >
-              {subject.title} ({subject.chapters.length})
+              All ({allChapters.length})
             </button>
-          ))}
-          <button
-            type="button"
-            aria-pressed={subjectFilter === "practice"}
-            onClick={() => setSubjectFilter("practice")}
-          >
-            Practice Sessions ({PRACTICE_SESSIONS.length})
-          </button>
-        </nav>
+            {subjects.map((subject) => (
+              <button
+                key={subject.id}
+                type="button"
+                aria-pressed={subjectFilter === subject.id}
+                onClick={() => setSubjectFilter(subject.id)}
+              >
+                {subject.title} ({subject.chapters.length})
+              </button>
+            ))}
+            <button
+              type="button"
+              aria-pressed={subjectFilter === "practice"}
+              onClick={() => setSubjectFilter("practice")}
+            >
+              Practice Sessions ({PRACTICE_SESSIONS.length})
+            </button>
+          </nav>
+        ) : (
+          <nav className="idx-pills" aria-label="Filter by syllabus tag">
+            <button
+              type="button"
+              aria-pressed={tagFilter === "all"}
+              onClick={() => setTagFilter("all")}
+            >
+              All Tags ({allChapters.length})
+            </button>
+            {tagGroups.map(({ tag, chapters }) => (
+              <button
+                key={tag.id}
+                type="button"
+                aria-pressed={tagFilter === tag.id}
+                onClick={() => setTagFilter(tag.id)}
+              >
+                {tag.short} ({chapters.length})
+              </button>
+            ))}
+          </nav>
+        )}
       </div>
 
-      {filteredSubjects.length === 0 && filteredPractice.length === 0 ? (
+      {viewMode === "tag" ? (
+        visibleTagGroups.length === 0 ? (
+          <div className="idx-empty no-print">
+            <p>
+              No chapters match <strong>"{query}"</strong> in this tag.
+            </p>
+            <button
+              type="button"
+              className="idx-back"
+              onClick={() => {
+                setQuery("");
+                setTagFilter("all");
+              }}
+            >
+              Reset filters
+            </button>
+          </div>
+        ) : (
+          <div
+            className={`idx-subjects ${visibleTagGroups.length === 1 ? "is-single" : ""}`}
+          >
+            {visibleTagGroups.map(({ tag, chapters }) => (
+              <section key={tag.id} className="idx-subject">
+                <div className="idx-subject-head">
+                  <h2>{tag.label}</h2>
+                  <span>
+                    {tag.paper} · {chapters.length} ch
+                  </span>
+                </div>
+                <Group
+                  chapters={chapters}
+                  progressMap={progressMap}
+                  showSubject
+                />
+              </section>
+            ))}
+          </div>
+        )
+      ) : filteredSubjects.length === 0 && filteredPractice.length === 0 ? (
         <div className="idx-empty no-print">
           <p>
             No chapters match <strong>"{query}"</strong>
