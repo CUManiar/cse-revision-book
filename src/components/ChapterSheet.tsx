@@ -8,6 +8,7 @@ import {
   type MouseEvent,
 } from "react";
 import { createPortal } from "react-dom";
+import PolityChapterPractice from "./PolityChapterPractice";
 import {
   getPreparedChapter,
   pageNumber,
@@ -251,6 +252,13 @@ export default function ChapterSheet({
             )
           : null;
       })}
+      {chapter.subjectId === "polity" && chapter.number !== null && (
+        <PolityChapterPractice
+          key={`polity-practice-${chapter.path}`}
+          chapterNumber={chapter.number}
+          chapterTitle={chapter.title}
+        />
+      )}
     </SheetFrame>
   );
 }
