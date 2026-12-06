@@ -8,6 +8,7 @@ import {
   allChapters,
   getAllProgress,
   getChapterMeta,
+  getLastVisitedPath,
   pageNumber,
   sequence,
   subjects,
@@ -103,16 +104,36 @@ function Group({
 }
 
 /**
- * Searchable, filterable Subject & Syllabus Tag Index generated from `src/content/`.
+ * Searchable, filterable, collapsible Subject & Syllabus Tag Index.
  */
 export default function IndexSheet() {
   const subjectFilter = useSubjectFilter();
   const [viewMode, setViewMode] = useState<"subject" | "tag">("subject");
   const [tagFilter, setTagFilter] = useState<string>("all");
   const [query, setQuery] = useState("");
+  const [collapsed, setCollapsed] = useState<Record<string, boolean>>({});
   const progressMap = useMemo(() => getAllProgress(), []);
+  const lastVisited = useMemo(() => getLastVisitedPath(), []);
 
   const normalizedQuery = query.trim().toLowerCase();
+  const forceExpanded =
+    Boolean(normalizedQuery) ||
+    (viewMode === "subject" && subjectFilter !== "all") ||
+    (viewMode === "tag" && tagFilter !== "all");
+
+  const toggleSection = (key: string) => {
+    setCollapsed((prev) => ({ ...prev, [key]: !prev[key] }));
+  };
+
+  const setAllCollapsed = (next: boolean) => {
+    const keys =
+      viewMode === "tag"
+        ? ALL_SYLLABUS_TAG_LIST.map((t) => `tag:${t.id}`)
+        : subjects.map((s) => `sub:${s.id}`);
+    const map: Record<string, boolean> = {};
+    for (const k of keys) map[k] = next;
+    setCollapsed(map);
+  };
 
   const tagGroups = useMemo(() => {
     const byTag = new Map<string, Chapter[]>();
@@ -194,7 +215,7 @@ export default function IndexSheet() {
       pageNo={pageNumber("index")}
       totalPages={sequence.length}
       headerRight={
-        <div className="flex items-center gap-2">
+        <div className="flex flex-wrap items-center gap-2">
           <div
             role="group"
             aria-label="Index view mode"
@@ -231,30 +252,62 @@ export default function IndexSheet() {
         </div>
       }
     >
-      {/* Search + Filter Bar */}
+      {/* Search + Quick Actions + Filter Bar */}
       <div className="idx-controls no-print">
-        <div className="idx-search-wrap">
-          <label className="sr-only" htmlFor="idx-search">
-            Filter chapters
-          </label>
-          <input
-            id="idx-search"
-            type="search"
-            value={query}
-            onChange={(e) => setQuery(e.target.value)}
-            placeholder="Search chapters, syllabus tags, or numbers..."
-            className="idx-search"
-          />
-          {query && (
-            <button
-              type="button"
-              onClick={() => setQuery("")}
-              className="idx-search-clear"
-              aria-label="Clear search"
-            >
-              ×
-            </button>
-          )}
+        <div className="flex flex-wrap items-center justify-between gap-2">
+          <div className="idx-search-wrap flex-1">
+            <label className="sr-only" htmlFor="idx-search">
+              Filter chapters
+            </label>
+            <input
+              id="idx-search"
+              type="search"
+              value={query}
+              onChange={(e) => setQuery(e.target.value)}
+              placeholder="Search chapters, syllabus tags, or numbers..."
+              className="idx-search"
+            />
+            {query && (
+              <button
+                type="button"
+                onClick={() => setQuery("")}
+                className="idx-search-clear"
+                aria-label="Clear search"
+              >
+                ×
+              </button>
+            )}
+          </div>
+
+          <div className="flex items-center gap-1.5 font-sans text-xs font-semibold">
+            {!forceExpanded && (
+              <>
+                <button
+                  type="button"
+                  onClick={() => setAllCollapsed(false)}
+                  className="rounded-lg border border-stone-300 bg-white px-2.5 py-1.5 text-stone-700 hover:bg-stone-100"
+                >
+                  Expand all
+                </button>
+                <button
+                  type="button"
+                  onClick={() => setAllCollapsed(true)}
+                  className="rounded-lg border border-stone-300 bg-white px-2.5 py-1.5 text-stone-700 hover:bg-stone-100"
+                >
+                  Collapse all
+                </button>
+              </>
+            )}
+            {lastVisited && (
+              <button
+                type="button"
+                onClick={() => navigate(lastVisited)}
+                className="rounded-lg border border-blue-700 bg-blue-700 px-2.5 py-1.5 text-white hover:bg-blue-800"
+              >
+                Resume →
+              </button>
+            )}
+          </div>
         </div>
 
         {viewMode === "subject" ? (
@@ -281,7 +334,7 @@ export default function IndexSheet() {
               aria-pressed={subjectFilter === "practice"}
               onClick={() => setSubjectFilter("practice")}
             >
-              Practice Sessions ({PRACTICE_SESSIONS.length})
+              Practice ({PRACTICE_SESSIONS.length})
             </button>
           </nav>
         ) : (
@@ -328,21 +381,37 @@ export default function IndexSheet() {
           <div
             className={`idx-subjects ${visibleTagGroups.length === 1 ? "is-single" : ""}`}
           >
-            {visibleTagGroups.map(({ tag, chapters }) => (
-              <section key={tag.id} className="idx-subject">
-                <div className="idx-subject-head">
-                  <h2>{tag.label}</h2>
-                  <span>
-                    {tag.paper} · {chapters.length} ch
-                  </span>
-                </div>
-                <Group
-                  chapters={chapters}
-                  progressMap={progressMap}
-                  showSubject
-                />
-              </section>
-            ))}
+            {visibleTagGroups.map(({ tag, chapters }) => {
+              const key = `tag:${tag.id}`;
+              const isOpen = forceExpanded || !collapsed[key];
+              return (
+                <section key={tag.id} className="idx-subject">
+                  <button
+                    type="button"
+                    aria-expanded={isOpen}
+                    onClick={() => toggleSection(key)}
+                    className="idx-subject-head w-full text-left transition hover:bg-amber-50/70"
+                  >
+                    <h2>
+                      <span className="mr-1.5 inline-block text-xs text-stone-500">
+                        {isOpen ? "▾" : "▸"}
+                      </span>
+                      {tag.label}
+                    </h2>
+                    <span>
+                      {tag.paper} · {chapters.length} ch
+                    </span>
+                  </button>
+                  {isOpen && (
+                    <Group
+                      chapters={chapters}
+                      progressMap={progressMap}
+                      showSubject
+                    />
+                  )}
+                </section>
+              );
+            })}
           </div>
         )
       ) : filteredSubjects.length === 0 && filteredPractice.length === 0 ? (
@@ -366,62 +435,80 @@ export default function IndexSheet() {
         <div
           className={`idx-subjects ${filteredSubjects.length === 1 ? "is-single" : ""}`}
         >
-          {filteredSubjects.map((subject) => (
-            <section
-              key={subject.id}
-              id={`subject-${subject.id}`}
-              className="idx-subject"
-            >
-              <div className="idx-subject-head">
-                <h2>{subject.title}</h2>
-                <span>
-                  {subject.chapters.length}{" "}
-                  {subject.chapters.length === 1 ? "chapter" : "chapters"}
-                </span>
-              </div>
-              {subject.id === "polity" &&
-                (!normalizedQuery ||
-                  "constitution articles parts schedules game".includes(
-                    normalizedQuery,
-                  )) && (
-                  <div className="idx-group">
-                    <ul>
-                      <li>
-                        <button
-                          type="button"
-                          className="idx-row"
-                          onClick={() => navigate("polity/article-game")}
-                        >
-                          <span className="idx-no">★</span>
-                          <span className="idx-title">
-                            Articles, Parts &amp; Schedules Game
-                          </span>
-                          <span className="idx-badges">
-                            <span className="idx-badge idx-badge-quiz">
-                              Game
-                            </span>
-                          </span>
-                          <span className="idx-leader" aria-hidden="true" />
-                          <span className="idx-page">Interactive</span>
-                        </button>
-                      </li>
-                    </ul>
-                  </div>
+          {filteredSubjects.map((subject) => {
+            const key = `sub:${subject.id}`;
+            const isOpen = forceExpanded || !collapsed[key];
+            return (
+              <section
+                key={subject.id}
+                id={`subject-${subject.id}`}
+                className="idx-subject"
+              >
+                <button
+                  type="button"
+                  aria-expanded={isOpen}
+                  onClick={() => toggleSection(key)}
+                  className="idx-subject-head w-full text-left transition hover:bg-amber-50/70"
+                >
+                  <h2>
+                    <span className="mr-1.5 inline-block text-xs text-stone-500">
+                      {isOpen ? "▾" : "▸"}
+                    </span>
+                    {subject.title}
+                  </h2>
+                  <span>
+                    {subject.chapters.length}{" "}
+                    {subject.chapters.length === 1 ? "chapter" : "chapters"}
+                  </span>
+                </button>
+                {isOpen && (
+                  <>
+                    {subject.id === "polity" &&
+                      (!normalizedQuery ||
+                        "constitution articles parts schedules game".includes(
+                          normalizedQuery,
+                        )) && (
+                        <div className="idx-group">
+                          <ul>
+                            <li>
+                              <button
+                                type="button"
+                                className="idx-row"
+                                onClick={() => navigate("polity/article-game")}
+                              >
+                                <span className="idx-no">★</span>
+                                <span className="idx-title">
+                                  Articles, Parts &amp; Schedules Game
+                                </span>
+                                <span className="idx-badges">
+                                  <span className="idx-badge idx-badge-quiz">
+                                    Game
+                                  </span>
+                                </span>
+                                <span className="idx-leader" aria-hidden="true" />
+                                <span className="idx-page">Interactive</span>
+                              </button>
+                            </li>
+                          </ul>
+                        </div>
+                      )}
+                    <Group
+                      chapters={subject.chapters.filter((c) => !c.partId)}
+                      progressMap={progressMap}
+                    />
+                    {subject.subParts.map((part) => (
+                      <Group
+                        key={part.id}
+                        label={part.title}
+                        chapters={part.chapters}
+                        progressMap={progressMap}
+                      />
+                    ))}
+                  </>
                 )}
-              <Group
-                chapters={subject.chapters.filter((c) => !c.partId)}
-                progressMap={progressMap}
-              />
-              {subject.subParts.map((part) => (
-                <Group
-                  key={part.id}
-                  label={part.title}
-                  chapters={part.chapters}
-                  progressMap={progressMap}
-                />
-              ))}
-            </section>
-          ))}
+              </section>
+            );
+          })}
 
           {filteredPractice.length > 0 && (
             <section id="subject-practice" className="idx-subject">
