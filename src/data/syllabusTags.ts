@@ -38,6 +38,12 @@ export const SYLLABUS_TAGS: Record<string, SyllabusTag> = {
     short: "History · Ancient",
     paper: "Prelims GS-I",
   },
+  "gs1-art-culture": {
+    id: "gs1-art-culture",
+    label: "GS-I · Indian Heritage, Art & Culture",
+    short: "Art & Culture",
+    paper: "Prelims GS-I",
+  },
   "gs1-history-medieval": {
     id: "gs1-history-medieval",
     label: "GS-I · History: Medieval India",
@@ -113,6 +119,9 @@ export function getChapterSyllabusTag(chapter: Chapter): SyllabusTag {
   }
 
   if (chapter.subjectId === "history") {
+    if (chapter.partId === "art-and-culture") {
+      return SYLLABUS_TAGS["gs1-art-culture"];
+    }
     if (chapter.partId === "ancient") return SYLLABUS_TAGS["gs1-history-ancient"];
     if (chapter.partId === "medieval") {
       return SYLLABUS_TAGS["gs1-history-medieval"];
