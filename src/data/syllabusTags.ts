@@ -4,7 +4,7 @@ export type SyllabusTag = {
   id: string;
   label: string;
   short: string;
-  paper: "Prelims GS-I" | "Mains Optional";
+  paper: "Prelims GS-I" | "Prelims GS-II" | "Mains Optional";
 };
 
 export const SYLLABUS_TAGS: Record<string, SyllabusTag> = {
@@ -98,6 +98,12 @@ export const SYLLABUS_TAGS: Record<string, SyllabusTag> = {
     short: "Science & Tech",
     paper: "Prelims GS-I",
   },
+  "gs2-csat": {
+    id: "gs2-csat",
+    label: "GS-II (CSAT) · Comprehension, Reasoning & Numeracy",
+    short: "CSAT (Paper II)",
+    paper: "Prelims GS-II",
+  },
   "mains-sociology": {
     id: "mains-sociology",
     label: "Mains · Sociology Paper I",
@@ -148,6 +154,10 @@ export function getChapterSyllabusTag(chapter: Chapter): SyllabusTag {
 
   if (chapter.subjectId === "science-and-tech") {
     return SYLLABUS_TAGS["gs1-science"];
+  }
+
+  if (chapter.subjectId === "csat") {
+    return SYLLABUS_TAGS["gs2-csat"];
   }
 
   return SYLLABUS_TAGS["mains-sociology"];
