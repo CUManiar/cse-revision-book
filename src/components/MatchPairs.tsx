@@ -1,4 +1,12 @@
-import { useEffect, useMemo, useState } from "react";
+import {
+  useCallback,
+  useEffect,
+  useId,
+  useLayoutEffect,
+  useMemo,
+  useRef,
+  useState,
+} from "react";
 import type { MatchPairItem } from "../lib/preparePage";
 
 function shuffle<T>(arr: T[]): T[] {
@@ -10,20 +18,36 @@ function shuffle<T>(arr: T[]): T[] {
   return copy;
 }
 
+type ArrowLine = {
+  idx: number;
+  x1: number;
+  y1: number;
+  x2: number;
+  y2: number;
+  isLatest: boolean;
+};
+
 /**
  * Interactive "Match the Pairs" drill parsed from `<section class="matcher">`.
  * Left column shows cues in order; right column shows shuffled answers.
  */
 export default function MatchPairs({ items }: { items: MatchPairItem[] }) {
+  const arrowId = useId();
   const [seed, setSeed] = useState(0);
   const [selectedLeft, setSelectedLeft] = useState<number | null>(null);
   const [matched, setMatched] = useState<Record<number, boolean>>({});
+  const [lastMatchedIdx, setLastMatchedIdx] = useState<number | null>(null);
   const [wrongPair, setWrongPair] = useState<[number, number] | null>(null);
   const [mistakes, setMistakes] = useState(0);
   const [feedback, setFeedback] = useState<{
     ok: boolean;
     text: string;
   } | null>(null);
+  const [arrows, setArrows] = useState<ArrowLine[]>([]);
+
+  const gridRef = useRef<HTMLDivElement>(null);
+  const leftRefs = useRef<(HTMLButtonElement | null)[]>([]);
+  const rightRefs = useRef<(HTMLButtonElement | null)[]>([]);
 
   const rightOrder = useMemo(
     () => shuffle(items.map((_, idx) => idx)),
@@ -33,10 +57,47 @@ export default function MatchPairs({ items }: { items: MatchPairItem[] }) {
   useEffect(() => {
     setSelectedLeft(null);
     setMatched({});
+    setLastMatchedIdx(null);
     setWrongPair(null);
     setMistakes(0);
     setFeedback(null);
+    setArrows([]);
   }, [items]);
+
+  const computeArrows = useCallback(() => {
+    const grid = gridRef.current;
+    if (!grid) return;
+    const gridRect = grid.getBoundingClientRect();
+    const lines: ArrowLine[] = [];
+
+    for (let idx = 0; idx < items.length; idx++) {
+      if (!matched[idx]) continue;
+      const leftEl = leftRefs.current[idx];
+      const rightEl = rightRefs.current[idx];
+      if (!leftEl || !rightEl) continue;
+
+      const lRect = leftEl.getBoundingClientRect();
+      const rRect = rightEl.getBoundingClientRect();
+      lines.push({
+        idx,
+        x1: lRect.right - gridRect.left,
+        y1: lRect.top + lRect.height / 2 - gridRect.top,
+        x2: rRect.left - gridRect.left - 2,
+        y2: rRect.top + rRect.height / 2 - gridRect.top,
+        isLatest: idx === lastMatchedIdx,
+      });
+    }
+    setArrows(lines);
+  }, [items.length, matched, lastMatchedIdx]);
+
+  useLayoutEffect(() => {
+    computeArrows();
+  }, [computeArrows, rightOrder]);
+
+  useEffect(() => {
+    window.addEventListener("resize", computeArrows);
+    return () => window.removeEventListener("resize", computeArrows);
+  }, [computeArrows]);
 
   const matchedCount = Object.keys(matched).length;
   const allDone = items.length > 0 && matchedCount === items.length;
@@ -45,9 +106,11 @@ export default function MatchPairs({ items }: { items: MatchPairItem[] }) {
     setSeed((s) => s + 1);
     setSelectedLeft(null);
     setMatched({});
+    setLastMatchedIdx(null);
     setWrongPair(null);
     setMistakes(0);
     setFeedback(null);
+    setArrows([]);
   };
 
   const handleRightClick = (rightItemIdx: number) => {
@@ -63,6 +126,7 @@ export default function MatchPairs({ items }: { items: MatchPairItem[] }) {
     if (selectedLeft === rightItemIdx) {
       const nextMatched = { ...matched, [rightItemIdx]: true };
       setMatched(nextMatched);
+      setLastMatchedIdx(rightItemIdx);
       setSelectedLeft(null);
       setWrongPair(null);
       const item = items[rightItemIdx];
@@ -96,7 +160,51 @@ export default function MatchPairs({ items }: { items: MatchPairItem[] }) {
         </button>
       </div>
 
-      <div className="matcher-grid">
+      <div ref={gridRef} className="matcher-grid">
+        {arrows.length > 0 && (
+          <svg className="matcher-arrows" aria-hidden="true">
+            <defs>
+              <marker
+                id={`${arrowId}-active`}
+                viewBox="0 0 10 10"
+                refX="8"
+                refY="5"
+                markerWidth="6"
+                markerHeight="6"
+                orient="auto-start-reverse"
+              >
+                <path d="M 0 1.5 L 9 5 L 0 8.5 z" fill="#15803d" />
+              </marker>
+              <marker
+                id={`${arrowId}-dim`}
+                viewBox="0 0 10 10"
+                refX="8"
+                refY="5"
+                markerWidth="5"
+                markerHeight="5"
+                orient="auto-start-reverse"
+              >
+                <path d="M 0 1.5 L 9 5 L 0 8.5 z" fill="#15803d" opacity="0.45" />
+              </marker>
+            </defs>
+            {arrows.map((line) => {
+              const midX = (line.x1 + line.x2) / 2;
+              const d = `M ${line.x1} ${line.y1} C ${midX} ${line.y1}, ${midX} ${line.y2}, ${line.x2} ${line.y2}`;
+              return (
+                <path
+                  key={line.idx}
+                  d={d}
+                  fill="none"
+                  stroke="#15803d"
+                  strokeWidth={line.isLatest ? 2.25 : 1.4}
+                  strokeOpacity={line.isLatest ? 0.95 : 0.35}
+                  markerEnd={`url(#${arrowId}-${line.isLatest ? "active" : "dim"})`}
+                />
+              );
+            })}
+          </svg>
+        )}
+
         <div className="matcher-col" role="group" aria-label="Cues">
           {items.map((item, idx) => {
             const isMatched = !!matched[idx];
@@ -105,6 +213,9 @@ export default function MatchPairs({ items }: { items: MatchPairItem[] }) {
             return (
               <button
                 key={`L-${idx}`}
+                ref={(el) => {
+                  leftRefs.current[idx] = el;
+                }}
                 type="button"
                 disabled={isMatched}
                 onClick={() => {
@@ -135,6 +246,9 @@ export default function MatchPairs({ items }: { items: MatchPairItem[] }) {
             return (
               <button
                 key={`R-${origIdx}`}
+                ref={(el) => {
+                  rightRefs.current[origIdx] = el;
+                }}
                 type="button"
                 disabled={isMatched}
                 onClick={() => handleRightClick(origIdx)}
@@ -146,6 +260,9 @@ export default function MatchPairs({ items }: { items: MatchPairItem[] }) {
                   .filter(Boolean)
                   .join(" ")}
               >
+                {isMatched && (
+                  <span className="matcher-idx">{origIdx + 1} →</span>
+                )}
                 <span>{item.right}</span>
               </button>
             );
