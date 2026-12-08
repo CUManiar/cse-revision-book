@@ -32,4 +32,9 @@ export const PRACTICE_SESSIONS = [
     title: "Constitution Midnight Notebook",
     src: "/practice/constitution-midnight-notebook.html",
   },
+  {
+    path: "practice/indian-polity-notebook",
+    title: "Indian Polity Midnight Notebook",
+    src: "/practice/indian-polity-notebook.html",
+  },
 ] as const;
