@@ -764,10 +764,13 @@ export const HISTORY_TRAINS: HistoryTrain[] = [
     badge: "bg-purple-100 text-purple-950 border-purple-400",
     knowThePeriod: {
       dynasties: [
-        { dynasty: "Shungas & Kanvas", span: "185–30 BCE", keyRulers: "Pushyamitra, Agnimitra", note: "Vidisha; Patanjali; Heliodorus Garuda Pillar" },
-        { dynasty: "Indo-Greeks & Shakas", span: "190 BCE–150 CE", keyRulers: "Menander, Rudradaman I", note: "Die-struck gold coins; Junagadh Sanskrit inscription" },
+        { dynasty: "Shungas", span: "185–73 BCE", keyRulers: "Pushyamitra, Agnimitra", note: "Vidisha; Patanjali; Heliodorus Garuda Pillar" },
+        { dynasty: "Kanvas", span: "73–30 BCE", keyRulers: "Vasudeva Kanva", note: "Overthrew Shungas; succeeded by Satavahanas" },
+        { dynasty: "Indo-Greeks", span: "190–130 BCE", keyRulers: "Menander (Milinda)", note: "Die-struck gold coins; Milindapanho" },
+        { dynasty: "Shakas (W. Kshatrapas)", span: "1st c. BCE–4th c. CE", keyRulers: "Rudradaman I", note: "Junagadh Sanskrit inscription; Sudarshana Lake" },
         { dynasty: "Kushanas", span: "1st–3rd c. CE", keyRulers: "Kanishka (78 CE)", note: "Silk Route; 4th Buddhist Council; Gandhara & Mathura art" },
-        { dynasty: "Satavahanas & Sangam", span: "1st c. BCE–3rd c. CE", keyRulers: "Gautamiputra Satakarni, Karikala", note: "First land grants to Brahmanas; Roman trade (Arikamedu)" },
+        { dynasty: "Satavahanas", span: "1st c. BCE–3rd c. CE", keyRulers: "Gautamiputra Satakarni", note: "First land grants to Brahmanas; Amaravati & Karle" },
+        { dynasty: "Sangam Kingdoms", span: "3rd c. BCE–3rd c. CE", keyRulers: "Karikala Chola, Nedunjeliyan", note: "Cheras, Cholas, Pandyas; Roman trade (Arikamedu)" },
       ],
       kings: ["Pushyamitra Shunga", "Menander (Milinda)", "Kanishka (Shaka Era 78 CE)", "Gautamiputra Satakarni & Rudradaman I"],
       terminologies: [
@@ -888,7 +891,8 @@ export const HISTORY_TRAINS: HistoryTrain[] = [
       dynasties: [
         { dynasty: "Early Guptas", span: "319–375 CE", keyRulers: "Chandragupta I, Samudragupta", note: "Gupta Era (319 CE); Prayag Prashasti conquests" },
         { dynasty: "Classical Guptas", span: "375–455 CE", keyRulers: "Chandragupta II, Kumaragupta I", note: "Navaratnas, Faxian visit, Nalanda founded" },
-        { dynasty: "Later Guptas & Vakatakas", span: "455–550 CE", keyRulers: "Skandagupta, Prabhavatigupta", note: "Huna repulse; Ajanta caves (Vakatakas)" },
+        { dynasty: "Later Guptas", span: "455–550 CE", keyRulers: "Skandagupta", note: "Repulsed Hunas; Junagadh inscription" },
+        { dynasty: "Vakatakas", span: "250–500 CE", keyRulers: "Pravarasena, Prabhavatigupta", note: "Deccan allies; Ajanta Cave paintings & viharas" },
         { dynasty: "Pushyabhutis (Vardhana)", span: "606–647 CE", keyRulers: "Harshavardhana", note: "Kannauj capital; Xuanzang; halted at Narmada by Pulakeshin II" },
       ],
       kings: ["Samudragupta (Kaviraja)", "Chandragupta II (Vikramaditya)", "Kumaragupta I (Nalanda)", "Harshavardhana (Shiladitya)"],
@@ -1119,7 +1123,8 @@ export const HISTORY_TRAINS: HistoryTrain[] = [
         { dynasty: "Gurjara-Pratiharas", span: "730–1036 CE", keyRulers: "Nagabhata I, Mihira Bhoja", note: "Kannauj; Arab containment; Adivaraha coins" },
         { dynasty: "Rashtrakutas (Manyakheta)", span: "753–982 CE", keyRulers: "Krishna I, Amoghavarsha I", note: "Ellora Kailasanatha; Kavirajamarga; Balhara" },
         { dynasty: "Imperial Cholas", span: "850–1279 CE", keyRulers: "Rajaraja I, Rajendra I", note: "Brihadisvara, Gangaikondacholapuram, Uttaramerur" },
-        { dynasty: "Ghazni & Ghori", span: "1000–1192 CE", keyRulers: "Mahmud of Ghazni, Md. Ghori", note: "Somnath (1025); Tarain II (1192) vs Prithviraj" },
+        { dynasty: "Ghaznavids", span: "1000–1030 CE", keyRulers: "Mahmud of Ghazni", note: "17 raids; Somnath (1025); Al-Biruni's Kitab-ul-Hind" },
+        { dynasty: "Ghurids", span: "1175–1206 CE", keyRulers: "Muhammad Ghori", note: "Tarain I (1191) & Tarain II (1192) vs Prithviraj Chauhan" },
       ],
       kings: ["Dharmapala", "Mihira Bhoja", "Amoghavarsha I", "Rajaraja I & Rajendra I", "Prithviraj Chauhan"],
       terminologies: [
@@ -1261,10 +1266,15 @@ export const HISTORY_TRAINS: HistoryTrain[] = [
     badge: "bg-orange-100 text-orange-950 border-orange-400",
     knowThePeriod: {
       dynasties: [
-        { dynasty: "Delhi Sultanate", span: "1206–1526 CE", keyRulers: "Iltutmish, Alauddin, MBT, FST, Lodi", note: "Slave → Khilji → Tughlaq → Sayyid → Lodi" },
-        { dynasty: "Vijayanagara & Bahmani", span: "1336–1565 CE", keyRulers: "Krishnadevaraya, Mahmud Gawan", note: "Hampi; Nayankara & Ayagar systems; Talikota (1565)" },
-        { dynasty: "Mughals", span: "1526–1707 CE", keyRulers: "Babur, Akbar, Jahangir, Shah Jahan, Aurangzeb", note: "Panipat I (1526); Mansabdari, Zabti, Sulh-i-Kul" },
-        { dynasty: "Marathas", span: "1674–1761 CE", keyRulers: "Shivaji, Peshwas", note: "Ashtapradhan; Chauth & Sardeshmukhi" },
+        { dynasty: "Mamluk (Slave) Dynasty", span: "1206–1290 CE", keyRulers: "Aibak, Iltutmish, Razia, Balban", note: "Qutb Minar, Iqta & Chahalgani, Sijda & Paibos" },
+        { dynasty: "Khilji Dynasty", span: "1290–1320 CE", keyRulers: "Jalaluddin, Alauddin Khilji", note: "Market reforms, Dagh & Chehra, Alai Darwaza" },
+        { dynasty: "Tughlaq Dynasty", span: "1320–1414 CE", keyRulers: "Ghiyasuddin, MBT, Firuz Shah", note: "Token currency, Daulatabad shift, Diwan-i-Kohi & canals" },
+        { dynasty: "Sayyid Dynasty", span: "1414–1451 CE", keyRulers: "Khizr Khan, Mubarak Shah", note: "Ruled Delhi post-Timur invasion (1398)" },
+        { dynasty: "Lodi Dynasty", span: "1451–1526 CE", keyRulers: "Bahlol, Sikandar, Ibrahim Lodi", note: "First Afghan dynasty; Agra founded; Panipat I (1526)" },
+        { dynasty: "Vijayanagara Empire", span: "1336–1646 CE", keyRulers: "Harihara & Bukka, Krishnadevaraya", note: "Hampi; Nayankara & Ayagar systems; Talikota (1565)" },
+        { dynasty: "Bahmani Kingdom", span: "1347–1527 CE", keyRulers: "Hasan Gangu, Mahmud Gawan", note: "Gulbarga & Bidar; split into 5 Deccan Sultanates" },
+        { dynasty: "Mughal Empire", span: "1526–1707 CE", keyRulers: "Babur, Akbar, Jahangir, Shah Jahan, Aurangzeb", note: "Panipat I (1526); Mansabdari, Zabti, Sulh-i-Kul" },
+        { dynasty: "Maratha Confederacy", span: "1674–1761 CE", keyRulers: "Shivaji, Peshwas", note: "Ashtapradhan; Chauth & Sardeshmukhi" },
       ],
       kings: ["Alauddin Khilji", "Muhammad bin Tughlaq", "Krishnadevaraya", "Akbar & Shah Jahan", "Chhatrapati Shivaji Maharaj"],
       terminologies: [
