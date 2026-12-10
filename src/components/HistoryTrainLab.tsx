@@ -9,9 +9,24 @@ import {
 import {
   HISTORY_TRAINS,
   type HistoryTrain,
+  type SiteIcon,
   type TrainStation,
   type WaysideBoard,
 } from "../data/historyTrain";
+
+const ICON_EMOJI: Record<SiteIcon, string> = {
+  axe: "🪓",
+  cave: "🪨",
+  dock: "⚓",
+  bath: "🧱",
+  stupa: "☸️",
+  pillar: "🏛️",
+  temple: "🛕",
+  fort: "🏰",
+  book: "📜",
+  coin: "🪙",
+  flag: "🚩",
+};
 import {
   projectSite,
   subcontinentRivers,
@@ -53,7 +68,7 @@ export default function HistoryTrainLab() {
   const [stationIdx, setStationIdx] = useState(0);
   const [playing, setPlaying] = useState(false);
   const [gateEnabled, setGateEnabled] = useState(true);
-  const [speed, setSpeed] = useState<1 | 2>(1);
+  const [speed, setSpeed] = useState<0.5 | 1 | 2>(1);
   const [search, setSearch] = useState("");
   const [isMoving, setIsMoving] = useState(false);
   const [routeBanner, setRouteBanner] = useState<string | null>(null);
@@ -212,7 +227,7 @@ export default function HistoryTrainLab() {
       ) {
         const midDist = (startDist + endDist) / 2;
         const halfDuration =
-          Math.min(1400, Math.max(500, Math.abs(midDist - startDist) * 3)) /
+          Math.min(2600, Math.max(1000, Math.abs(midDist - startDist) * 6)) /
           speed;
         animateSegment(startDist, midDist, halfDuration, () => {
           setActiveWayside({
@@ -224,7 +239,7 @@ export default function HistoryTrainLab() {
       }
 
       const duration =
-        Math.min(2200, Math.max(650, Math.abs(endDist - startDist) * 3)) /
+        Math.min(4800, Math.max(1800, Math.abs(endDist - startDist) * 6.5)) /
         speed;
       animateSegment(startDist, endDist, duration, () => {
         setStationIdx(targetIdx);
@@ -241,7 +256,7 @@ export default function HistoryTrainLab() {
     const nextIdx = activeWayside.nextIdx;
     setActiveWayside(null);
     const duration =
-      Math.min(1400, Math.max(500, Math.abs(endDist - startDist) * 3)) / speed;
+      Math.min(2600, Math.max(1000, Math.abs(endDist - startDist) * 6)) / speed;
     animateSegment(startDist, endDist, duration, () => {
       setStationIdx(nextIdx);
     });
@@ -252,7 +267,7 @@ export default function HistoryTrainLab() {
     if (!playing || isMoving) return;
 
     if (activeWayside) {
-      const timer = window.setTimeout(continueFromWayside, 2800 / speed);
+      const timer = window.setTimeout(continueFromWayside, 3400 / speed);
       return () => window.clearTimeout(timer);
     }
 
@@ -268,7 +283,7 @@ export default function HistoryTrainLab() {
         return;
       }
       moveToStation(next, true);
-    }, 1800 / speed);
+    }, 2200 / speed);
 
     return () => window.clearTimeout(timer);
   }, [
@@ -440,8 +455,11 @@ export default function HistoryTrainLab() {
 
             <button
               type="button"
-              onClick={() => setSpeed((s) => (s === 1 ? 2 : 1))}
+              onClick={() =>
+                setSpeed((s) => (s === 0.5 ? 1 : s === 1 ? 2 : 0.5))
+              }
               className="min-h-[34px] rounded-lg border border-stone-300 bg-white px-2.5 py-1 text-xs font-bold text-stone-700 hover:bg-stone-100"
+              title="Cycle train travel speed"
             >
               {speed}x
             </button>
@@ -529,10 +547,10 @@ export default function HistoryTrainLab() {
 
         {/* Map + Details & Departure Riddle */}
         <div className="grid grid-cols-1 gap-4 lg:grid-cols-[1.28fr_1fr]">
-          {/* Indian Map with Period-Adaptive Background & Light Track */}
+          {/* Consistent Indian Map with Artifact Icons & Junction/Station Buildings */}
           <div
-            className="relative overflow-hidden rounded-2xl border-2 border-stone-300 shadow-inner transition-colors duration-500"
-            style={{ backgroundColor: train.theme.sea }}
+            className="relative overflow-hidden rounded-2xl border-2 border-stone-300 shadow-inner"
+            style={{ backgroundColor: "#e4eef8" }}
           >
             <svg
               viewBox="115 45 470 490"
@@ -544,14 +562,9 @@ export default function HistoryTrainLab() {
                 <path
                   key={shape.name}
                   d={shape.path}
-                  fill={
-                    shape.name === "India"
-                      ? train.theme.land
-                      : train.theme.otherLand
-                  }
+                  fill={shape.name === "India" ? "#fffdf7" : "#f3ede0"}
                   stroke="#b8a58e"
                   strokeWidth={shape.name === "India" ? 1.2 : 0.7}
-                  style={{ transition: "fill 0.45s ease" }}
                 />
               ))}
 
@@ -582,17 +595,19 @@ export default function HistoryTrainLab() {
                 ref={trackRef}
                 d={trackD}
                 fill="none"
-                stroke={train.theme.accent}
+                stroke={train.accent}
                 strokeWidth={1.35}
                 strokeDasharray="3 4"
                 strokeOpacity={0.28}
                 strokeLinecap="round"
               />
 
-              {/* Station Pins */}
+              {/* Junctions (Big Buildings) & Stations (Small Shelters) + Artifact Icons */}
               {projected.map(({ station, pt }, idx) => {
                 const isActive = idx === stationIdx && !activeWayside;
                 const isDone = !!cleared[station.id];
+                const fillCol = isDone ? "#15803d" : train.accent;
+                const isJunc = !!station.isJunction;
                 return (
                   <g
                     key={station.id}
@@ -607,25 +622,98 @@ export default function HistoryTrainLab() {
                       <circle
                         cx={pt[0]}
                         cy={pt[1]}
-                        r={12}
-                        fill={train.theme.accent}
+                        r={isJunc ? 16 : 12}
+                        fill={train.accent}
                         fillOpacity={0.22}
                       />
                     )}
-                    <circle
-                      cx={pt[0]}
-                      cy={pt[1]}
-                      r={isActive ? 6.5 : 4.5}
-                      fill={isDone ? "#15803d" : train.theme.accent}
-                      stroke="#fff"
-                      strokeWidth={1.6}
-                    />
-                    {isActive && (
-                      <g transform={`translate(${pt[0]}, ${pt[1] - 13})`}>
+
+                    {isJunc ? (
+                      /* Big Junction Building */
+                      <g transform={`translate(${pt[0]}, ${pt[1]})`}>
                         <rect
-                          x={-48}
+                          x={-9}
+                          y={-3}
+                          width={18}
+                          height={9}
+                          rx={1.5}
+                          fill={fillCol}
+                          stroke="#fff"
+                          strokeWidth={1.2}
+                        />
+                        <rect
+                          x={-4.5}
+                          y={-9}
+                          width={9}
+                          height={6}
+                          rx={1}
+                          fill={fillCol}
+                          stroke="#fff"
+                          strokeWidth={1}
+                        />
+                        <polygon
+                          points="-6,-9 0,-14 6,-9"
+                          fill="#181613"
+                          stroke="#fff"
+                          strokeWidth={0.8}
+                        />
+                        <circle cx={0} cy={-6} r={1.6} fill="#fde047" />
+                        <rect x={-6.5} y={0} width={3} height={5} rx={0.8} fill="#fffdf7" />
+                        <rect x={3.5} y={0} width={3} height={5} rx={0.8} fill="#fffdf7" />
+                      </g>
+                    ) : (
+                      /* Small Station Shelter */
+                      <g transform={`translate(${pt[0]}, ${pt[1]})`}>
+                        <rect
+                          x={-5.5}
+                          y={-2}
+                          width={11}
+                          height={6}
+                          rx={1}
+                          fill={fillCol}
+                          stroke="#fff"
+                          strokeWidth={1.1}
+                        />
+                        <polygon
+                          points="-6.5,-2 0,-6.5 6.5,-2"
+                          fill="#181613"
+                          stroke="#fff"
+                          strokeWidth={0.7}
+                        />
+                      </g>
+                    )}
+
+                    {/* Creative Site / Artifact Icon Badge */}
+                    <g
+                      transform={`translate(${pt[0] + (isJunc ? 12 : 8.5)}, ${
+                        pt[1] - (isJunc ? 9 : 6)
+                      })`}
+                    >
+                      <circle
+                        cx={0}
+                        cy={0}
+                        r={6.2}
+                        fill="#fffdf7"
+                        fillOpacity={0.94}
+                        stroke={isActive ? "#181613" : "#d6d3d1"}
+                        strokeWidth={0.9}
+                      />
+                      <text
+                        textAnchor="middle"
+                        dominantBaseline="central"
+                        fontSize="7.5"
+                        y={0.4}
+                      >
+                        {ICON_EMOJI[station.icon]}
+                      </text>
+                    </g>
+
+                    {isActive && (
+                      <g transform={`translate(${pt[0]}, ${pt[1] - (isJunc ? 20 : 15)})`}>
+                        <rect
+                          x={-52}
                           y={-15}
-                          width={96}
+                          width={104}
                           height={15}
                           rx={4}
                           fill="#181613"
@@ -666,7 +754,7 @@ export default function HistoryTrainLab() {
                   stroke="#fde047"
                   strokeWidth={1.4}
                 />
-                <circle cx={6} cy={0} r={3.2} fill={train.theme.accent} />
+                <circle cx={6} cy={0} r={3.2} fill={train.accent} />
                 <rect x={-9} y={-4} width={6} height={8} rx={1} fill="#b45309" />
                 {isMoving && (
                   <circle
@@ -709,8 +797,8 @@ export default function HistoryTrainLab() {
               </div>
             )}
 
-            <div className="flex items-center justify-between border-t border-stone-300 bg-[#fffdf7]/90 px-3 py-1.5 text-[11px] font-bold text-stone-700">
-              <span>Direction: North → West → South → East</span>
+            <div className="flex flex-wrap items-center justify-between gap-2 border-t border-stone-300 bg-[#fffdf7]/90 px-3 py-1.5 text-[11px] font-bold text-stone-700">
+              <span>🏛️ Big = Junction · 🏠 Small = Station · Chronological Route</span>
               <span>
                 Cleared: {clearedCount}/{stations.length}
               </span>
@@ -722,18 +810,25 @@ export default function HistoryTrainLab() {
             {/* Details Card */}
             <div className="rounded-2xl border-2 border-stone-800 bg-[#fffdf7] p-4 shadow-sm">
               <div className="mb-2 flex flex-wrap items-center justify-between gap-2">
-                <span
-                  className={`rounded-full border px-2.5 py-0.5 text-xs font-bold ${train.theme.badge}`}
-                >
-                  Stop {active.order}/{stations.length}
-                </span>
+                <div className="flex items-center gap-1.5">
+                  <span
+                    className={`rounded-full border px-2.5 py-0.5 text-xs font-bold ${train.badge}`}
+                  >
+                    Stop {active.order}/{stations.length}
+                  </span>
+                  {active.isJunction && (
+                    <span className="rounded-full border border-amber-400 bg-amber-100 px-2 py-0.5 text-[11px] font-bold text-amber-950">
+                      🏛️ Junction
+                    </span>
+                  )}
+                </div>
                 <span className="text-xs font-bold text-red-700">
                   {active.period}
                 </span>
               </div>
 
               <h3 className="font-marker text-2xl font-bold text-slate-900">
-                {active.name}{" "}
+                {ICON_EMOJI[active.icon]} {active.name}{" "}
                 <span className="font-sans text-xs font-semibold text-stone-500">
                   ({active.region})
                 </span>
