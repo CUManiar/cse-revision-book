@@ -2,6 +2,7 @@ export type WaysideBoard = {
   title: string;
   fact: string;
   tag: string;
+  pins?: { name: string; lon: number; lat: number }[];
 };
 
 export type SiteIcon =
@@ -137,6 +138,10 @@ export const HISTORY_TRAINS: HistoryTrain[] = [
           title: "Passing Bagor & Adamgarh!",
           tag: "Mesolithic Flash",
           fact: "Bagor (Rajasthan) & Adamgarh (MP) show the earliest evidence of animal domestication (~5000 BCE)!",
+          pins: [
+            { name: "Bagor (RJ)", lon: 74.38, lat: 25.35 },
+            { name: "Adamgarh (MP)", lon: 77.72, lat: 22.74 },
+          ],
         },
       },
       {
@@ -349,6 +354,7 @@ export const HISTORY_TRAINS: HistoryTrain[] = [
           title: "Arriving at Sarnath Deer Park!",
           tag: "Dharmachakra",
           fact: "At Sarnath (Isipatana), Buddha delivered his first sermon — Dharmachakrapravartana (Four Noble Truths & Eightfold Path)!",
+          pins: [{ name: "Sarnath (UP)", lon: 83.02, lat: 25.38 }],
         },
       },
       {
@@ -496,6 +502,10 @@ export const HISTORY_TRAINS: HistoryTrain[] = [
           title: "Marching East to Overthrow Nandas!",
           tag: "321 BCE Turn",
           fact: "Chanakya & Chandragupta Maurya toppled Dhana Nanda (whose huge army deterred Alexander's troops at the Beas)!",
+          pins: [
+            { name: "Beas River", lon: 75.29, lat: 31.51 },
+            { name: "Magadha (Pataliputra)", lon: 85.13, lat: 25.61 },
+          ],
         },
       },
       {

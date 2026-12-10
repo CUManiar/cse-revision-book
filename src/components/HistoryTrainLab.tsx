@@ -841,29 +841,109 @@ export default function HistoryTrainLab() {
                     </g>
 
                     {isActive && (
-                      <g transform={`translate(${pt[0]}, ${pt[1] - (isJunc ? 20 : 15)})`}>
-                        <rect
-                          x={-52}
-                          y={-15}
-                          width={104}
-                          height={15}
-                          rx={4}
-                          fill="#181613"
+                      <g transform={`translate(${pt[0]}, ${pt[1] - (isJunc ? 8 : 4)})`}>
+                        <circle
+                          cx={0}
+                          cy={isJunc ? 8 : 4}
+                          r={16}
+                          fill="#dc2626"
+                          fillOpacity={0.18}
+                          stroke="#dc2626"
+                          strokeWidth={1.2}
+                          strokeDasharray="3 2"
                         />
-                        <text
-                          textAnchor="middle"
-                          y={-4.5}
-                          fill="#fff"
-                          fontSize="8.5"
-                          fontWeight="700"
-                        >
-                          {station.order}. {station.name}
-                        </text>
+                        <path
+                          d="M 0 0 C -6 -8 -8.5 -13 -8.5 -17.5 A 8.5 8.5 0 1 1 8.5 -17.5 C 8.5 -13 6 -8 0 0 Z"
+                          fill="#dc2626"
+                          stroke="#fff"
+                          strokeWidth={1.5}
+                        />
+                        <circle cx={0} cy={-17.5} r={3.2} fill="#fff" />
+                        <g transform="translate(0, -31)">
+                          <rect
+                            x={-54}
+                            y={-14}
+                            width={108}
+                            height={15}
+                            rx={4}
+                            fill="#181613"
+                          />
+                          <text
+                            textAnchor="middle"
+                            y={-4}
+                            fill="#fff"
+                            fontSize="8.5"
+                            fontWeight="700"
+                          >
+                            📍 {station.order}. {station.name}
+                          </text>
+                        </g>
                       </g>
                     )}
                   </g>
                 );
               })}
+
+              {/* Wayside Halt Map Pins (highlights exact locations on the map) */}
+              {activeWayside &&
+                (activeWayside.board.pins && activeWayside.board.pins.length > 0
+                  ? activeWayside.board.pins.map((pin) => {
+                      const [px, py] = projectSite(pin.lon, pin.lat);
+                      return (
+                        <g key={pin.name} transform={`translate(${px}, ${py})`}>
+                          <circle
+                            cx={0}
+                            cy={0}
+                            r={16}
+                            fill="#f59e0b"
+                            fillOpacity={0.28}
+                            stroke="#d97706"
+                            strokeWidth={1.4}
+                          />
+                          <circle cx={0} cy={0} r={4} fill="#b45309" stroke="#fff" strokeWidth={1.2} />
+                          <path
+                            d="M 0 -2 C -6 -10 -8.5 -15 -8.5 -19.5 A 8.5 8.5 0 1 1 8.5 -19.5 C 8.5 -15 6 -10 0 -2 Z"
+                            fill="#d97706"
+                            stroke="#fff"
+                            strokeWidth={1.5}
+                          />
+                          <circle cx={0} cy={-19.5} r={3} fill="#fffdf7" />
+                          <g transform="translate(0, -33)">
+                            <rect
+                              x={-48}
+                              y={-14}
+                              width={96}
+                              height={15}
+                              rx={4}
+                              fill="#92400e"
+                              stroke="#fde68a"
+                              strokeWidth={0.9}
+                            />
+                            <text
+                              textAnchor="middle"
+                              y={-4}
+                              fill="#fff"
+                              fontSize="8.2"
+                              fontWeight="700"
+                            >
+                              📍 {pin.name}
+                            </text>
+                          </g>
+                        </g>
+                      );
+                    })
+                  : (
+                    <g transform={`translate(${trainPose.x}, ${trainPose.y})`}>
+                      <circle cx={0} cy={0} r={16} fill="#f59e0b" fillOpacity={0.28} stroke="#d97706" strokeWidth={1.4} />
+                      <path
+                        d="M 0 -4 C -6 -12 -8.5 -17 -8.5 -21.5 A 8.5 8.5 0 1 1 8.5 -21.5 C 8.5 -17 6 -12 0 -4 Z"
+                        fill="#d97706"
+                        stroke="#fff"
+                        strokeWidth={1.5}
+                      />
+                      <circle cx={0} cy={-21.5} r={3} fill="#fffdf7" />
+                    </g>
+                  ))}
 
               {/* Animated Locomotive */}
               <g
