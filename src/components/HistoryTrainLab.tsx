@@ -7,9 +7,10 @@ import {
   type FormEvent,
 } from "react";
 import {
-  HISTORY_TRAIN_STATIONS,
-  type Era,
+  HISTORY_TRAINS,
+  type HistoryTrain,
   type TrainStation,
+  type WaysideBoard,
 } from "../data/historyTrain";
 import {
   projectSite,
@@ -21,18 +22,6 @@ import { sequence } from "../lib/library";
 import { navigate } from "../lib/router";
 import SheetFrame from "./SheetFrame";
 
-const ERA_COLOR: Record<Era, string> = {
-  Ancient: "#b45309",
-  Medieval: "#1e40af",
-  Modern: "#dc2626",
-};
-
-const ERA_BADGE: Record<Era, string> = {
-  Ancient: "bg-amber-100 text-amber-950 border-amber-300",
-  Medieval: "bg-blue-100 text-blue-950 border-blue-300",
-  Modern: "bg-red-100 text-red-950 border-red-300",
-};
-
 function buildTrackPath(points: [number, number][]): string {
   if (points.length === 0) return "";
   let d = `M ${points[0][0].toFixed(1)} ${points[0][1].toFixed(1)}`;
@@ -41,37 +30,65 @@ function buildTrackPath(points: [number, number][]): string {
     const [x1, y1] = points[i];
     const mx = (x0 + x1) / 2;
     const my = (y0 + y1) / 2;
-    // Slight curve for organic railway look
     const dx = x1 - x0;
     const dy = y1 - y0;
-    const cx = mx - dy * 0.12;
-    const cy = my + dx * 0.12;
+    const cx = mx - dy * 0.1;
+    const cy = my + dx * 0.1;
     d += ` Q ${cx.toFixed(1)} ${cy.toFixed(1)} ${x1.toFixed(1)} ${y1.toFixed(1)}`;
   }
   return d;
 }
 
+function shuffle<T>(arr: readonly T[]): T[] {
+  const copy = [...arr];
+  for (let i = copy.length - 1; i > 0; i--) {
+    const j = Math.floor(Math.random() * (i + 1));
+    [copy[i], copy[j]] = [copy[j], copy[i]];
+  }
+  return copy;
+}
+
 export default function HistoryTrainLab() {
-  const [currentIdx, setCurrentIdx] = useState(0);
+  const [trainIdx, setTrainIdx] = useState(0);
+  const [stationIdx, setStationIdx] = useState(0);
   const [playing, setPlaying] = useState(false);
+  const [gateEnabled, setGateEnabled] = useState(true);
   const [speed, setSpeed] = useState<1 | 2>(1);
   const [search, setSearch] = useState("");
   const [isMoving, setIsMoving] = useState(false);
-  const [routeLabel, setRouteLabel] = useState<string | null>(null);
+  const [routeBanner, setRouteBanner] = useState<string | null>(null);
+  const [activeWayside, setActiveWayside] = useState<{
+    board: WaysideBoard;
+    nextIdx: number;
+  } | null>(null);
+
+  // Permission riddle state per station
+  const [cleared, setCleared] = useState<Record<string, boolean>>({});
+  const [pickedOption, setPickedOption] = useState<string | null>(null);
 
   const trackRef = useRef<SVGPathElement>(null);
   const stationDistRef = useRef<number[]>([]);
-  const trainPosDistRef = useRef<number>(0);
-  const animRafRef = useRef<number>(0);
-  const autoTimerRef = useRef<number | null>(null);
+  const trainDistRef = useRef<number>(0);
+  const rafRef = useRef<number>(0);
+  const pendingTargetRef = useRef<number | null>(null);
+
+  const train: HistoryTrain = HISTORY_TRAINS[trainIdx];
+  const stations = train.stations;
+  const active: TrainStation = stations[stationIdx] ?? stations[0];
+  const isCleared = !gateEnabled || !!cleared[active.id];
+
+  const shuffledOptions = useMemo(
+    () => shuffle(active.riddle.options),
+    [active.id],
+  );
 
   const projected = useMemo(
     () =>
-      HISTORY_TRAIN_STATIONS.map((s) => ({
+      stations.map((s) => ({
         station: s,
         pt: projectSite(s.lon, s.lat),
       })),
-    [],
+    [stations],
   );
 
   const trackD = useMemo(
@@ -89,12 +106,12 @@ export default function HistoryTrainLab() {
     angle: 0,
   }));
 
-  // Precompute arc-length distances along the SVG path for each station
+  // Recompute station arc-length distances whenever train changes
   useEffect(() => {
     const path = trackRef.current;
-    if (!path) return;
+    if (!path || projected.length === 0) return;
     const total = path.getTotalLength();
-    const samples = 800;
+    const samples = 600;
     const sampled: { dist: number; x: number; y: number }[] = [];
     for (let i = 0; i <= samples; i++) {
       const dist = (i / samples) * total;
@@ -112,161 +129,270 @@ export default function HistoryTrainLab() {
           bestErr = err;
           bestDist = sampled[i].dist;
           searchStart = i;
-        } else if (err > bestErr + 20 && bestErr < 6) {
+        } else if (err > bestErr + 24 && bestErr < 8) {
           break;
         }
       }
       return bestDist;
     });
+
     stationDistRef.current = dists;
-    trainPosDistRef.current = dists[0] ?? 0;
+    const targetIdx = pendingTargetRef.current ?? 0;
+    pendingTargetRef.current = null;
+    const startD = dists[targetIdx] ?? 0;
+    trainDistRef.current = startD;
+    const p = path.getPointAtLength(startD);
+    const ahead = path.getPointAtLength(Math.min(total, startD + 2));
+    const angle = (Math.atan2(ahead.y - p.y, ahead.x - p.x) * 180) / Math.PI;
+    setTrainPose({ x: p.x, y: p.y, angle });
+    setStationIdx(targetIdx);
   }, [projected, trackD]);
 
-  const animateToStation = useCallback(
-    (targetIdx: number, onArrive?: () => void) => {
+  const animateSegment = useCallback(
+    (
+      fromDist: number,
+      toDist: number,
+      durationMs: number,
+      onDone: () => void,
+    ) => {
       const path = trackRef.current;
-      const dists = stationDistRef.current;
-      if (!path || dists.length === 0) return;
-
-      cancelAnimationFrame(animRafRef.current);
-      const startDist = trainPosDistRef.current;
-      const endDist = dists[targetIdx] ?? 0;
-      const delta = Math.abs(endDist - startDist);
-      const baseMs = Math.min(2600, Math.max(700, delta * 3.2));
-      const duration = baseMs / speed;
+      if (!path) return;
+      cancelAnimationFrame(rafRef.current);
       const t0 = performance.now();
-
       setIsMoving(true);
-      setCurrentIdx(targetIdx);
 
       const step = (now: number) => {
-        const raw = Math.min(1, (now - t0) / duration);
-        // Smooth ease-in-out
+        const raw = Math.min(1, (now - t0) / durationMs);
         const eased =
           raw < 0.5 ? 2 * raw * raw : 1 - Math.pow(-2 * raw + 2, 2) / 2;
-        const d = startDist + (endDist - startDist) * eased;
-        trainPosDistRef.current = d;
+        const d = fromDist + (toDist - fromDist) * eased;
+        trainDistRef.current = d;
 
+        const total = path.getTotalLength();
         const p = path.getPointAtLength(d);
         const ahead = path.getPointAtLength(
-          Math.min(path.getTotalLength(), d + (endDist >= startDist ? 2 : -2)),
+          Math.max(0, Math.min(total, d + (toDist >= fromDist ? 2 : -2))),
         );
         const angle =
-          endDist >= startDist
+          toDist >= fromDist
             ? (Math.atan2(ahead.y - p.y, ahead.x - p.x) * 180) / Math.PI
             : (Math.atan2(p.y - ahead.y, p.x - ahead.x) * 180) / Math.PI;
 
         setTrainPose({ x: p.x, y: p.y, angle });
 
         if (raw < 1) {
-          animRafRef.current = requestAnimationFrame(step);
+          rafRef.current = requestAnimationFrame(step);
         } else {
           setIsMoving(false);
-          onArrive?.();
+          onDone();
         }
       };
 
-      animRafRef.current = requestAnimationFrame(step);
+      rafRef.current = requestAnimationFrame(step);
     },
-    [speed],
+    [],
   );
 
-  // Auto-advance loop when playing
-  useEffect(() => {
-    if (!playing) {
-      if (autoTimerRef.current !== null) {
-        window.clearTimeout(autoTimerRef.current);
-        autoTimerRef.current = null;
+  const moveToStation = useCallback(
+    (targetIdx: number, checkWayside = true) => {
+      const dists = stationDistRef.current;
+      if (dists.length === 0) return;
+      const fromStation = stations[stationIdx];
+      const startDist = trainDistRef.current;
+      const endDist = dists[targetIdx] ?? 0;
+
+      setPickedOption(null);
+      setActiveWayside(null);
+
+      // If moving sequentially forward and this station has a wayside halt, pause midway!
+      if (
+        checkWayside &&
+        targetIdx === stationIdx + 1 &&
+        fromStation?.waysideAfter
+      ) {
+        const midDist = (startDist + endDist) / 2;
+        const halfDuration =
+          Math.min(1400, Math.max(500, Math.abs(midDist - startDist) * 3)) /
+          speed;
+        animateSegment(startDist, midDist, halfDuration, () => {
+          setActiveWayside({
+            board: fromStation.waysideAfter!,
+            nextIdx: targetIdx,
+          });
+        });
+        return;
       }
+
+      const duration =
+        Math.min(2200, Math.max(650, Math.abs(endDist - startDist) * 3)) /
+        speed;
+      animateSegment(startDist, endDist, duration, () => {
+        setStationIdx(targetIdx);
+      });
+    },
+    [animateSegment, speed, stationIdx, stations],
+  );
+
+  const continueFromWayside = useCallback(() => {
+    if (!activeWayside) return;
+    const dists = stationDistRef.current;
+    const endDist = dists[activeWayside.nextIdx] ?? 0;
+    const startDist = trainDistRef.current;
+    const nextIdx = activeWayside.nextIdx;
+    setActiveWayside(null);
+    const duration =
+      Math.min(1400, Math.max(500, Math.abs(endDist - startDist) * 3)) / speed;
+    animateSegment(startDist, endDist, duration, () => {
+      setStationIdx(nextIdx);
+    });
+  }, [activeWayside, animateSegment, speed]);
+
+  // Auto-continue wayside or advance when playing & station is cleared
+  useEffect(() => {
+    if (!playing || isMoving) return;
+
+    if (activeWayside) {
+      const timer = window.setTimeout(continueFromWayside, 2800 / speed);
+      return () => window.clearTimeout(timer);
+    }
+
+    if (!isCleared) {
+      // Wait at station for permission riddle!
       return;
     }
 
-    const scheduleNext = (idx: number) => {
-      autoTimerRef.current = window.setTimeout(
-        () => {
-          const next = (idx + 1) % HISTORY_TRAIN_STATIONS.length;
-          setRouteLabel(null);
-          animateToStation(next, () => {
-            if (playing) scheduleNext(next);
-          });
-        },
-        2200 / speed,
-      );
-    };
-
-    if (!isMoving) {
-      scheduleNext(currentIdx);
-    }
-
-    return () => {
-      if (autoTimerRef.current !== null) {
-        window.clearTimeout(autoTimerRef.current);
-        autoTimerRef.current = null;
+    const timer = window.setTimeout(() => {
+      const next = (stationIdx + 1) % stations.length;
+      if (next === 0) {
+        setPlaying(false);
+        return;
       }
-    };
-  }, [playing, currentIdx, isMoving, speed, animateToStation]);
+      moveToStation(next, true);
+    }, 1800 / speed);
+
+    return () => window.clearTimeout(timer);
+  }, [
+    playing,
+    isMoving,
+    activeWayside,
+    isCleared,
+    stationIdx,
+    stations.length,
+    speed,
+    continueFromWayside,
+    moveToStation,
+  ]);
 
   useEffect(() => {
-    return () => {
-      cancelAnimationFrame(animRafRef.current);
-      if (autoTimerRef.current !== null) {
-        window.clearTimeout(autoTimerRef.current);
-      }
-    };
+    return () => cancelAnimationFrame(rafRef.current);
   }, []);
 
-  const jumpToStation = (idx: number, reason?: string) => {
+  const switchTrain = (nextTrainIdx: number, targetStationIdx = 0, banner?: string) => {
+    cancelAnimationFrame(rafRef.current);
     setPlaying(false);
-    setRouteLabel(reason ?? null);
-    animateToStation(idx);
+    setIsMoving(false);
+    setActiveWayside(null);
+    setPickedOption(null);
+    setRouteBanner(banner ?? null);
+    pendingTargetRef.current = targetStationIdx;
+    setTrainIdx(nextTrainIdx);
+    setStationIdx(targetStationIdx);
   };
 
+  // Global search across ALL 7 trains & all stations
   const normalizedSearch = search.trim().toLowerCase();
-  const searchMatches = useMemo(() => {
+  const globalMatches = useMemo(() => {
     if (!normalizedSearch) return [];
-    return HISTORY_TRAIN_STATIONS.map((s, idx) => ({ s, idx })).filter(
-      ({ s }) =>
-        s.name.toLowerCase().includes(normalizedSearch) ||
-        s.region.toLowerCase().includes(normalizedSearch) ||
-        s.era.toLowerCase().includes(normalizedSearch) ||
-        s.period.toLowerCase().includes(normalizedSearch) ||
-        s.headline.toLowerCase().includes(normalizedSearch) ||
-        s.keywords.some((k) => k.includes(normalizedSearch)),
-    );
+    const out: {
+      tIdx: number;
+      sIdx: number;
+      train: HistoryTrain;
+      station: TrainStation;
+    }[] = [];
+    HISTORY_TRAINS.forEach((t, tIdx) => {
+      t.stations.forEach((s, sIdx) => {
+        if (
+          s.name.toLowerCase().includes(normalizedSearch) ||
+          s.region.toLowerCase().includes(normalizedSearch) ||
+          s.period.toLowerCase().includes(normalizedSearch) ||
+          s.headline.toLowerCase().includes(normalizedSearch) ||
+          s.keywords.some((k) => k.includes(normalizedSearch)) ||
+          t.name.toLowerCase().includes(normalizedSearch)
+        ) {
+          out.push({ tIdx, sIdx, train: t, station: s });
+        }
+      });
+    });
+    return out;
   }, [normalizedSearch]);
 
   const onSearchSubmit = (e: FormEvent) => {
     e.preventDefault();
-    if (searchMatches.length === 0) return;
-    const first = searchMatches[0];
-    jumpToStation(
-      first.idx,
-      `Routed via "${search.trim()}" → ${first.s.name} (${first.s.period})`,
-    );
+    if (globalMatches.length === 0) return;
+    const hit = globalMatches[0];
+    const banner = `Routed "${search.trim()}" → ${hit.train.name}: ${hit.station.name} (${hit.station.period})`;
+    if (hit.tIdx === trainIdx) {
+      setPlaying(false);
+      setRouteBanner(banner);
+      moveToStation(hit.sIdx, false);
+    } else {
+      switchTrain(hit.tIdx, hit.sIdx, banner);
+    }
   };
 
-  const active: TrainStation = HISTORY_TRAIN_STATIONS[currentIdx];
+  const onAnswerRiddle = (opt: string) => {
+    if (cleared[active.id]) return;
+    setPickedOption(opt);
+    if (opt === active.riddle.answer) {
+      setCleared((prev) => ({ ...prev, [active.id]: true }));
+    }
+  };
+
+  const clearedCount = stations.filter((s) => cleared[s.id]).length;
 
   return (
     <SheetFrame
-      badge="Experimental · History Lab"
-      title="History Express · India Map Train"
+      badge="Experimental · History Train Lab"
+      title={train.name}
       pageNo={1}
       totalPages={sequence.length}
       headerRight={
-        <span className="font-sans text-xs font-bold text-stone-600">
-          {HISTORY_TRAIN_STATIONS.length} stations · Ancient → Modern
+        <span className="font-sans text-xs font-bold text-stone-700">
+          {train.subtitle}
         </span>
       }
     >
       <div className="space-y-4 font-sans">
+        {/* 7 Era Trains Selector */}
+        <div
+          className="flex flex-wrap gap-1.5"
+          role="group"
+          aria-label="Select History Train"
+        >
+          {HISTORY_TRAINS.map((t, idx) => (
+            <button
+              key={t.id}
+              type="button"
+              aria-pressed={idx === trainIdx}
+              onClick={() => switchTrain(idx, 0)}
+              className={`min-h-[32px] rounded-lg border px-2.5 py-1 text-xs font-bold transition ${
+                idx === trainIdx
+                  ? "border-slate-900 bg-slate-900 text-white"
+                  : "border-stone-300 bg-white text-stone-700 hover:bg-amber-50"
+              }`}
+            >
+              {t.number}. {t.name.replace(" Express", "")}
+            </button>
+          ))}
+        </div>
+
         {/* Controls + Tiny Keyword Search Bar */}
         <div className="flex flex-wrap items-center justify-between gap-2 rounded-xl border border-stone-300 bg-[#fffdf7] p-2.5">
           <div className="flex flex-wrap items-center gap-1.5">
             <button
               type="button"
               onClick={() => {
-                setRouteLabel(null);
+                setRouteBanner(null);
                 setPlaying((p) => !p);
               }}
               className={`min-h-[34px] rounded-lg border px-3 py-1 text-xs font-bold transition ${
@@ -280,43 +406,64 @@ export default function HistoryTrainLab() {
 
             <button
               type="button"
-              onClick={() =>
-                jumpToStation(
-                  (currentIdx - 1 + HISTORY_TRAIN_STATIONS.length) %
-                    HISTORY_TRAIN_STATIONS.length,
-                )
-              }
-              aria-label="Previous station"
-              className="min-h-[34px] rounded-lg border border-stone-300 bg-white px-2.5 py-1 text-xs font-bold text-stone-700 hover:bg-amber-50"
+              disabled={isMoving}
+              onClick={() => {
+                setPlaying(false);
+                setRouteBanner(null);
+                moveToStation(
+                  (stationIdx - 1 + stations.length) % stations.length,
+                  false,
+                );
+              }}
+              className="min-h-[34px] rounded-lg border border-stone-300 bg-white px-2.5 py-1 text-xs font-bold text-stone-700 hover:bg-amber-50 disabled:opacity-40"
             >
               ← Prev
             </button>
 
             <button
               type="button"
-              onClick={() =>
-                jumpToStation((currentIdx + 1) % HISTORY_TRAIN_STATIONS.length)
+              disabled={isMoving || (!isCleared && gateEnabled)}
+              onClick={() => {
+                setPlaying(false);
+                setRouteBanner(null);
+                moveToStation((stationIdx + 1) % stations.length, true);
+              }}
+              title={
+                !isCleared && gateEnabled
+                  ? "Answer the station riddle to unlock departure"
+                  : "Depart to next station"
               }
-              aria-label="Next station"
-              className="min-h-[34px] rounded-lg border border-stone-300 bg-white px-2.5 py-1 text-xs font-bold text-stone-700 hover:bg-amber-50"
+              className="min-h-[34px] rounded-lg border border-stone-300 bg-white px-2.5 py-1 text-xs font-bold text-stone-700 hover:bg-amber-50 disabled:opacity-40"
             >
-              Next →
+              {isCleared ? "Depart Next →" : "🔒 Solve to Depart"}
             </button>
 
             <button
               type="button"
               onClick={() => setSpeed((s) => (s === 1 ? 2 : 1))}
               className="min-h-[34px] rounded-lg border border-stone-300 bg-white px-2.5 py-1 text-xs font-bold text-stone-700 hover:bg-stone-100"
-              title="Toggle train speed"
             >
               {speed}x
             </button>
+
+            <button
+              type="button"
+              aria-pressed={gateEnabled}
+              onClick={() => setGateEnabled((g) => !g)}
+              className={`min-h-[34px] rounded-lg border px-2.5 py-1 text-xs font-bold transition ${
+                gateEnabled
+                  ? "border-amber-500 bg-amber-50 text-amber-950"
+                  : "border-stone-300 bg-white text-stone-600"
+              }`}
+              title="Toggle departure riddle gate"
+            >
+              {gateEnabled ? "Riddle Gate: ON" : "Free Explore"}
+            </button>
           </div>
 
-          {/* Tiny Search Box for Keyword → Animated Route */}
           <form
             onSubmit={onSearchSubmit}
-            className="relative flex items-center gap-1.5"
+            className="flex items-center gap-1.5"
           >
             <label htmlFor="train-search" className="sr-only">
               Search period or keyword
@@ -326,12 +473,12 @@ export default function HistoryTrainLab() {
               type="search"
               value={search}
               onChange={(e) => setSearch(e.target.value)}
-              placeholder="Route keyword (e.g. ashoka, 1857, salt)..."
-              className="h-[34px] w-56 rounded-lg border border-stone-300 bg-white px-2.5 text-xs text-stone-900 placeholder:text-stone-400 focus:border-blue-700 focus:outline-none sm:w-64"
+              placeholder="Search keyword (e.g. maski, dandi, pgw)..."
+              className="h-[34px] w-52 rounded-lg border border-stone-300 bg-white px-2.5 text-xs text-stone-900 placeholder:text-stone-400 focus:border-blue-700 focus:outline-none sm:w-60"
             />
             <button
               type="submit"
-              disabled={searchMatches.length === 0}
+              disabled={globalMatches.length === 0}
               className="h-[34px] rounded-lg bg-slate-900 px-2.5 text-xs font-bold text-white transition hover:bg-blue-800 disabled:opacity-40"
             >
               Route
@@ -339,123 +486,129 @@ export default function HistoryTrainLab() {
           </form>
         </div>
 
-        {/* Live Search Matches Pills */}
+        {/* Live Search Matches */}
         {normalizedSearch && (
           <div className="flex flex-wrap items-center gap-1.5 text-xs">
             <span className="font-bold text-stone-500">Matches:</span>
-            {searchMatches.length === 0 ? (
+            {globalMatches.length === 0 ? (
               <span className="text-stone-500">
                 No station matches "{search}".
               </span>
             ) : (
-              searchMatches.map(({ s, idx }) => (
+              globalMatches.slice(0, 6).map(({ tIdx, sIdx, train: t, station: s }) => (
                 <button
-                  key={s.id}
+                  key={`${t.id}-${s.id}`}
                   type="button"
-                  onClick={() =>
-                    jumpToStation(
-                      idx,
-                      `Routed via "${search.trim()}" → ${s.name} (${s.period})`,
-                    )
-                  }
+                  onClick={() => {
+                    const msg = `Routed "${search.trim()}" → ${t.name}: ${s.name}`;
+                    if (tIdx === trainIdx) {
+                      setPlaying(false);
+                      setRouteBanner(msg);
+                      moveToStation(sIdx, false);
+                    } else {
+                      switchTrain(tIdx, sIdx, msg);
+                    }
+                  }}
                   className="rounded-full border border-blue-300 bg-blue-50 px-2.5 py-0.5 font-bold text-blue-900 hover:bg-blue-100"
                 >
-                  {s.order}. {s.name} ({s.period})
+                  {t.number}. {s.name} ({s.period})
                 </button>
               ))
             )}
           </div>
         )}
 
-        {routeLabel && (
+        {routeBanner && (
           <div
             aria-live="polite"
             className="rounded-lg border border-amber-300 bg-amber-50 px-3 py-1.5 text-xs font-bold text-amber-950"
           >
-            🚂 {routeLabel}
+            🚂 {routeBanner}
           </div>
         )}
 
-        {/* Map + Active Station Card */}
-        <div className="grid grid-cols-1 gap-4 lg:grid-cols-[1.35fr_1fr]">
-          {/* Indian Map SVG with Railway Track & Animated Train */}
-          <div className="relative overflow-hidden rounded-2xl border-2 border-stone-300 bg-[#e4eef8] shadow-inner">
+        {/* Map + Details & Departure Riddle */}
+        <div className="grid grid-cols-1 gap-4 lg:grid-cols-[1.28fr_1fr]">
+          {/* Indian Map with Period-Adaptive Background & Light Track */}
+          <div
+            className="relative overflow-hidden rounded-2xl border-2 border-stone-300 shadow-inner transition-colors duration-500"
+            style={{ backgroundColor: train.theme.sea }}
+          >
             <svg
               viewBox="115 45 470 490"
               className="block h-auto w-full select-none"
               role="img"
-              aria-label="Indian map with History Express railway route"
+              aria-label={`${train.name} route across India`}
             >
-              {/* Subcontinent landmass */}
               {subcontinentShapes.map((shape) => (
                 <path
                   key={shape.name}
                   d={shape.path}
-                  fill={shape.name === "India" ? "#fffdf7" : "#f3ede0"}
+                  fill={
+                    shape.name === "India"
+                      ? train.theme.land
+                      : train.theme.otherLand
+                  }
                   stroke="#b8a58e"
                   strokeWidth={shape.name === "India" ? 1.2 : 0.7}
+                  style={{ transition: "fill 0.45s ease" }}
                 />
               ))}
 
-              {/* Indian state borders */}
               {subcontinentStates.map((d, i) => (
                 <path
                   key={i}
                   d={d}
                   fill="none"
                   stroke="#d7c4a7"
-                  strokeWidth={0.6}
+                  strokeWidth={0.55}
                   strokeDasharray="2 2"
                 />
               ))}
 
-              {/* Rivers */}
               {subcontinentRivers.map((r, i) => (
                 <path
                   key={`${r.name}-${i}`}
                   d={r.path}
                   fill="none"
-                  stroke="#8bb8de"
-                  strokeWidth={0.85}
-                  opacity={0.7}
+                  stroke="#7aaed6"
+                  strokeWidth={0.8}
+                  opacity={0.65}
                 />
               ))}
 
-              {/* Railway Track Bed + Sleepers */}
+              {/* Subtle, ultra-light directional route line */}
               <path
                 ref={trackRef}
                 d={trackD}
                 fill="none"
-                stroke="#44403c"
-                strokeWidth={3}
-                strokeOpacity={0.35}
+                stroke={train.theme.accent}
+                strokeWidth={1.35}
+                strokeDasharray="3 4"
+                strokeOpacity={0.28}
                 strokeLinecap="round"
-              />
-              <path
-                d={trackD}
-                fill="none"
-                stroke="#78716c"
-                strokeWidth={5}
-                strokeDasharray="1.5 6"
-                strokeOpacity={0.5}
               />
 
               {/* Station Pins */}
               {projected.map(({ station, pt }, idx) => {
-                const isActive = idx === currentIdx;
-                const color = ERA_COLOR[station.era];
+                const isActive = idx === stationIdx && !activeWayside;
+                const isDone = !!cleared[station.id];
                 return (
                   <g
                     key={station.id}
                     className="cursor-pointer"
-                    onClick={() => jumpToStation(idx)}
+                    onClick={() => {
+                      if (gateEnabled && !isCleared && idx > stationIdx) return;
+                      setPlaying(false);
+                      moveToStation(idx, false);
+                    }}
                   >
                     {isActive && (
                       <circle
                         cx={pt[0]}
                         cy={pt[1]}
                         r={12}
-                        fill={color}
+                        fill={train.theme.accent}
                         fillOpacity={0.22}
                       />
                     )}
@@ -463,16 +616,16 @@ export default function HistoryTrainLab() {
                       cx={pt[0]}
                       cy={pt[1]}
                       r={isActive ? 6.5 : 4.5}
-                      fill={color}
+                      fill={isDone ? "#15803d" : train.theme.accent}
                       stroke="#fff"
                       strokeWidth={1.6}
                     />
                     {isActive && (
                       <g transform={`translate(${pt[0]}, ${pt[1] - 13})`}>
                         <rect
-                          x={-44}
+                          x={-48}
                           y={-15}
-                          width={88}
+                          width={96}
                           height={15}
                           rx={4}
                           fill="#181613"
@@ -496,15 +649,13 @@ export default function HistoryTrainLab() {
               <g
                 transform={`translate(${trainPose.x}, ${trainPose.y}) rotate(${trainPose.angle})`}
               >
-                {/* Headlamp beam when moving */}
                 {isMoving && (
                   <polygon
                     points="10,0 26,-7 26,7"
                     fill="#fde047"
-                    fillOpacity={0.45}
+                    fillOpacity={0.5}
                   />
                 )}
-                {/* Train body */}
                 <rect
                   x={-11}
                   y={-6}
@@ -515,10 +666,8 @@ export default function HistoryTrainLab() {
                   stroke="#fde047"
                   strokeWidth={1.4}
                 />
-                {/* Boiler & chimney */}
-                <circle cx={6} cy={0} r={3.2} fill="#dc2626" />
+                <circle cx={6} cy={0} r={3.2} fill={train.theme.accent} />
                 <rect x={-9} y={-4} width={6} height={8} rx={1} fill="#b45309" />
-                {/* Steam puff when chugging */}
                 {isMoving && (
                   <circle
                     cx={-14}
@@ -531,39 +680,52 @@ export default function HistoryTrainLab() {
               </g>
             </svg>
 
-            {/* Era Legend */}
-            <div className="flex flex-wrap items-center gap-3 border-t border-stone-300 bg-[#fffdf7]/90 px-3 py-1.5 text-[11px] font-bold text-stone-700">
-              {(["Ancient", "Medieval", "Modern"] as const).map((era) => (
-                <button
-                  key={era}
-                  type="button"
-                  onClick={() => {
-                    const idx = HISTORY_TRAIN_STATIONS.findIndex(
-                      (s) => s.era === era,
-                    );
-                    if (idx >= 0) jumpToStation(idx, `Jumped to ${era} India`);
-                  }}
-                  className="inline-flex items-center gap-1.5 hover:underline"
-                >
-                  <span
-                    className="inline-block h-2.5 w-2.5 rounded-full"
-                    style={{ backgroundColor: ERA_COLOR[era] }}
-                  />
-                  {era}
-                </button>
-              ))}
+            {/* Wayside Signal Halt Board Overlay */}
+            {activeWayside && (
+              <div
+                aria-live="polite"
+                className="absolute inset-x-3 bottom-10 z-10 rounded-xl border-2 border-amber-500 bg-[#fffdf7]/95 p-3 shadow-lg backdrop-blur-xs"
+              >
+                <div className="flex items-start justify-between gap-2">
+                  <div>
+                    <span className="inline-block rounded bg-amber-200 px-2 py-0.5 text-[11px] font-bold text-amber-950">
+                      ⚡ Wayside Halt · {activeWayside.board.tag}
+                    </span>
+                    <h4 className="mt-1 font-marker text-lg font-bold text-slate-900">
+                      {activeWayside.board.title}
+                    </h4>
+                    <p className="text-xs text-stone-800">
+                      {activeWayside.board.fact}
+                    </p>
+                  </div>
+                  <button
+                    type="button"
+                    onClick={continueFromWayside}
+                    className="shrink-0 rounded-lg bg-slate-900 px-3 py-1.5 text-xs font-bold text-white hover:bg-blue-800"
+                  >
+                    Continue →
+                  </button>
+                </div>
+              </div>
+            )}
+
+            <div className="flex items-center justify-between border-t border-stone-300 bg-[#fffdf7]/90 px-3 py-1.5 text-[11px] font-bold text-stone-700">
+              <span>Direction: North → West → South → East</span>
+              <span>
+                Cleared: {clearedCount}/{stations.length}
+              </span>
             </div>
           </div>
 
-          {/* Active Station Details Card */}
-          <div className="flex flex-col justify-between rounded-2xl border-2 border-stone-800 bg-[#fffdf7] p-4 shadow-sm">
-            <div>
+          {/* Right Panel: Station Details + Permission Riddle */}
+          <div className="flex flex-col gap-3">
+            {/* Details Card */}
+            <div className="rounded-2xl border-2 border-stone-800 bg-[#fffdf7] p-4 shadow-sm">
               <div className="mb-2 flex flex-wrap items-center justify-between gap-2">
                 <span
-                  className={`rounded-full border px-2.5 py-0.5 text-xs font-bold ${ERA_BADGE[active.era]}`}
+                  className={`rounded-full border px-2.5 py-0.5 text-xs font-bold ${train.theme.badge}`}
                 >
-                  {active.era} India · Stop {active.order}/
-                  {HISTORY_TRAIN_STATIONS.length}
+                  Stop {active.order}/{stations.length}
                 </span>
                 <span className="text-xs font-bold text-red-700">
                   {active.period}
@@ -576,43 +738,108 @@ export default function HistoryTrainLab() {
                   ({active.region})
                 </span>
               </h3>
-              <p className="mt-1 text-sm font-bold text-blue-900">
+              <p className="mt-0.5 text-sm font-bold text-blue-900">
                 {active.headline}
               </p>
 
-              <ul className="mt-3 list-disc space-y-1.5 pl-4 text-xs leading-relaxed text-stone-800 sm:text-sm">
+              <ul className="mt-2.5 list-disc space-y-1.5 pl-4 text-xs leading-relaxed text-stone-800 sm:text-sm">
                 {active.facts.map((fact) => (
                   <li key={fact}>{fact}</li>
                 ))}
               </ul>
 
-              <div className="mt-3 rounded-lg border border-amber-300 bg-amber-50 px-3 py-2 text-xs font-bold text-amber-950">
+              <div className="mt-2.5 rounded-lg border border-amber-300 bg-amber-50 px-3 py-1.5 text-xs font-bold text-amber-950">
                 Hook: {active.hook}
               </div>
             </div>
 
+            {/* Departure Permission Riddle */}
+            <div className="rounded-2xl border border-stone-300 bg-white p-3.5 shadow-xs">
+              <div className="mb-1.5 flex items-center justify-between text-xs font-bold">
+                <span className="text-slate-900">
+                  {cleared[active.id]
+                    ? "🟢 Green Signal — Ready to Depart!"
+                    : "🚦 Station Departure Riddle"}
+                </span>
+                {gateEnabled && !cleared[active.id] && (
+                  <span className="text-[11px] text-amber-800">
+                    Answer to unlock next stop
+                  </span>
+                )}
+              </div>
+
+              <p className="mb-2 text-xs font-semibold text-stone-800">
+                {active.riddle.question}
+              </p>
+
+              <div className="grid grid-cols-1 gap-1.5">
+                {shuffledOptions.map((opt) => {
+                  const isAns = opt === active.riddle.answer;
+                  const isPicked = opt === pickedOption;
+                  const showResult = cleared[active.id] || isPicked;
+                  let cls =
+                    "border-stone-300 bg-[#fffdf7] text-stone-800 hover:border-blue-600 hover:bg-blue-50/40";
+                  if (showResult) {
+                    if (isAns && (cleared[active.id] || isPicked)) {
+                      cls =
+                        "border-emerald-600 bg-emerald-50 text-emerald-950 font-bold";
+                    } else if (isPicked && !isAns) {
+                      cls = "border-red-600 bg-red-50 text-red-900";
+                    }
+                  }
+                  return (
+                    <button
+                      key={opt}
+                      type="button"
+                      disabled={!!cleared[active.id]}
+                      onClick={() => onAnswerRiddle(opt)}
+                      className={`rounded-lg border px-2.5 py-1.5 text-left text-xs transition ${cls}`}
+                    >
+                      {opt}
+                    </button>
+                  );
+                })}
+              </div>
+
+              {pickedOption && (
+                <div
+                  aria-live="polite"
+                  className={`mt-2 rounded-lg px-2.5 py-1.5 text-xs ${
+                    cleared[active.id]
+                      ? "bg-emerald-50 text-emerald-950"
+                      : "bg-red-50 text-red-900"
+                  }`}
+                >
+                  {cleared[active.id] ? "✓ " : "Try again: "}
+                  {cleared[active.id]
+                    ? active.riddle.explain
+                    : "Hint — re-read the station facts above!"}
+                </div>
+              )}
+            </div>
+
             {/* Station Line Strip */}
-            <div className="mt-4 border-t border-stone-200 pt-3">
-              <div className="mb-1.5 text-[11px] font-bold uppercase tracking-wider text-stone-500">
-                Route Stops
-              </div>
-              <div className="flex flex-wrap gap-1">
-                {HISTORY_TRAIN_STATIONS.map((s, idx) => (
-                  <button
-                    key={s.id}
-                    type="button"
-                    onClick={() => jumpToStation(idx)}
-                    title={`${s.name} (${s.period})`}
-                    className={`rounded px-1.5 py-0.5 text-[11px] font-bold transition ${
-                      idx === currentIdx
-                        ? "bg-slate-900 text-white"
+            <div className="flex flex-wrap gap-1">
+              {stations.map((s, idx) => (
+                <button
+                  key={s.id}
+                  type="button"
+                  disabled={gateEnabled && !isCleared && idx > stationIdx}
+                  onClick={() => {
+                    setPlaying(false);
+                    moveToStation(idx, false);
+                  }}
+                  className={`rounded px-1.5 py-0.5 text-[11px] font-bold transition disabled:opacity-40 ${
+                    idx === stationIdx
+                      ? "bg-slate-900 text-white"
+                      : cleared[s.id]
+                        ? "bg-emerald-100 text-emerald-900"
                         : "bg-stone-100 text-stone-700 hover:bg-amber-100"
-                    }`}
-                  >
-                    {s.order}. {s.name}
-                  </button>
-                ))}
-              </div>
+                  }`}
+                >
+                  {s.order}. {s.name}
+                </button>
+              ))}
             </div>
           </div>
         </div>
@@ -625,7 +852,7 @@ export default function HistoryTrainLab() {
           >
             ← Back to History Index
           </button>
-          <span>Click any station on the map or route strip to travel</span>
+          <span>7 Era Trains · Geographical North→West→South→East</span>
         </div>
       </div>
     </SheetFrame>
