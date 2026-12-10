@@ -492,6 +492,35 @@ export default function IndexSheet() {
                           </ul>
                         </div>
                       )}
+                    {subject.id === "history" &&
+                      (!normalizedQuery ||
+                        "history express train lab map".includes(
+                          normalizedQuery,
+                        )) && (
+                        <div className="idx-group">
+                          <ul>
+                            <li>
+                              <button
+                                type="button"
+                                className="idx-row"
+                                onClick={() => navigate("history/train-lab")}
+                              >
+                                <span className="idx-no">🚂</span>
+                                <span className="idx-title">
+                                  History Express · India Map Train
+                                </span>
+                                <span className="idx-badges">
+                                  <span className="idx-badge idx-badge-map">
+                                    Lab
+                                  </span>
+                                </span>
+                                <span className="idx-leader" aria-hidden="true" />
+                                <span className="idx-page">Interactive</span>
+                              </button>
+                            </li>
+                          </ul>
+                        </div>
+                      )}
                     <Group
                       chapters={subject.chapters.filter((c) => !c.partId)}
                       progressMap={progressMap}

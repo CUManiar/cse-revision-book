@@ -12,6 +12,7 @@ import ArticleGame from "./ArticleGame";
 import ChapterSheet, { type RecallStats } from "./ChapterSheet";
 import Cover from "./Cover";
 import EdgeNav from "./EdgeNav";
+import HistoryTrainLab from "./HistoryTrainLab";
 import IndexSheet from "./IndexSheet";
 
 /**
@@ -109,8 +110,11 @@ export default function Notebook() {
   const found = findChapter(rawPath);
   const practice = PRACTICE_SESSIONS.find((p) => p.path === rawPath) ?? null;
   const isArticleGame = rawPath === "polity/article-game";
+  const isTrainLab = rawPath === "history/train-lab";
   const path =
-    found || practice || isArticleGame || rawPath === "index" ? rawPath : "";
+    found || practice || isArticleGame || isTrainLab || rawPath === "index"
+      ? rawPath
+      : "";
 
   useEffect(() => {
     if (practice) {
@@ -183,12 +187,14 @@ export default function Notebook() {
       document.title = `${practice.title} · CSE Revision Book`;
     } else if (isArticleGame) {
       document.title = "Articles, Parts & Schedules Game · CSE Revision Book";
+    } else if (isTrainLab) {
+      document.title = "History Express Train Lab · CSE Revision Book";
     } else if (path === "index") {
       document.title = "Index · CSE Revision Book";
     } else {
       document.title = "CSE Revision Book · UPSC Handwritten Notebook";
     }
-  }, [found, practice, isArticleGame, path]);
+  }, [found, practice, isArticleGame, isTrainLab, path]);
 
   // Mobile horizontal swipe navigation (left = next page, right = previous page)
   const swipeRef = useRef<{
@@ -272,6 +278,17 @@ export default function Notebook() {
       badge: "Game",
     });
   }
+  if (
+    !normalizedJump ||
+    "history express train lab map route".includes(normalizedJump)
+  ) {
+    jumpItems.push({
+      path: "history/train-lab",
+      label: "🚂 History Express · India Map Train",
+      group: "History",
+      badge: "Lab",
+    });
+  }
   for (const subject of subjects) {
     for (const ch of subject.chapters) {
       const match =
@@ -316,7 +333,9 @@ export default function Notebook() {
       ? practice.title
       : isArticleGame
         ? "Articles, Parts & Schedules Game"
-        : path === "index"
+        : isTrainLab
+          ? "History Express · India Map Train"
+          : path === "index"
           ? "Subject & Chapter Index"
           : "Cover Page";
 
@@ -610,6 +629,8 @@ export default function Notebook() {
             </section>
           ) : isArticleGame ? (
             <ArticleGame />
+          ) : isTrainLab ? (
+            <HistoryTrainLab />
           ) : path === "index" ? (
             <IndexSheet />
           ) : (

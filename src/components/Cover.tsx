@@ -201,6 +201,13 @@ export default function Cover() {
             >
               ★ Articles, Parts &amp; Schedules Game
             </button>
+            <button
+              type="button"
+              className="cover-lab-pill is-featured"
+              onClick={() => navigate("history/train-lab")}
+            >
+              🚂 History Express Train Lab
+            </button>
             {PRACTICE_SESSIONS.map((item) => (
               <button
                 key={item.path}
