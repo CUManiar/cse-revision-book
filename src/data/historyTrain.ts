@@ -84,7 +84,11 @@ export const HISTORY_TRAINS: HistoryTrain[] = [
         { dynasty: "Chalcolithic", span: "2500–700 BCE", keyRulers: "Jorwe / Ahar", note: "Copper + stone tools; Daimabad bronzes" },
         { dynasty: "Harappan (IVC)", span: "2600–1900 BCE", keyRulers: "Urban Guilds", note: "Grid towns, baked bricks, drainage, seals" },
       ],
-      kings: ["No dynastic kings attested", "Pashupati / Priest-King (Mohenjo-daro steatite bust)", "Urban civic planning & merchant guilds"],
+      kings: [
+        "No dynastic kings attested (Pre-history / IVC)",
+        "Priest-King (Mohenjo-daro steatite bust — civic/ritual authority)",
+        "Urban civic guilds & trade councils (Harappan cities)",
+      ],
       terminologies: [
         { term: "Microliths", meaning: "Tiny geometric Mesolithic flint blades" },
         { term: "Meluhha", meaning: "Mesopotamian name for Indus region" },
@@ -323,7 +327,12 @@ export const HISTORY_TRAINS: HistoryTrain[] = [
         { dynasty: "16 Mahajanapadas", span: "600–321 BCE", keyRulers: "Bimbisara, Ajatashatru", note: "Magadha hegemony; NBPW pottery & punch-marked coins" },
         { dynasty: "Buddhism Rise", span: "563–483 BCE", keyRulers: "Gautama Buddha", note: "Lumbini → Bodh Gaya → Sarnath → Kushinagar" },
       ],
-      kings: ["Sudas (Battle of Ten Kings)", "Bimbisara (Haryanka, Rajagriha)", "Ajatashatru (1st Buddhist Council)", "Prasenajit (Kosala) & Udayin (Pataliputra)"],
+      kings: [
+        "Sudas — Bharata Clan (Important Rigvedic King, Ten Kings Battle)",
+        "Bimbisara — Haryanka Dynasty (Founder of Magadha power, Rajagriha)",
+        "Ajatashatru — Haryanka Dynasty (Important King, 1st Buddhist Council)",
+        "Udayin — Haryanka Dynasty (Founder of Pataliputra) & Prasenajit (Kosala)",
+      ],
       terminologies: [
         { term: "Gavishthi", meaning: "Search for cows / Rigvedic battle" },
         { term: "Sabha / Samiti", meaning: "Elder council / general tribal assembly" },
@@ -479,7 +488,12 @@ export const HISTORY_TRAINS: HistoryTrain[] = [
         { dynasty: "Shishunaga & Nanda", span: "413–321 BCE", keyRulers: "Mahapadma Nanda, Dhana Nanda", note: "First non-Kshatriya empire; massive standing army" },
         { dynasty: "Macedonian Invasion", span: "326 BCE", keyRulers: "Alexander vs Porus", note: "Battle of Hydaspes (Jhelum); Beas mutiny" },
       ],
-      kings: ["Vardhamana Mahavira (24th Tirthankara)", "Darius I (Persia)", "Mahapadma Nanda (Ekarat)", "Alexander & Porus (Jhelum)"],
+      kings: [
+        "Vardhamana Mahavira — Jnatrika Clan (24th Jain Tirthankara, key teacher)",
+        "Darius I — Achaemenid Empire (Important Persian King, 516 BCE)",
+        "Mahapadma Nanda — Nanda Dynasty (Founder, Ekarat)",
+        "Dhana Nanda (Last Nanda) & Porus — Paurava (Important King at Jhelum)",
+      ],
       terminologies: [
         { term: "Syadvada", meaning: "Jain doctrine of conditional/partial truth" },
         { term: "Sallekhana", meaning: "Ritual fasting unto death in Jainism" },
@@ -620,7 +634,12 @@ export const HISTORY_TRAINS: HistoryTrain[] = [
         { dynasty: "Ashoka", span: "268–232 BCE", keyRulers: "Devanampiya Piyadassi", note: "Kalinga War (261 BCE) → Dhamma & Rock/Pillar Edicts" },
         { dynasty: "Later Mauryas", span: "232–185 BCE", keyRulers: "Dasharatha → Brihadratha", note: "Barabar caves; overthrown by Pushyamitra Shunga" },
       ],
-      kings: ["Chandragupta Maurya", "Bindusara", "Ashoka the Great", "Brihadratha (last Maurya)"],
+      kings: [
+        "Chandragupta Maurya — Mauryan Dynasty (Founder, 321 BCE)",
+        "Bindusara — Mauryan Dynasty (Important King, Deccan expansion)",
+        "Ashoka — Mauryan Dynasty (Greatest King, Dhamma & Edicts)",
+        "Brihadratha — Mauryan Dynasty (Last King, 185 BCE)",
+      ],
       terminologies: [
         { term: "Dhamma-mahamattas", meaning: "Officers appointed by Ashoka to spread Dhamma" },
         { term: "Sita", meaning: "Revenue from crown agricultural lands" },
@@ -772,7 +791,13 @@ export const HISTORY_TRAINS: HistoryTrain[] = [
         { dynasty: "Satavahanas", span: "1st c. BCE–3rd c. CE", keyRulers: "Gautamiputra Satakarni", note: "First land grants to Brahmanas; Amaravati & Karle" },
         { dynasty: "Kushanas", span: "1st–3rd c. CE", keyRulers: "Kanishka (78 CE)", note: "Silk Route; 4th Buddhist Council; Gandhara & Mathura art" },
       ],
-      kings: ["Pushyamitra Shunga", "Menander (Milinda)", "Kanishka (Shaka Era 78 CE)", "Gautamiputra Satakarni & Rudradaman I"],
+      kings: [
+        "Pushyamitra Shunga — Shunga Dynasty (Founder, 185 BCE)",
+        "Menander (Milinda) — Indo-Greeks (Important King, Milindapanho)",
+        "Simuka (Founder) & Gautamiputra Satakarni (Greatest) — Satavahanas",
+        "Kujula Kadphises (Founder) & Kanishka (Greatest, 78 CE) — Kushanas",
+        "Rudradaman I — Shaka Western Kshatrapas (Important King, Junagadh)",
+      ],
       terminologies: [
         { term: "Kshatrapa", meaning: "Provincial governor under Shakas/Kushanas" },
         { term: "Brahmadeya / Agrahara", meaning: "Tax-free land grants (started by Satavahanas)" },
@@ -895,7 +920,13 @@ export const HISTORY_TRAINS: HistoryTrain[] = [
         { dynasty: "Later Guptas", span: "455–550 CE", keyRulers: "Skandagupta", note: "Repulsed Hunas; Junagadh inscription" },
         { dynasty: "Pushyabhutis (Vardhana)", span: "606–647 CE", keyRulers: "Harshavardhana", note: "Kannauj capital; Xuanzang; halted at Narmada by Pulakeshin II" },
       ],
-      kings: ["Samudragupta (Kaviraja)", "Chandragupta II (Vikramaditya)", "Kumaragupta I (Nalanda)", "Harshavardhana (Shiladitya)"],
+      kings: [
+        "Vindhyashakti (Founder) & Pravarasena I (Important) — Vakatakas",
+        "Sri Gupta (Founder) & Chandragupta I (Real Founder, 319 CE) — Guptas",
+        "Samudragupta & Chandragupta II — Guptas (Greatest Kings)",
+        "Kumaragupta I (Nalanda) & Skandagupta (Huna repulse) — Guptas",
+        "Prabhakaravardhana (Founder) & Harshavardhana (Greatest) — Pushyabhutis",
+      ],
       terminologies: [
         { term: "Bhukti / Vishaya", meaning: "Province (Uparika) / District (Vishayapati)" },
         { term: "Vishti", meaning: "Forced labour tax in Gupta-post-Gupta period" },
@@ -1021,7 +1052,12 @@ export const HISTORY_TRAINS: HistoryTrain[] = [
         { dynasty: "Pallavas of Kanchi", span: "600–750 CE", keyRulers: "Mahendravarman I, Narasimhavarman I", note: "Mahabalipuram Rathas & Shore Temple" },
         { dynasty: "Sindh Arab Arrival", span: "712 CE", keyRulers: "Muhammad bin Qasim vs Dahir", note: "Chachnama; early Indo-Arab astronomy/trade" },
       ],
-      kings: ["Narasimhavarman I (Vatapikonda)", "Rajasimha (Narasimhavarman II)", "Pulakeshin II (Aihole Prashasti)", "Vikramaditya II (conquered Kanchi)"],
+      kings: [
+        "Pulakeshin I (Founder) & Pulakeshin II (Greatest) — Badami Chalukyas",
+        "Vikramaditya II — Badami Chalukyas (Important King, Kanchi victory)",
+        "Simhavishnu (Founder) & Narasimhavarman I (Greatest) — Pallavas",
+        "Mahendravarman I & Rajasimha (Narasimhavarman II) — Pallavas (Important)",
+      ],
       terminologies: [
         { term: "Mandapa / Ratha", meaning: "Rock-cut pillared hall / monolithic shrine" },
         { term: "Ghatika", meaning: "Brahmanical centre of learning at Kanchi" },
@@ -1126,7 +1162,13 @@ export const HISTORY_TRAINS: HistoryTrain[] = [
         { dynasty: "Ghaznavids", span: "1000–1030 CE", keyRulers: "Mahmud of Ghazni", note: "17 raids; Somnath (1025); Al-Biruni's Kitab-ul-Hind" },
         { dynasty: "Ghurids", span: "1175–1206 CE", keyRulers: "Muhammad Ghori", note: "Tarain I (1191) & Tarain II (1192) vs Prithviraj Chauhan" },
       ],
-      kings: ["Dharmapala", "Mihira Bhoja", "Amoghavarsha I", "Rajaraja I & Rajendra I", "Prithviraj Chauhan"],
+      kings: [
+        "Nagabhata I (Founder) & Mihira Bhoja (Greatest) — Gurjara-Pratiharas",
+        "Gopala (Founder) & Dharmapala (Greatest) — Pala Dynasty",
+        "Dantidurga (Founder), Krishna I & Amoghavarsha I (Greatest) — Rashtrakutas",
+        "Vijayalaya (Founder), Rajaraja I & Rajendra I (Greatest) — Imperial Cholas",
+        "Prithviraj III Chauhan — Chahamanas of Shakambhari (Important King)",
+      ],
       terminologies: [
         { term: "Kudavolai", meaning: "Chola pot-ticket lottery for village committees" },
         { term: "Vellanvagai / Brahmadeya", meaning: "Peasant land / Brahmin tax-free village" },
@@ -1276,7 +1318,14 @@ export const HISTORY_TRAINS: HistoryTrain[] = [
         { dynasty: "Mughal Empire", span: "1526–1707 CE", keyRulers: "Babur, Akbar, Jahangir, Shah Jahan, Aurangzeb", note: "Panipat I (1526); Mansabdari, Zabti, Sulh-i-Kul" },
         { dynasty: "Maratha Confederacy", span: "1674–1761 CE", keyRulers: "Shivaji, Peshwas", note: "Ashtapradhan; Chauth & Sardeshmukhi" },
       ],
-      kings: ["Alauddin Khilji", "Muhammad bin Tughlaq", "Krishnadevaraya", "Akbar & Shah Jahan", "Chhatrapati Shivaji Maharaj"],
+      kings: [
+        "Qutbuddin Aibak (Founder) & Iltutmish / Balban (Important) — Mamluks",
+        "Jalaluddin (Founder) & Alauddin Khilji (Greatest) — Khiljis",
+        "Ghiyasuddin (Founder), MBT & Firuz Shah (Important) — Tughlaqs",
+        "Harihara & Bukka (Founders) & Krishnadevaraya (Greatest) — Vijayanagara",
+        "Babur (Founder), Akbar & Shah Jahan (Important) — Mughals",
+        "Chhatrapati Shivaji Maharaj — Marathas (Founder, 1674 CE)",
+      ],
       terminologies: [
         { term: "Iqta / Mansab", meaning: "Sultanate revenue assignment / Mughal rank (Zat & Sawar)" },
         { term: "Dagh & Chehra", meaning: "Horse branding & soldier descriptive roll" },
@@ -1427,7 +1476,13 @@ export const HISTORY_TRAINS: HistoryTrain[] = [
         { dynasty: "INC & Swadeshi", span: "1885–1916", keyRulers: "Dadabhai, Tilak, Gokhale", note: "Drain Theory; Partition of Bengal (1905); Lucknow Pact" },
         { dynasty: "Gandhian Mass Era", span: "1917–1947", keyRulers: "Gandhi, Nehru, Bose, Patel, Ambedkar", note: "Champaran, NCM, Dandi (CDM), Quit India (1942), INA" },
       ],
-      kings: ["Raja Ram Mohan Roy & Dayananda Saraswati", "Bal Gangadhar Tilak & Gopal Krishna Gokhale", "Mahatma Gandhi & Jawaharlal Nehru", "Subhas Chandra Bose & Dr. B.R. Ambedkar"],
+      kings: [
+        "Raja Ram Mohan Roy (Brahmo Samaj Founder) & Dayananda Saraswati (Arya Samaj Founder)",
+        "Dadabhai Naoroji (Drain Theory) & Gopal Krishna Gokhale (Moderates)",
+        "Bal Gangadhar Tilak (Extremists) & Lala Lajpat Rai (Key Leaders)",
+        "Mahatma Gandhi (Mass Era Leader) & Jawaharlal Nehru / Sardar Patel",
+        "Subhas Chandra Bose (Forward Bloc / INA) & Dr. B.R. Ambedkar",
+      ],
       terminologies: [
         { term: "Permanent / Ryotwari / Mahalwari", meaning: "Zamindari (Bengal) / Direct peasant (Madras) / Village (North)" },
         { term: "Drain of Wealth", meaning: "Unrequited export surplus theory (Dadabhai Naoroji)" },
