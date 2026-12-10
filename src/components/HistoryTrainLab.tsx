@@ -859,24 +859,40 @@ export default function HistoryTrainLab() {
                           strokeWidth={1.5}
                         />
                         <circle cx={0} cy={-17.5} r={3.2} fill="#fff" />
-                        <g transform="translate(0, -31)">
-                          <rect
-                            x={-54}
-                            y={-14}
-                            width={108}
-                            height={15}
-                            rx={4}
-                            fill="#181613"
-                          />
-                          <text
-                            textAnchor="middle"
-                            y={-4}
-                            fill="#fff"
-                            fontSize="8.5"
-                            fontWeight="700"
-                          >
-                            📍 {station.order}. {station.name}
-                          </text>
+                        <g
+                          transform={`translate(${Math.max(
+                            120 + (Math.max(88, `${station.order}. ${station.name}`.length * 5.2 + 18) / 2) - pt[0],
+                            Math.min(
+                              580 - (Math.max(88, `${station.order}. ${station.name}`.length * 5.2 + 18) / 2) - pt[0],
+                              0,
+                            ),
+                          )}, -31)`}
+                        >
+                          {(() => {
+                            const label = `${station.order}. ${station.name}`;
+                            const pillW = Math.max(88, label.length * 5.2 + 18);
+                            return (
+                              <>
+                                <rect
+                                  x={-pillW / 2}
+                                  y={-14}
+                                  width={pillW}
+                                  height={15}
+                                  rx={4}
+                                  fill="#181613"
+                                />
+                                <text
+                                  textAnchor="middle"
+                                  y={-4}
+                                  fill="#fff"
+                                  fontSize="8.5"
+                                  fontWeight="700"
+                                >
+                                  {label}
+                                </text>
+                              </>
+                            );
+                          })()}
                         </g>
                       </g>
                     )}
@@ -908,27 +924,36 @@ export default function HistoryTrainLab() {
                             strokeWidth={1.5}
                           />
                           <circle cx={0} cy={-19.5} r={3} fill="#fffdf7" />
-                          <g transform="translate(0, -33)">
-                            <rect
-                              x={-48}
-                              y={-14}
-                              width={96}
-                              height={15}
-                              rx={4}
-                              fill="#92400e"
-                              stroke="#fde68a"
-                              strokeWidth={0.9}
-                            />
-                            <text
-                              textAnchor="middle"
-                              y={-4}
-                              fill="#fff"
-                              fontSize="8.2"
-                              fontWeight="700"
-                            >
-                              📍 {pin.name}
-                            </text>
-                          </g>
+                          {(() => {
+                            const pillW = Math.max(76, pin.name.length * 5.1 + 18);
+                            const dx = Math.max(
+                              120 + pillW / 2 - px,
+                              Math.min(580 - pillW / 2 - px, 0),
+                            );
+                            return (
+                              <g transform={`translate(${dx}, -33)`}>
+                                <rect
+                                  x={-pillW / 2}
+                                  y={-14}
+                                  width={pillW}
+                                  height={15}
+                                  rx={4}
+                                  fill="#92400e"
+                                  stroke="#fde68a"
+                                  strokeWidth={0.9}
+                                />
+                                <text
+                                  textAnchor="middle"
+                                  y={-4}
+                                  fill="#fff"
+                                  fontSize="8.2"
+                                  fontWeight="700"
+                                >
+                                  {pin.name}
+                                </text>
+                              </g>
+                            );
+                          })()}
                         </g>
                       );
                     })
