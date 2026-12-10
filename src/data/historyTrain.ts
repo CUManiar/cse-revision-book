@@ -41,6 +41,22 @@ export type TrainStation = {
   waysideAfter?: WaysideBoard;
 };
 
+export type PeriodDynastyRow = {
+  dynasty: string;
+  span: string;
+  keyRulers: string;
+  note: string;
+};
+
+export type PeriodChart = {
+  dynasties: PeriodDynastyRow[];
+  kings: string[];
+  terminologies: { term: string; meaning: string }[];
+  architecture: string[];
+  literature: string[];
+  practices: string[];
+};
+
 export type HistoryTrain = {
   id: string;
   number: number;
@@ -48,6 +64,7 @@ export type HistoryTrain = {
   subtitle: string;
   accent: string;
   badge: string;
+  knowThePeriod: PeriodChart;
   stations: TrainStation[];
 };
 
@@ -59,6 +76,25 @@ export const HISTORY_TRAINS: HistoryTrain[] = [
     subtitle: "Palaeolithic → Mesolithic → Neolithic → Chalcolithic → Harappan",
     accent: "#9a4b16",
     badge: "bg-amber-100 text-amber-950 border-amber-400",
+    knowThePeriod: {
+      dynasties: [
+        { dynasty: "Palaeolithic", span: "2M–10,000 BCE", keyRulers: "Hunter-gatherers", note: "Quartzite handaxes (Madrasian), Ostrich eggshells" },
+        { dynasty: "Mesolithic", span: "10,000–6000 BCE", keyRulers: "Microlith users", note: "Bhimbetka rock art; Bagor & Adamgarh domestication" },
+        { dynasty: "Neolithic", span: "7000–1000 BCE", keyRulers: "Early farmers", note: "Mehrgarh wheat/cotton; Burzahom pit-dwellings" },
+        { dynasty: "Chalcolithic", span: "2500–700 BCE", keyRulers: "Jorwe / Ahar", note: "Copper + stone tools; Daimabad bronzes" },
+        { dynasty: "Harappan (IVC)", span: "2600–1900 BCE", keyRulers: "Urban Guilds", note: "Grid towns, baked bricks, drainage, seals" },
+      ],
+      kings: ["No dynastic kings attested", "Pashupati / Priest-King (Mohenjo-daro steatite bust)", "Urban civic planning & merchant guilds"],
+      terminologies: [
+        { term: "Microliths", meaning: "Tiny geometric Mesolithic flint blades" },
+        { term: "Meluhha", meaning: "Mesopotamian name for Indus region" },
+        { term: "Citadel", meaning: "Raised western fortified Harappan sector" },
+        { term: "BRW / OCP", meaning: "Black-and-Red Ware / Ochre Coloured Pottery" },
+      ],
+      architecture: ["Great Bath & Granary (Mohenjo-daro)", "Lothal brick dockyard", "Dholavira 3-tier town & rock-cut reservoirs", "Burzahom pit-houses"],
+      literature: ["Boustrophedon pictographic Indus script (undeciphered)", "Bhimbetka rock-shelter paintings (oral/visual record)"],
+      practices: ["Lost-wax bronze casting (Dancing Girl)", "Steatite unicorn seals", "Binary/decimal chert weights", "Animal domestication & plough agriculture"],
+    },
     stations: [
       {
         id: "pallavaram",
@@ -280,6 +316,24 @@ export const HISTORY_TRAINS: HistoryTrain[] = [
     subtitle: "Sapta Sindhu → PGW Doab → 16 Mahajanapadas → Buddha's Circuit",
     accent: "#b45309",
     badge: "bg-yellow-100 text-yellow-950 border-yellow-400",
+    knowThePeriod: {
+      dynasties: [
+        { dynasty: "Early Vedic", span: "1500–1000 BCE", keyRulers: "Sudas (Bharatas)", note: "Pastoral Sapta Sindhu; Battle of Ten Kings" },
+        { dynasty: "Later Vedic", span: "1000–600 BCE", keyRulers: "Kuru-Panchala", note: "Iron (Shyama Ayas), PGW, Ganga Doab agriculture" },
+        { dynasty: "16 Mahajanapadas", span: "600–321 BCE", keyRulers: "Bimbisara, Ajatashatru", note: "Magadha hegemony; NBPW pottery & punch-marked coins" },
+        { dynasty: "Buddhism Rise", span: "563–483 BCE", keyRulers: "Gautama Buddha", note: "Lumbini → Bodh Gaya → Sarnath → Kushinagar" },
+      ],
+      kings: ["Sudas (Battle of Ten Kings)", "Bimbisara (Haryanka, Rajagriha)", "Ajatashatru (1st Buddhist Council)", "Prasenajit (Kosala) & Udayin (Pataliputra)"],
+      terminologies: [
+        { term: "Gavishthi", meaning: "Search for cows / Rigvedic battle" },
+        { term: "Sabha / Samiti", meaning: "Elder council / general tribal assembly" },
+        { term: "Bali / Bhaga", meaning: "Voluntary offering → compulsory tax (1/6th)" },
+        { term: "Aghanya", meaning: "Not to be killed (cow in Rigveda)" },
+      ],
+      architecture: ["Hastinapura PGW levels", "Rajagriha Cyclopean stone walls", "Piprahwa & early earthen stupas"],
+      literature: ["Rigveda (10 Mandalas; Gayatri Mantra in III)", "Upanishads (Vedanta)", "Tripitaka (Vinaya, Sutta, Abhidhamma)", "Anguttara Nikaya (16 Mahajanapadas)"],
+      practices: ["Ashvamedha & Rajasuya sacrifices", "Four Noble Truths & Eightfold Path", "Sangha democratic voting (Salaka)", "Punch-marked silver Karshapana coins"],
+    },
     stations: [
       {
         id: "sapta-sindhu",
@@ -418,6 +472,24 @@ export const HISTORY_TRAINS: HistoryTrain[] = [
     subtitle: "Mahavira → Persian & Greek Invasions → Nanda Overthrown",
     accent: "#2e8b57",
     badge: "bg-emerald-100 text-emerald-950 border-emerald-400",
+    knowThePeriod: {
+      dynasties: [
+        { dynasty: "Jainism & Ajivikas", span: "6th–5th c. BCE", keyRulers: "Mahavira, Makkhali Gosala", note: "Syadvada, Anekantavada, 5 Mahavratas" },
+        { dynasty: "Achaemenid Invasion", span: "516 BCE", keyRulers: "Darius I", note: "Gandhara/Sindh annexed; Kharoshthi script" },
+        { dynasty: "Shishunaga & Nanda", span: "413–321 BCE", keyRulers: "Mahapadma Nanda, Dhana Nanda", note: "First non-Kshatriya empire; massive standing army" },
+        { dynasty: "Macedonian Invasion", span: "326 BCE", keyRulers: "Alexander vs Porus", note: "Battle of Hydaspes (Jhelum); Beas mutiny" },
+      ],
+      kings: ["Vardhamana Mahavira (24th Tirthankara)", "Darius I (Persia)", "Mahapadma Nanda (Ekarat)", "Alexander & Porus (Jhelum)"],
+      terminologies: [
+        { term: "Syadvada", meaning: "Jain doctrine of conditional/partial truth" },
+        { term: "Sallekhana", meaning: "Ritual fasting unto death in Jainism" },
+        { term: "Kharoshthi", meaning: "Right-to-left script from Aramaic origin" },
+        { term: "Kaivalya", meaning: "Supreme omniscience in Jainism" },
+      ],
+      architecture: ["Taxila (Bhir Mound) university town", "Shravanabelagola Chandragiri hill caves", "Achaemenid bell-shaped pillar prototypes"],
+      literature: ["12 Jain Angas (Prakrit)", "Kalpasutra (Bhadrabahu)", "Arthashastra roots (Chanakya at Taxila)"],
+      practices: ["Triratna (Right Faith, Knowledge, Conduct)", "Digambara vs Svetambara split (300 BCE)", "Satrapy provincial administration", "Indo-Iranian trade via Uttarapatha"],
+    },
     stations: [
       {
         id: "kundagrama",
@@ -541,6 +613,24 @@ export const HISTORY_TRAINS: HistoryTrain[] = [
     subtitle: "321–185 BCE · Starts from Magadha (Pataliputra) → Across India",
     accent: "#c4302b",
     badge: "bg-red-100 text-red-950 border-red-400",
+    knowThePeriod: {
+      dynasties: [
+        { dynasty: "Chandragupta Maurya", span: "321–297 BCE", keyRulers: "Chandragupta + Kautilya", note: "Overthrew Nandas; defeated Seleucus Nicator" },
+        { dynasty: "Bindusara", span: "297–273 BCE", keyRulers: "Amitrochates", note: "Deccan expansion; patronised Ajivikas" },
+        { dynasty: "Ashoka", span: "268–232 BCE", keyRulers: "Devanampiya Piyadassi", note: "Kalinga War (261 BCE) → Dhamma & Rock/Pillar Edicts" },
+        { dynasty: "Later Mauryas", span: "232–185 BCE", keyRulers: "Dasharatha → Brihadratha", note: "Barabar caves; overthrown by Pushyamitra Shunga" },
+      ],
+      kings: ["Chandragupta Maurya", "Bindusara", "Ashoka the Great", "Brihadratha (last Maurya)"],
+      terminologies: [
+        { term: "Dhamma-mahamattas", meaning: "Officers appointed by Ashoka to spread Dhamma" },
+        { term: "Sita", meaning: "Revenue from crown agricultural lands" },
+        { term: "Samaharta", meaning: "Chief collector of Mauryan revenue" },
+        { term: "Pradeshika / Rajuka", meaning: "District revenue & judicial officers" },
+      ],
+      architecture: ["Kumrahar 80-pillared hall", "Sanchi & Bharhut early stupas", "Barabar & Nagarjuni polished rock caves", "Sarnath Lion Capital"],
+      literature: ["Arthashastra (Kautilya)", "Indica (Megasthenes)", "Ashokan Edicts (Prakrit in Brahmi, Kharoshthi, Greek/Aramaic)", "Mudrarakshasa (Vishakhadatta)"],
+      practices: ["Centralised 4-province rule (Taxila, Ujjain, Tosali, Suvarnagiri)", "3rd Buddhist Council (Pataliputra, Moggaliputta Tissa)", "Bherighosha → Dhammaghosha", "State-controlled mining & guilds (Shreni)"],
+    },
     stations: [
       {
         id: "pataliputra-m",
@@ -672,6 +762,24 @@ export const HISTORY_TRAINS: HistoryTrain[] = [
     subtitle: "200 BCE–300 CE · Shungas, Kushanas, Satavahanas & Sangam",
     accent: "#6b4c9a",
     badge: "bg-purple-100 text-purple-950 border-purple-400",
+    knowThePeriod: {
+      dynasties: [
+        { dynasty: "Shungas & Kanvas", span: "185–30 BCE", keyRulers: "Pushyamitra, Agnimitra", note: "Vidisha; Patanjali; Heliodorus Garuda Pillar" },
+        { dynasty: "Indo-Greeks & Shakas", span: "190 BCE–150 CE", keyRulers: "Menander, Rudradaman I", note: "Die-struck gold coins; Junagadh Sanskrit inscription" },
+        { dynasty: "Kushanas", span: "1st–3rd c. CE", keyRulers: "Kanishka (78 CE)", note: "Silk Route; 4th Buddhist Council; Gandhara & Mathura art" },
+        { dynasty: "Satavahanas & Sangam", span: "1st c. BCE–3rd c. CE", keyRulers: "Gautamiputra Satakarni, Karikala", note: "First land grants to Brahmanas; Roman trade (Arikamedu)" },
+      ],
+      kings: ["Pushyamitra Shunga", "Menander (Milinda)", "Kanishka (Shaka Era 78 CE)", "Gautamiputra Satakarni & Rudradaman I"],
+      terminologies: [
+        { term: "Kshatrapa", meaning: "Provincial governor under Shakas/Kushanas" },
+        { term: "Brahmadeya / Agrahara", meaning: "Tax-free land grants (started by Satavahanas)" },
+        { term: "Yavanas", meaning: "Indo-Greeks & Roman/West Asian traders" },
+        { term: "Tinai", meaning: "Five Sangam ecological landscapes" },
+      ],
+      architecture: ["Sanchi Toranas & Bharhut railing", "Karle & Bhaja Chaitya caves", "Amaravati marble stupa", "Gandhara (grey schist) & Mathura (red sandstone) sculptures"],
+      literature: ["Mahabhashya (Patanjali)", "Milindapanho (Nagasena)", "Buddhacharita (Ashvaghosha)", "Tolkappiyam & Sangam Ettutogai", "Gaha Sattasai (Hala)"],
+      practices: ["Mahayana vs Hinayana Buddhism", "Silk Route & Monsoon trade (Hippalus)", "Purest gold Dinara coins (Kushanas)", "Lead/potin coins (Satavahanas)"],
+    },
     stations: [
       {
         id: "vidisha-pm",
@@ -776,6 +884,24 @@ export const HISTORY_TRAINS: HistoryTrain[] = [
     subtitle: "319–650 CE · Classical Gupta Age, Nalanda & Harshavardhana",
     accent: "#1e40af",
     badge: "bg-blue-100 text-blue-950 border-blue-400",
+    knowThePeriod: {
+      dynasties: [
+        { dynasty: "Early Guptas", span: "319–375 CE", keyRulers: "Chandragupta I, Samudragupta", note: "Gupta Era (319 CE); Prayag Prashasti conquests" },
+        { dynasty: "Classical Guptas", span: "375–455 CE", keyRulers: "Chandragupta II, Kumaragupta I", note: "Navaratnas, Faxian visit, Nalanda founded" },
+        { dynasty: "Later Guptas & Vakatakas", span: "455–550 CE", keyRulers: "Skandagupta, Prabhavatigupta", note: "Huna repulse; Ajanta caves (Vakatakas)" },
+        { dynasty: "Pushyabhutis (Vardhana)", span: "606–647 CE", keyRulers: "Harshavardhana", note: "Kannauj capital; Xuanzang; halted at Narmada by Pulakeshin II" },
+      ],
+      kings: ["Samudragupta (Kaviraja)", "Chandragupta II (Vikramaditya)", "Kumaragupta I (Nalanda)", "Harshavardhana (Shiladitya)"],
+      terminologies: [
+        { term: "Bhukti / Vishaya", meaning: "Province (Uparika) / District (Vishayapati)" },
+        { term: "Vishti", meaning: "Forced labour tax in Gupta-post-Gupta period" },
+        { term: "Kulyavapa / Dronavapa", meaning: "Land measurement units in Bengal" },
+        { term: "Sandhivigrahika", meaning: "Minister of peace and war (Harishena)" },
+      ],
+      architecture: ["Dashavatara Temple, Deogarh (early Nagara)", "Bhitargaon brick temple", "Udayagiri & Ajanta (Caves 16, 17, 19)", "Mehrauli Iron Pillar"],
+      literature: ["Abhijnanashakuntalam & Meghaduta (Kalidasa)", "Aryabhatiya (Aryabhata)", "Surya Siddhanta", "Harshacharita (Banabhatta) & Si-Yu-Ki (Xuanzang)"],
+      practices: ["Gold Dinara & silver Rupaka coins", "Panchayatana temple layout", "Land grants (Agrahara) & feudalism rise", "Kannauj & Prayag quinquennial assemblies"],
+    },
     stations: [
       {
         id: "prayaga-g",
@@ -885,6 +1011,23 @@ export const HISTORY_TRAINS: HistoryTrain[] = [
     subtitle: "650–750 CE · Dravida Origins, Vesara & Arab Arrival in Sindh",
     accent: "#0f766e",
     badge: "bg-teal-100 text-teal-950 border-teal-400",
+    knowThePeriod: {
+      dynasties: [
+        { dynasty: "Pallavas of Kanchi", span: "600–750 CE", keyRulers: "Mahendravarman I, Narasimhavarman I", note: "Mahabalipuram Rathas & Shore Temple" },
+        { dynasty: "Badami Chalukyas", span: "543–757 CE", keyRulers: "Pulakeshin II, Vikramaditya II", note: "Aihole Prashasti; Pattadakal Vesara temples" },
+        { dynasty: "Sindh Arab Arrival", span: "712 CE", keyRulers: "Muhammad bin Qasim vs Dahir", note: "Chachnama; early Indo-Arab astronomy/trade" },
+      ],
+      kings: ["Narasimhavarman I (Vatapikonda)", "Rajasimha (Narasimhavarman II)", "Pulakeshin II (Aihole Prashasti)", "Vikramaditya II (conquered Kanchi)"],
+      terminologies: [
+        { term: "Mandapa / Ratha", meaning: "Rock-cut pillared hall / monolithic shrine" },
+        { term: "Ghatika", meaning: "Brahmanical centre of learning at Kanchi" },
+        { term: "Ur / Sabha", meaning: "Non-Brahmin / Brahmin village assemblies" },
+        { term: "Vesara", meaning: "Hybrid Nagara + Dravida Chalukyan temple style" },
+      ],
+      architecture: ["Pancha Rathas & Shore Temple (Mahabalipuram)", "Kailasanatha Temple (Kanchipuram)", "Virupaksha & Papanatha (Pattadakal)", "Lad Khan & Durga Temple (Aihole)"],
+      literature: ["Mattavilasa Prahasana (Mahendravarman I)", "Kiratarjuniya (Bharavi)", "Aihole Prashasti (Ravikirti)", "Tevaram & Divya Prabandham (Nayanars/Alvars)"],
+      practices: ["Bhakti Movement origins (Alvars & Nayanars)", "Structural stone temples replacing rock-cut caves", "Kanchi–China maritime embassies", "Jizya introduced in Sindh (712 CE)"],
+    },
     stations: [
       {
         id: "mahabalipuram",
@@ -970,6 +1113,25 @@ export const HISTORY_TRAINS: HistoryTrain[] = [
     subtitle: "750–1200 CE · Palas, Pratiharas, Rashtrakutas, Cholas & Ghazni/Ghori",
     accent: "#4338ca",
     badge: "bg-indigo-100 text-indigo-950 border-indigo-400",
+    knowThePeriod: {
+      dynasties: [
+        { dynasty: "Palas (Bengal/Bihar)", span: "750–1161 CE", keyRulers: "Gopala, Dharmapala, Devapala", note: "Vikramashila & Somapura; Vajrayana Buddhism" },
+        { dynasty: "Gurjara-Pratiharas", span: "730–1036 CE", keyRulers: "Nagabhata I, Mihira Bhoja", note: "Kannauj; Arab containment; Adivaraha coins" },
+        { dynasty: "Rashtrakutas (Manyakheta)", span: "753–982 CE", keyRulers: "Krishna I, Amoghavarsha I", note: "Ellora Kailasanatha; Kavirajamarga; Balhara" },
+        { dynasty: "Imperial Cholas", span: "850–1279 CE", keyRulers: "Rajaraja I, Rajendra I", note: "Brihadisvara, Gangaikondacholapuram, Uttaramerur" },
+        { dynasty: "Ghazni & Ghori", span: "1000–1192 CE", keyRulers: "Mahmud of Ghazni, Md. Ghori", note: "Somnath (1025); Tarain II (1192) vs Prithviraj" },
+      ],
+      kings: ["Dharmapala", "Mihira Bhoja", "Amoghavarsha I", "Rajaraja I & Rajendra I", "Prithviraj Chauhan"],
+      terminologies: [
+        { term: "Kudavolai", meaning: "Chola pot-ticket lottery for village committees" },
+        { term: "Vellanvagai / Brahmadeya", meaning: "Peasant land / Brahmin tax-free village" },
+        { term: "Mandalam / Valanadu", meaning: "Chola province / district divisions" },
+        { term: "Juzr / Ruhmi / Balhara", meaning: "Arab terms for Pratihara, Pala, Rashtrakuta" },
+      ],
+      architecture: ["Kailasanatha monolith (Ellora)", "Brihadisvara Temple (Thanjavur)", "Khajuraho Chandela temples", "Konark & Lingaraja (Kalinga style)"],
+      literature: ["Kavirajamarga (Amoghavarsha I)", "Kitab-ul-Hind (Al-Biruni)", "Rajatarangini (Kalhana)", "Lilavati (Bhaskara II)", "Prithviraj Raso (Chand Bardai)"],
+      practices: ["Tripartite Struggle for Kannauj", "Chola bronze Nataraja (lost-wax)", "Srivijaya naval expedition (Rajendra I)", "Shreni / Manigramam & Ayyavole 500 trade guilds"],
+    },
     stations: [
       {
         id: "kannauj-8",
@@ -1097,6 +1259,24 @@ export const HISTORY_TRAINS: HistoryTrain[] = [
     subtitle: "1206–1757 CE · Sultanate, Vijayanagara, Mughals & Marathas",
     accent: "#7c2d12",
     badge: "bg-orange-100 text-orange-950 border-orange-400",
+    knowThePeriod: {
+      dynasties: [
+        { dynasty: "Delhi Sultanate", span: "1206–1526 CE", keyRulers: "Iltutmish, Alauddin, MBT, FST, Lodi", note: "Slave → Khilji → Tughlaq → Sayyid → Lodi" },
+        { dynasty: "Vijayanagara & Bahmani", span: "1336–1565 CE", keyRulers: "Krishnadevaraya, Mahmud Gawan", note: "Hampi; Nayankara & Ayagar systems; Talikota (1565)" },
+        { dynasty: "Mughals", span: "1526–1707 CE", keyRulers: "Babur, Akbar, Jahangir, Shah Jahan, Aurangzeb", note: "Panipat I (1526); Mansabdari, Zabti, Sulh-i-Kul" },
+        { dynasty: "Marathas", span: "1674–1761 CE", keyRulers: "Shivaji, Peshwas", note: "Ashtapradhan; Chauth & Sardeshmukhi" },
+      ],
+      kings: ["Alauddin Khilji", "Muhammad bin Tughlaq", "Krishnadevaraya", "Akbar & Shah Jahan", "Chhatrapati Shivaji Maharaj"],
+      terminologies: [
+        { term: "Iqta / Mansab", meaning: "Sultanate revenue assignment / Mughal rank (Zat & Sawar)" },
+        { term: "Dagh & Chehra", meaning: "Horse branding & soldier descriptive roll" },
+        { term: "Amara-nayaka", meaning: "Vijayanagara military commander holding revenue territory" },
+        { term: "Chauth / Sardeshmukhi", meaning: "Maratha 1/4th & 1/10th revenue levies" },
+      ],
+      architecture: ["Qutb Complex & Alai Darwaza", "Vittala & Virupaksha Temples (Hampi)", "Fatehpur Sikri & Buland Darwaza", "Taj Mahal & Red Fort (Pietra Dura)"],
+      literature: ["Tarikh-i-Firuz Shahi (Barani)", "Amuktamalyada (Krishnadevaraya)", "Akbarnama & Ain-i-Akbari (Abul Fazl)", "Baburnama (Tuzuk-i-Baburi)"],
+      practices: ["Market reforms (Alauddin Khilji)", "Dahsala / Zabti revenue (Todar Mal)", "Bhakti & Sufi (Kabir, Nanak, Chishti Silsila)", "Din-i-Ilahi & Ibadat Khana"],
+    },
     stations: [
       {
         id: "delhi-sm",
@@ -1207,6 +1387,24 @@ export const HISTORY_TRAINS: HistoryTrain[] = [
     subtitle: "1757–1947 · Plassey, 1857, INC, Gandhian Era & Freedom",
     accent: "#dc2626",
     badge: "bg-red-100 text-red-950 border-red-400",
+    knowThePeriod: {
+      dynasties: [
+        { dynasty: "Company Expansion", span: "1757–1856", keyRulers: "Clive, Wellesley, Dalhousie", note: "Plassey, Buxar, Subsidiary Alliance, Doctrine of Lapse" },
+        { dynasty: "1857 Revolt & Crown", span: "1857–1885", keyRulers: "Rani Lakshmibai, Kunwar Singh", note: "GOI Act 1858; Socio-religious reforms (Brahmo, Arya Samaj)" },
+        { dynasty: "INC & Swadeshi", span: "1885–1916", keyRulers: "Dadabhai, Tilak, Gokhale", note: "Drain Theory; Partition of Bengal (1905); Lucknow Pact" },
+        { dynasty: "Gandhian Mass Era", span: "1917–1947", keyRulers: "Gandhi, Nehru, Bose, Patel, Ambedkar", note: "Champaran, NCM, Dandi (CDM), Quit India (1942), INA" },
+      ],
+      kings: ["Raja Ram Mohan Roy & Dayananda Saraswati", "Bal Gangadhar Tilak & Gopal Krishna Gokhale", "Mahatma Gandhi & Jawaharlal Nehru", "Subhas Chandra Bose & Dr. B.R. Ambedkar"],
+      terminologies: [
+        { term: "Permanent / Ryotwari / Mahalwari", meaning: "Zamindari (Bengal) / Direct peasant (Madras) / Village (North)" },
+        { term: "Drain of Wealth", meaning: "Unrequited export surplus theory (Dadabhai Naoroji)" },
+        { term: "Diarchy", meaning: "Dual rule in provinces (1919 Act) → Centre (1935 Act)" },
+        { term: "Purna Swaraj", meaning: "Complete independence resolution (Lahore, 1929)" },
+      ],
+      architecture: ["Victoria Memorial & Writers' Building (Calcutta)", "Lutyens' Delhi (Rashtrapati Bhavan, Parliament)", "Sabarmati Ashram & Cellular Jail (Andaman)"],
+      literature: ["Poverty and Un-British Rule in India (Naoroji)", "Hind Swaraj (Gandhi)", "Gita Rahasya (Tilak)", "Anandamath (Bankim) & Kesari/Maratha"],
+      practices: ["Satyagraha & Ahimsa", "Swadeshi & Boycott of foreign cloth", "Boycott of Simon Commission (1928)", "Poona Pact (1932) & Cabinet Mission (1946)"],
+    },
     stations: [
       {
         id: "calcutta-mod",

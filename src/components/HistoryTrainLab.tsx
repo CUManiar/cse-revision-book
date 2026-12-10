@@ -72,11 +72,10 @@ type StationRiddle = {
 
 function getStationRiddles(
   station: TrainStation,
-  allTrains: readonly HistoryTrain[],
+  train: HistoryTrain,
 ): StationRiddle[] {
-  const others = allTrains
-    .flatMap((t) => t.stations)
-    .filter((s) => s.id !== station.id);
+  // Strictly stay within the SAME period/train — never mix different periods
+  const others = train.stations.filter((s) => s.id !== station.id);
 
   // Deterministic pseudo-random pick of distractors based on station id
   let seed = 0;
@@ -97,7 +96,7 @@ function getStationRiddles(
   const d1 = pickOthers(3);
   const factAns = station.facts[0] ?? station.hook;
   const q2: StationRiddle = {
-    question: `Attempt 2 — Which historical milestone belongs to ${station.name} (${station.region})?`,
+    question: `Attempt 2 — Within ${train.name}, which milestone belongs to ${station.name}?`,
     options: [factAns, ...d1.map((s) => s.facts[0] ?? s.hook)],
     answer: factAns,
     explain: `${station.name}: ${factAns}`,
@@ -106,7 +105,7 @@ function getStationRiddles(
   const d2 = pickOthers(11);
   const periodAns = `${station.period} — ${station.headline}`;
   const q3: StationRiddle = {
-    question: `Attempt 3 — Match ${station.name} to its correct period and historical significance:`,
+    question: `Attempt 3 — Match ${station.name} to its chronological phase in this period:`,
     options: [periodAns, ...d2.map((s) => `${s.period} — ${s.headline}`)],
     answer: periodAns,
     explain: `${station.name} (${station.region}): ${periodAns}. Hook: ${station.hook}`,
@@ -140,6 +139,7 @@ export default function HistoryTrainLab() {
   } | null>(null);
   const [periodModalOpen, setPeriodModalOpen] = useState(false);
   const [modalSecondsLeft, setModalSecondsLeft] = useState(180);
+  const [showPeriodChart, setShowPeriodChart] = useState(true);
   const autoDepartRef = useRef<number>(0);
 
   const trackRef = useRef<SVGPathElement>(null);
@@ -154,8 +154,8 @@ export default function HistoryTrainLab() {
   const isCleared = !gateEnabled || !!cleared[active.id];
 
   const stationRiddles = useMemo(
-    () => getStationRiddles(active, HISTORY_TRAINS),
-    [active],
+    () => getStationRiddles(active, train),
+    [active, train],
   );
   const activeAttempts = attemptsMap[active.id] ?? 0;
   const currentRiddle =
@@ -676,6 +676,117 @@ export default function HistoryTrainLab() {
             🚂 {routeBanner}
           </div>
         )}
+
+        {/* Know The Period — Station Chart Board on top of Map */}
+        <section
+          aria-label="Know The Period Station Chart"
+          className="rounded-2xl border-2 border-stone-800 bg-[#fffdf7] shadow-sm"
+        >
+          <div className="flex flex-wrap items-center justify-between gap-2 border-b border-stone-200 bg-amber-50/70 px-3.5 py-2 rounded-t-2xl">
+            <div className="flex flex-wrap items-center gap-2">
+              <span className="rounded-md bg-slate-900 px-2 py-0.5 text-[11px] font-bold uppercase tracking-wider text-amber-300">
+                Know The Period
+              </span>
+              <h3 className="font-marker text-base font-bold text-slate-900 sm:text-lg">
+                {train.name} — Station Chart
+              </h3>
+              <span className="hidden text-xs font-semibold text-stone-600 md:inline">
+                ({train.subtitle})
+              </span>
+            </div>
+            <button
+              type="button"
+              onClick={() => setShowPeriodChart((v) => !v)}
+              className="rounded-lg border border-stone-300 bg-white px-2.5 py-1 text-xs font-bold text-stone-800 hover:bg-amber-100"
+            >
+              {showPeriodChart ? "Hide Chart ▲" : "Show Chart ▼"}
+            </button>
+          </div>
+
+          {showPeriodChart && (
+            <div className="space-y-3 p-3.5 text-xs">
+              {/* Chronological Multi-Dynasty / Phase Sequence */}
+              <div>
+                <div className="mb-1.5 text-[11px] font-bold uppercase tracking-wider text-stone-500">
+                  Chronological Dynasties & Phases
+                </div>
+                <div className="grid grid-cols-1 gap-1.5 sm:grid-cols-2 lg:grid-cols-4 xl:grid-cols-5">
+                  {train.knowThePeriod.dynasties.map((d, i) => (
+                    <div
+                      key={d.dynasty}
+                      className="rounded-xl border border-stone-300 bg-white px-2.5 py-2"
+                    >
+                      <div className="flex items-center justify-between gap-1">
+                        <span className="font-bold text-slate-900">
+                          {i + 1}. {d.dynasty}
+                        </span>
+                        <span className="rounded bg-amber-100 px-1.5 py-0.5 text-[10px] font-bold text-amber-950">
+                          {d.span}
+                        </span>
+                      </div>
+                      <div className="mt-0.5 text-[11px] font-semibold text-blue-900">
+                        {d.keyRulers}
+                      </div>
+                      <div className="mt-0.5 text-[11px] leading-snug text-stone-700">
+                        {d.note}
+                      </div>
+                    </div>
+                  ))}
+                </div>
+              </div>
+
+              {/* 5 Station Chart Columns */}
+              <div className="grid grid-cols-1 gap-2 md:grid-cols-2 lg:grid-cols-5">
+                <div className="rounded-xl border border-stone-200 bg-white p-2.5">
+                  <div className="mb-1 font-bold text-slate-900">👑 Kings / Figures</div>
+                  <ul className="list-disc space-y-0.5 pl-4 text-[11px] text-stone-800">
+                    {train.knowThePeriod.kings.map((k) => (
+                      <li key={k}>{k}</li>
+                    ))}
+                  </ul>
+                </div>
+
+                <div className="rounded-xl border border-stone-200 bg-white p-2.5">
+                  <div className="mb-1 font-bold text-slate-900">📖 Terminologies</div>
+                  <ul className="space-y-1 text-[11px] text-stone-800">
+                    {train.knowThePeriod.terminologies.map((t) => (
+                      <li key={t.term}>
+                        <strong className="text-slate-900">{t.term}:</strong> {t.meaning}
+                      </li>
+                    ))}
+                  </ul>
+                </div>
+
+                <div className="rounded-xl border border-stone-200 bg-white p-2.5">
+                  <div className="mb-1 font-bold text-slate-900">🏛️ Architecture</div>
+                  <ul className="list-disc space-y-0.5 pl-4 text-[11px] text-stone-800">
+                    {train.knowThePeriod.architecture.map((a) => (
+                      <li key={a}>{a}</li>
+                    ))}
+                  </ul>
+                </div>
+
+                <div className="rounded-xl border border-stone-200 bg-white p-2.5">
+                  <div className="mb-1 font-bold text-slate-900">📜 Literature</div>
+                  <ul className="list-disc space-y-0.5 pl-4 text-[11px] text-stone-800">
+                    {train.knowThePeriod.literature.map((l) => (
+                      <li key={l}>{l}</li>
+                    ))}
+                  </ul>
+                </div>
+
+                <div className="rounded-xl border border-stone-200 bg-white p-2.5">
+                  <div className="mb-1 font-bold text-slate-900">⚙️ Practices</div>
+                  <ul className="list-disc space-y-0.5 pl-4 text-[11px] text-stone-800">
+                    {train.knowThePeriod.practices.map((p) => (
+                      <li key={p}>{p}</li>
+                    ))}
+                  </ul>
+                </div>
+              </div>
+            </div>
+          )}
+        </section>
 
         {/* Map + Details & Departure Riddle */}
         <div className="grid grid-cols-1 gap-4 lg:grid-cols-[1.28fr_1fr]">
