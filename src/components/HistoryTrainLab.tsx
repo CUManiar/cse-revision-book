@@ -63,6 +63,58 @@ function shuffle<T>(arr: readonly T[]): T[] {
   return copy;
 }
 
+type StationRiddle = {
+  question: string;
+  options: string[];
+  answer: string;
+  explain: string;
+};
+
+function getStationRiddles(
+  station: TrainStation,
+  allTrains: readonly HistoryTrain[],
+): StationRiddle[] {
+  const others = allTrains
+    .flatMap((t) => t.stations)
+    .filter((s) => s.id !== station.id);
+
+  // Deterministic pseudo-random pick of distractors based on station id
+  let seed = 0;
+  for (let i = 0; i < station.id.length; i++) {
+    seed = (seed * 31 + station.id.charCodeAt(i)) % 100000;
+  }
+  const pickOthers = (offset: number) => {
+    const picked: TrainStation[] = [];
+    for (let i = 0; i < others.length && picked.length < 3; i++) {
+      const cand = others[(seed + offset + i * 7) % others.length];
+      if (!picked.some((p) => p.id === cand.id)) {
+        picked.push(cand);
+      }
+    }
+    return picked;
+  };
+
+  const d1 = pickOthers(3);
+  const factAns = station.facts[0] ?? station.hook;
+  const q2: StationRiddle = {
+    question: `Attempt 2 — Which key UPSC fact belongs to ${station.name} (${station.region})?`,
+    options: [factAns, ...d1.map((s) => s.facts[0] ?? s.hook)],
+    answer: factAns,
+    explain: `${station.name}: ${factAns}`,
+  };
+
+  const d2 = pickOthers(11);
+  const periodAns = `${station.period} — ${station.headline}`;
+  const q3: StationRiddle = {
+    question: `Attempt 3 — Match ${station.name} to its correct period and historical significance:`,
+    options: [periodAns, ...d2.map((s) => `${s.period} — ${s.headline}`)],
+    answer: periodAns,
+    explain: `${station.name} (${station.region}): ${periodAns}. Hook: ${station.hook}`,
+  };
+
+  return [station.riddle, q2, q3];
+}
+
 export default function HistoryTrainLab() {
   const [trainIdx, setTrainIdx] = useState(0);
   const [stationIdx, setStationIdx] = useState(0);
@@ -77,9 +129,18 @@ export default function HistoryTrainLab() {
     nextIdx: number;
   } | null>(null);
 
-  // Permission riddle state per station
+  // Permission riddle state per station (3 attempts + 3-min period overview modal)
   const [cleared, setCleared] = useState<Record<string, boolean>>({});
   const [pickedOption, setPickedOption] = useState<string | null>(null);
+  const [attemptsMap, setAttemptsMap] = useState<Record<string, number>>({});
+  const [wrongFeedback, setWrongFeedback] = useState<{
+    correctAnswer: string;
+    explain: string;
+    attemptsUsed: number;
+  } | null>(null);
+  const [periodModalOpen, setPeriodModalOpen] = useState(false);
+  const [modalSecondsLeft, setModalSecondsLeft] = useState(180);
+  const autoDepartRef = useRef<number>(0);
 
   const trackRef = useRef<SVGPathElement>(null);
   const stationDistRef = useRef<number[]>([]);
@@ -92,9 +153,17 @@ export default function HistoryTrainLab() {
   const active: TrainStation = stations[stationIdx] ?? stations[0];
   const isCleared = !gateEnabled || !!cleared[active.id];
 
+  const stationRiddles = useMemo(
+    () => getStationRiddles(active, HISTORY_TRAINS),
+    [active],
+  );
+  const activeAttempts = attemptsMap[active.id] ?? 0;
+  const currentRiddle =
+    stationRiddles[Math.min(activeAttempts, stationRiddles.length - 1)];
+
   const shuffledOptions = useMemo(
-    () => shuffle(active.riddle.options),
-    [active.id],
+    () => shuffle(currentRiddle.options),
+    [active.id, activeAttempts, currentRiddle.options],
   );
 
   const projected = useMemo(
@@ -264,7 +333,7 @@ export default function HistoryTrainLab() {
 
   // Auto-continue wayside or advance when playing & station is cleared
   useEffect(() => {
-    if (!playing || isMoving) return;
+    if (!playing || isMoving || periodModalOpen) return;
 
     if (activeWayside) {
       const timer = window.setTimeout(continueFromWayside, 3400 / speed);
@@ -283,12 +352,13 @@ export default function HistoryTrainLab() {
         return;
       }
       moveToStation(next, true);
-    }, 2200 / speed);
+    }, 1200 / speed);
 
     return () => window.clearTimeout(timer);
   }, [
     playing,
     isMoving,
+    periodModalOpen,
     activeWayside,
     isCleared,
     stationIdx,
@@ -298,16 +368,32 @@ export default function HistoryTrainLab() {
     moveToStation,
   ]);
 
+  // 3-minute countdown timer when period overview modal is open
   useEffect(() => {
-    return () => cancelAnimationFrame(rafRef.current);
+    if (!periodModalOpen) return;
+    if (modalSecondsLeft <= 0) return;
+    const t = window.setInterval(() => {
+      setModalSecondsLeft((s) => Math.max(0, s - 1));
+    }, 1000);
+    return () => window.clearInterval(t);
+  }, [periodModalOpen, modalSecondsLeft]);
+
+  useEffect(() => {
+    return () => {
+      cancelAnimationFrame(rafRef.current);
+      window.clearTimeout(autoDepartRef.current);
+    };
   }, []);
 
   const switchTrain = (nextTrainIdx: number, targetStationIdx = 0, banner?: string) => {
     cancelAnimationFrame(rafRef.current);
+    window.clearTimeout(autoDepartRef.current);
     setPlaying(false);
     setIsMoving(false);
     setActiveWayside(null);
     setPickedOption(null);
+    setWrongFeedback(null);
+    setPeriodModalOpen(false);
     setRouteBanner(banner ?? null);
     pendingTargetRef.current = targetStationIdx;
     setTrainIdx(nextTrainIdx);
@@ -356,10 +442,56 @@ export default function HistoryTrainLab() {
   };
 
   const onAnswerRiddle = (opt: string) => {
-    if (cleared[active.id]) return;
+    if (cleared[active.id] || wrongFeedback || periodModalOpen) return;
     setPickedOption(opt);
-    if (opt === active.riddle.answer) {
+    if (opt === currentRiddle.answer) {
       setCleared((prev) => ({ ...prev, [active.id]: true }));
+      setWrongFeedback(null);
+      // Auto-depart to next station even if Play wasn't toggled on
+      if (!playing && stationIdx + 1 < stations.length) {
+        window.clearTimeout(autoDepartRef.current);
+        autoDepartRef.current = window.setTimeout(() => {
+          moveToStation(stationIdx + 1, true);
+        }, 1100);
+      }
+    } else {
+      const nextAttempts = activeAttempts + 1;
+      if (nextAttempts >= 3) {
+        setAttemptsMap((prev) => ({ ...prev, [active.id]: 3 }));
+        setPlaying(false);
+        setModalSecondsLeft(180);
+        setPeriodModalOpen(true);
+      } else {
+        setWrongFeedback({
+          correctAnswer: currentRiddle.answer,
+          explain: currentRiddle.explain,
+          attemptsUsed: nextAttempts,
+        });
+      }
+    }
+  };
+
+  const advanceToNextQuestion = () => {
+    if (!wrongFeedback) return;
+    setAttemptsMap((prev) => ({
+      ...prev,
+      [active.id]: wrongFeedback.attemptsUsed,
+    }));
+    setWrongFeedback(null);
+    setPickedOption(null);
+  };
+
+  const completePeriodModal = () => {
+    if (modalSecondsLeft > 0) return;
+    setPeriodModalOpen(false);
+    setWrongFeedback(null);
+    setPickedOption(null);
+    setCleared((prev) => ({ ...prev, [active.id]: true }));
+    if (stationIdx + 1 < stations.length) {
+      window.clearTimeout(autoDepartRef.current);
+      autoDepartRef.current = window.setTimeout(() => {
+        moveToStation(stationIdx + 1, true);
+      }, 600);
     }
   };
 
@@ -853,29 +985,29 @@ export default function HistoryTrainLab() {
               <div className="mb-1.5 flex items-center justify-between text-xs font-bold">
                 <span className="text-slate-900">
                   {cleared[active.id]
-                    ? "🟢 Green Signal — Ready to Depart!"
-                    : "🚦 Station Departure Riddle"}
+                    ? "🟢 Green Signal — Departing!"
+                    : `🚦 Station Departure Riddle (Attempt ${Math.min(activeAttempts + 1, 3)}/3)`}
                 </span>
                 {gateEnabled && !cleared[active.id] && (
                   <span className="text-[11px] text-amber-800">
-                    Answer to unlock next stop
+                    {3 - activeAttempts} attempts left
                   </span>
                 )}
               </div>
 
               <p className="mb-2 text-xs font-semibold text-stone-800">
-                {active.riddle.question}
+                {currentRiddle.question}
               </p>
 
               <div className="grid grid-cols-1 gap-1.5">
                 {shuffledOptions.map((opt) => {
-                  const isAns = opt === active.riddle.answer;
+                  const isAns = opt === currentRiddle.answer;
                   const isPicked = opt === pickedOption;
-                  const showResult = cleared[active.id] || isPicked;
+                  const showResult = cleared[active.id] || !!wrongFeedback || isPicked;
                   let cls =
                     "border-stone-300 bg-[#fffdf7] text-stone-800 hover:border-blue-600 hover:bg-blue-50/40";
                   if (showResult) {
-                    if (isAns && (cleared[active.id] || isPicked)) {
+                    if (isAns && (cleared[active.id] || !!wrongFeedback)) {
                       cls =
                         "border-emerald-600 bg-emerald-50 text-emerald-950 font-bold";
                     } else if (isPicked && !isAns) {
@@ -886,7 +1018,7 @@ export default function HistoryTrainLab() {
                     <button
                       key={opt}
                       type="button"
-                      disabled={!!cleared[active.id]}
+                      disabled={!!cleared[active.id] || !!wrongFeedback || periodModalOpen}
                       onClick={() => onAnswerRiddle(opt)}
                       className={`rounded-lg border px-2.5 py-1.5 text-left text-xs transition ${cls}`}
                     >
@@ -896,19 +1028,37 @@ export default function HistoryTrainLab() {
                 })}
               </div>
 
-              {pickedOption && (
+              {cleared[active.id] && (
                 <div
                   aria-live="polite"
-                  className={`mt-2 rounded-lg px-2.5 py-1.5 text-xs ${
-                    cleared[active.id]
-                      ? "bg-emerald-50 text-emerald-950"
-                      : "bg-red-50 text-red-900"
-                  }`}
+                  className="mt-2 rounded-lg bg-emerald-50 px-2.5 py-1.5 text-xs text-emerald-950"
                 >
-                  {cleared[active.id] ? "✓ " : "Try again: "}
-                  {cleared[active.id]
-                    ? active.riddle.explain
-                    : "Hint — re-read the station facts above!"}
+                  ✓ {currentRiddle.explain}
+                </div>
+              )}
+
+              {wrongFeedback && !cleared[active.id] && (
+                <div
+                  aria-live="polite"
+                  className="mt-2 space-y-2 rounded-lg border border-red-300 bg-red-50 p-2.5 text-xs text-red-950"
+                >
+                  <div>
+                    <strong>✗ Incorrect ({wrongFeedback.attemptsUsed}/3).</strong>{" "}
+                    Correct answer:{" "}
+                    <span className="font-bold text-emerald-900">
+                      {wrongFeedback.correctAnswer}
+                    </span>
+                    <p className="mt-0.5 text-[11px] text-stone-700">
+                      {wrongFeedback.explain}
+                    </p>
+                  </div>
+                  <button
+                    type="button"
+                    onClick={advanceToNextQuestion}
+                    className="rounded-lg bg-slate-900 px-3 py-1.5 text-xs font-bold text-white hover:bg-blue-800"
+                  >
+                    Ask Different Question (Attempt {wrongFeedback.attemptsUsed + 1}/3) →
+                  </button>
                 </div>
               )}
             </div>
@@ -947,9 +1097,120 @@ export default function HistoryTrainLab() {
           >
             ← Back to History Index
           </button>
-          <span>7 Era Trains · Geographical North→West→South→East</span>
+          <span>{HISTORY_TRAINS.length} Era Trains · Chronological Junctions & Stations</span>
         </div>
       </div>
+
+      {/* 3-Fail Mandatory Period Overview Modal (3-Minute Reading Lock) */}
+      {periodModalOpen && (
+        <div
+          role="dialog"
+          aria-modal="true"
+          aria-labelledby="period-lock-title"
+          className="fixed inset-0 z-50 flex items-center justify-center bg-slate-950/75 p-4 backdrop-blur-xs"
+        >
+          <div className="max-h-[88vh] w-full max-w-2xl overflow-y-auto rounded-2xl border-2 border-amber-500 bg-[#fffdf7] p-5 shadow-2xl">
+            <div className="flex flex-wrap items-center justify-between gap-2 border-b border-stone-200 pb-3">
+              <div>
+                <span className="rounded-full bg-red-100 px-2.5 py-0.5 text-xs font-bold text-red-900">
+                  🚦 3 Attempts Failed · Signal Held
+                </span>
+                <h3
+                  id="period-lock-title"
+                  className="mt-1 font-marker text-2xl font-bold text-slate-900"
+                >
+                  {train.name} — Period Overview
+                </h3>
+                <p className="text-xs font-semibold text-stone-600">
+                  {train.subtitle}
+                </p>
+              </div>
+              <div className="rounded-xl border-2 border-amber-400 bg-amber-50 px-3.5 py-2 text-center">
+                <div className="text-[10px] font-bold uppercase tracking-wider text-amber-900">
+                  Reading Timer
+                </div>
+                <div className="font-mono text-xl font-black text-slate-900">
+                  {String(Math.floor(modalSecondsLeft / 60)).padStart(2, "0")}:
+                  {String(modalSecondsLeft % 60).padStart(2, "0")}
+                </div>
+              </div>
+            </div>
+
+            <div className="mt-3 rounded-xl border border-red-200 bg-red-50 px-3 py-2 text-xs text-red-950">
+              <strong>Last Question Answer:</strong>{" "}
+              <span className="font-bold text-emerald-900">
+                {currentRiddle.answer}
+              </span>{" "}
+              — {currentRiddle.explain}
+            </div>
+
+            <div className="mt-4 space-y-3">
+              <div className="rounded-xl border border-stone-300 bg-white p-3">
+                <h4 className="text-sm font-bold text-slate-900">
+                  {ICON_EMOJI[active.icon]} Focus Station: {active.name} ({active.period})
+                </h4>
+                <p className="mt-0.5 text-xs font-semibold text-blue-900">
+                  {active.headline}
+                </p>
+                <ul className="mt-2 list-disc space-y-1 pl-4 text-xs text-stone-800">
+                  {active.facts.map((f) => (
+                    <li key={f}>{f}</li>
+                  ))}
+                </ul>
+                <p className="mt-2 text-xs font-bold text-amber-950">
+                  Hook: {active.hook}
+                </p>
+              </div>
+
+              <div>
+                <h4 className="mb-1.5 text-xs font-bold uppercase tracking-wide text-stone-600">
+                  Full Chronological Sequence ({train.name})
+                </h4>
+                <div className="grid grid-cols-1 gap-1.5 sm:grid-cols-2">
+                  {stations.map((s) => (
+                    <div
+                      key={s.id}
+                      className={`rounded-lg border px-2.5 py-1.5 text-xs ${
+                        s.id === active.id
+                          ? "border-amber-500 bg-amber-50"
+                          : "border-stone-200 bg-white"
+                      }`}
+                    >
+                      <div className="font-bold text-slate-900">
+                        {s.order}. {ICON_EMOJI[s.icon]} {s.name}{" "}
+                        <span className="font-normal text-stone-500">
+                          ({s.period})
+                        </span>
+                      </div>
+                      <div className="text-[11px] text-stone-700">
+                        {s.headline}
+                      </div>
+                    </div>
+                  ))}
+                </div>
+              </div>
+            </div>
+
+            <div className="mt-4 flex flex-wrap items-center justify-between gap-2 border-t border-stone-200 pt-3">
+              <span className="text-xs font-semibold text-stone-600">
+                {modalSecondsLeft > 0
+                  ? "Read this period overview until the 3-minute timer ends to unlock your train."
+                  : "Reading complete! Your train is cleared to move forward."}
+              </span>
+              <button
+                type="button"
+                disabled={modalSecondsLeft > 0}
+                onClick={completePeriodModal}
+                className="rounded-xl bg-emerald-700 px-4 py-2 text-xs font-bold text-white transition hover:bg-emerald-800 disabled:cursor-not-allowed disabled:bg-stone-300 disabled:text-stone-600"
+              >
+                {modalSecondsLeft > 0
+                  ? `Locked (${Math.floor(modalSecondsLeft / 60)}m ${modalSecondsLeft % 60}s)`
+                  : "Unlock & Move Train Forward →"}
+              </button>
+            </div>
+          </div>
+        </div>
+      )}
     </SheetFrame>
   );
 }
