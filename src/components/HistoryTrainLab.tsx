@@ -97,7 +97,7 @@ function getStationRiddles(
   const d1 = pickOthers(3);
   const factAns = station.facts[0] ?? station.hook;
   const q2: StationRiddle = {
-    question: `Attempt 2 — Which key UPSC fact belongs to ${station.name} (${station.region})?`,
+    question: `Attempt 2 — Which historical milestone belongs to ${station.name} (${station.region})?`,
     options: [factAns, ...d1.map((s) => s.facts[0] ?? s.hook)],
     answer: factAns,
     explain: `${station.name}: ${factAns}`,
