@@ -140,6 +140,7 @@ export default function HistoryTrainLab() {
   const [periodModalOpen, setPeriodModalOpen] = useState(false);
   const [modalSecondsLeft, setModalSecondsLeft] = useState(180);
   const [showPeriodChart, setShowPeriodChart] = useState(true);
+  const [hoveredStationId, setHoveredStationId] = useState<string | null>(null);
   const autoDepartRef = useRef<number>(0);
 
   const trackRef = useRef<SVGPathElement>(null);
@@ -855,6 +856,12 @@ export default function HistoryTrainLab() {
                   <g
                     key={station.id}
                     className="cursor-pointer"
+                    onMouseEnter={() => setHoveredStationId(station.id)}
+                    onMouseLeave={() =>
+                      setHoveredStationId((prev) =>
+                        prev === station.id ? null : prev,
+                      )
+                    }
                     onClick={() => {
                       if (gateEnabled && !isCleared && idx > stationIdx) return;
                       setPlaying(false);
@@ -926,30 +933,32 @@ export default function HistoryTrainLab() {
                       </g>
                     )}
 
-                    {/* Creative Site / Artifact Icon Badge */}
-                    <g
-                      transform={`translate(${pt[0] + (isJunc ? 12 : 8.5)}, ${
-                        pt[1] - (isJunc ? 9 : 6)
-                      })`}
-                    >
-                      <circle
-                        cx={0}
-                        cy={0}
-                        r={6.2}
-                        fill="#fffdf7"
-                        fillOpacity={0.94}
-                        stroke={isActive ? "#181613" : "#d6d3d1"}
-                        strokeWidth={0.9}
-                      />
-                      <text
-                        textAnchor="middle"
-                        dominantBaseline="central"
-                        fontSize="7.5"
-                        y={0.4}
+                    {/* Creative Site / Artifact Icon Badge (hidden on base layer when hovered so enlarged overlay takes over) */}
+                    {hoveredStationId !== station.id && (
+                      <g
+                        transform={`translate(${pt[0] + (isJunc ? 12 : 8.5)}, ${
+                          pt[1] - (isJunc ? 9 : 6)
+                        })`}
                       >
-                        {ICON_EMOJI[station.icon]}
-                      </text>
-                    </g>
+                        <circle
+                          cx={0}
+                          cy={0}
+                          r={6.2}
+                          fill="#fffdf7"
+                          fillOpacity={0.94}
+                          stroke={isActive ? "#181613" : "#d6d3d1"}
+                          strokeWidth={0.9}
+                        />
+                        <text
+                          textAnchor="middle"
+                          dominantBaseline="central"
+                          fontSize="7.5"
+                          y={0.4}
+                        >
+                          {ICON_EMOJI[station.icon]}
+                        </text>
+                      </g>
+                    )}
 
                     {isActive && (
                       <g transform={`translate(${pt[0]}, ${pt[1] - (isJunc ? 8 : 4)})`}>
@@ -1010,6 +1019,67 @@ export default function HistoryTrainLab() {
                   </g>
                 );
               })}
+
+              {/* Enlarged Hovered Artifact Icon & Label Overlay */}
+              {hoveredStationId &&
+                (() => {
+                  const hit = projected.find(
+                    (p) => p.station.id === hoveredStationId,
+                  );
+                  if (!hit) return null;
+                  const { station, pt } = hit;
+                  const isJunc = !!station.isJunction;
+                  const ix = pt[0] + (isJunc ? 12 : 8.5);
+                  const iy = pt[1] - (isJunc ? 9 : 6);
+                  const label = `${station.order}. ${station.name}`;
+                  const pillW = Math.max(88, label.length * 5.2 + 18);
+                  const dx = Math.max(
+                    120 + pillW / 2 - ix,
+                    Math.min(580 - pillW / 2 - ix, 0),
+                  );
+                  return (
+                    <g
+                      transform={`translate(${ix}, ${iy})`}
+                      style={{ pointerEvents: "none" }}
+                    >
+                      <circle
+                        cx={0}
+                        cy={0}
+                        r={15}
+                        fill="#fffdf7"
+                        stroke={train.accent}
+                        strokeWidth={1.8}
+                      />
+                      <text
+                        textAnchor="middle"
+                        dominantBaseline="central"
+                        fontSize="17"
+                        y={0.5}
+                      >
+                        {ICON_EMOJI[station.icon]}
+                      </text>
+                      <g transform={`translate(${dx}, -20)`}>
+                        <rect
+                          x={-pillW / 2}
+                          y={-13}
+                          width={pillW}
+                          height={14}
+                          rx={4}
+                          fill="#181613"
+                        />
+                        <text
+                          textAnchor="middle"
+                          y={-3.5}
+                          fill="#fff"
+                          fontSize="8.2"
+                          fontWeight="700"
+                        >
+                          {label}
+                        </text>
+                      </g>
+                    </g>
+                  );
+                })()}
 
               {/* Wayside Halt Map Pins (highlights exact locations on the map) */}
               {activeWayside &&
