@@ -24,6 +24,7 @@ import ChapterQuiz from "./ChapterQuiz";
 import Timeline from "./Timeline";
 import MatchPairs from "./MatchPairs";
 import TrapDrill from "./TrapDrill";
+import HookTooltip from "./HookTooltip";
 
 export type RecallStats = {
   revealed: number;
@@ -259,6 +260,7 @@ export default function ChapterSheet({
           chapterTitle={chapter.title}
         />
       )}
+      <HookTooltip containerRef={pageRef} chapterId={chapter.path} />
     </SheetFrame>
   );
 }

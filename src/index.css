@@ -339,3 +339,9 @@ summary:focus-visible {
     transform: none !important;
   }
 }
+
+.hook-badge {
+  cursor: help;
+  text-decoration: underline dotted #b45309 1.5px;
+  text-underline-offset: 3px;
+}
