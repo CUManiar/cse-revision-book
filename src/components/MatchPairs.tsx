@@ -27,9 +27,46 @@ type ArrowLine = {
   isLatest: boolean;
 };
 
+function buildDistractorText(items: MatchPairItem[]): string {
+  const existing = new Set(items.map((i) => i.right.trim().toLowerCase()));
+  const first = items[0]?.right ?? "None of the above";
+
+  // 1. Try shifting a numeric token (Article / Year / Amendment) by +1 or +2
+  const numMatch = first.match(/\b(\d{2,4})\b/);
+  if (numMatch) {
+    const n = Number(numMatch[1]);
+    for (const delta of [1, 2, -1]) {
+      const candidate = first.replace(numMatch[1], String(n + delta));
+      if (!existing.has(candidate.trim().toLowerCase())) {
+        return candidate;
+      }
+    }
+  }
+
+  // 2. Try recombining halves of two different right-side options
+  if (items.length >= 2) {
+    const seps = [" — ", " · ", ": ", " (", ", "];
+    for (const sep of seps) {
+      const aParts = items[0].right.split(sep);
+      const bParts = items[1].right.split(sep);
+      if (aParts.length > 1 && bParts.length > 1) {
+        const candidate = `${aParts[0]}${sep}${bParts.slice(1).join(sep)}`;
+        if (!existing.has(candidate.trim().toLowerCase())) {
+          return candidate;
+        }
+      }
+    }
+  }
+
+  // 3. Clean fallback that is never identical to any real right option
+  const fallback = `${first} (Reserve)`;
+  return existing.has(fallback.toLowerCase()) ? `${first} (Alt)` : fallback;
+}
+
 /**
  * Interactive "Match the Pairs" drill parsed from `<section class="matcher">`.
- * Left column shows cues in order; right column shows shuffled answers.
+ * Left column shows cues in order; right column shows shuffled answers + 1 extra distractor
+ * so the final remaining cue always has at least two choices.
  */
 export default function MatchPairs({ items }: { items: MatchPairItem[] }) {
   const arrowId = useId();
@@ -49,9 +86,22 @@ export default function MatchPairs({ items }: { items: MatchPairItem[] }) {
   const leftRefs = useRef<(HTMLButtonElement | null)[]>([]);
   const rightRefs = useRef<(HTMLButtonElement | null)[]>([]);
 
+  const decoyText = useMemo(() => buildDistractorText(items), [items]);
+  const rightChoices = useMemo(() => {
+    const base = items.map((item, idx) => ({
+      origIdx: idx,
+      text: item.right,
+      isDecoy: false,
+    }));
+    if (items.length >= 2) {
+      base.push({ origIdx: items.length, text: decoyText, isDecoy: true });
+    }
+    return base;
+  }, [items, decoyText]);
+
   const rightOrder = useMemo(
-    () => shuffle(items.map((_, idx) => idx)),
-    [items, seed],
+    () => shuffle(rightChoices.map((_, idx) => idx)),
+    [rightChoices, seed],
   );
 
   useEffect(() => {
@@ -113,8 +163,10 @@ export default function MatchPairs({ items }: { items: MatchPairItem[] }) {
     setArrows([]);
   };
 
-  const handleRightClick = (rightItemIdx: number) => {
-    if (matched[rightItemIdx]) return;
+  const handleRightClick = (choiceIdx: number) => {
+    const choice = rightChoices[choiceIdx];
+    if (!choice) return;
+    if (!choice.isDecoy && matched[choice.origIdx]) return;
     if (selectedLeft === null) {
       setFeedback({
         ok: false,
@@ -123,13 +175,13 @@ export default function MatchPairs({ items }: { items: MatchPairItem[] }) {
       return;
     }
 
-    if (selectedLeft === rightItemIdx) {
-      const nextMatched = { ...matched, [rightItemIdx]: true };
+    if (!choice.isDecoy && selectedLeft === choice.origIdx) {
+      const nextMatched = { ...matched, [choice.origIdx]: true };
       setMatched(nextMatched);
-      setLastMatchedIdx(rightItemIdx);
+      setLastMatchedIdx(choice.origIdx);
       setSelectedLeft(null);
       setWrongPair(null);
-      const item = items[rightItemIdx];
+      const item = items[choice.origIdx];
       setFeedback({
         ok: true,
         text: item.explain
@@ -138,10 +190,10 @@ export default function MatchPairs({ items }: { items: MatchPairItem[] }) {
       });
     } else {
       setMistakes((m) => m + 1);
-      setWrongPair([selectedLeft, rightItemIdx]);
+      setWrongPair([selectedLeft, choiceIdx]);
       setFeedback({
         ok: false,
-        text: `Not quite: "${items[selectedLeft].left}" does not match "${items[rightItemIdx].right}".`,
+        text: `Not quite: "${items[selectedLeft].left}" does not match "${choice.text}".`,
       });
     }
   };
@@ -251,19 +303,21 @@ export default function MatchPairs({ items }: { items: MatchPairItem[] }) {
         </div>
 
         <div className="matcher-col" role="group" aria-label="Matches">
-          {rightOrder.map((origIdx) => {
-            const item = items[origIdx];
-            const isMatched = !!matched[origIdx];
-            const isWrong = wrongPair?.[1] === origIdx;
+          {rightOrder.map((choiceIdx) => {
+            const choice = rightChoices[choiceIdx];
+            const isMatched = !choice.isDecoy && !!matched[choice.origIdx];
+            const isWrong = wrongPair?.[1] === choiceIdx;
             return (
               <button
-                key={`R-${origIdx}`}
+                key={`R-${choiceIdx}`}
                 ref={(el) => {
-                  rightRefs.current[origIdx] = el;
+                  if (!choice.isDecoy) {
+                    rightRefs.current[choice.origIdx] = el;
+                  }
                 }}
                 type="button"
                 disabled={isMatched}
-                onClick={() => handleRightClick(origIdx)}
+                onClick={() => handleRightClick(choiceIdx)}
                 className={[
                   "matcher-btn",
                   isMatched ? "is-matched" : "",
@@ -273,9 +327,9 @@ export default function MatchPairs({ items }: { items: MatchPairItem[] }) {
                   .join(" ")}
               >
                 {isMatched && (
-                  <span className="matcher-idx">{origIdx + 1} →</span>
+                  <span className="matcher-idx">{choice.origIdx + 1} →</span>
                 )}
-                <span>{item.right}</span>
+                <span>{choice.text}</span>
               </button>
             );
           })}
