@@ -75,4 +75,46 @@ export const HOOK_GLOSSARY: HookEntry[] = [
     explain:
       "Rajagriha (483 BCE, Ajatashatru/Mahakassapa) → Vaishali (383 BCE, Kalashoka/Sabakami) → Pataliputra (250 BCE, Ashoka/Moggaliputta Tissa) → Kashmir (1st c. CE, Kanishka/Vasumitra).",
   },
+  {
+    key: "IDGM",
+    title: "IDGM — Rajya Sabha Prime Ministers",
+    explain:
+      "Four PMs who were Rajya Sabha MPs when appointed: Indira Gandhi (1966), H.D. Deve Gowda (1996), I.K. Gujral (1997), Manmohan Singh (2004).",
+  },
+  {
+    key: "C-I-N",
+    title: "C-I-N — Three Ministerial Responsibilities",
+    explain:
+      "Collective (Art 75(3), to Lok Sabha only) · Individual (Art 75(2), President's pleasure on PM advice) · No legal (no countersignature; Art 74(2) bars court inquiry).",
+  },
+  {
+    key: "A-D-K",
+    title: "A-D-K — Resignations on Policy Disagreement",
+    explain:
+      "Dr. B.R. Ambedkar (1951, Hindu Code Bill) · C.D. Deshmukh (1956, States Reorganisation) · Arif Mohammed Khan (1986, Muslim Women Act).",
+  },
+  {
+    key: "PP AA SS E I",
+    title: "PP AA SS E I — 8 Standing Cabinet Committees",
+    explain:
+      "Political Affairs, Parliamentary Affairs · Appointments, Accommodation · Security, Skill-Employment-Livelihood · Economic Affairs · Investment & Growth. PM skips Parliamentary Affairs & Skill (2024).",
+  },
+  {
+    key: "D-B-P",
+    title: "D-B-P — Three Joint Sittings (Art 108)",
+    explain:
+      "Only 3 bills passed via Joint Sitting: Dowry Prohibition Bill (1961) · Banking Service Commission (Repeal) Bill (1978) · POTA (2002).",
+  },
+  {
+    key: "266-266-267",
+    title: "266-266-267 — Three Public Funds",
+    explain:
+      "Art 266(1) Consolidated Fund (Parliamentary law) · Art 266(2) Public Account (executive action) · Art 267 Contingency Fund (President's disposal via Finance Secretary).",
+  },
+  {
+    key: "22-30-22",
+    title: "22 · 30 · 22 — Financial Committees",
+    explain:
+      "PAC = 22 (15 LS + 7 RS, est. 1921, Opp. Chair) · Estimates = 30 (all LS, est. 1950, largest) · COPU = 22 (15 LS + 7 RS, est. 1964). No Ministers allowed.",
+  },
 ];
